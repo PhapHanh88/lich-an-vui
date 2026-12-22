@@ -370,13 +370,13 @@
     }
 
     .big-solar-day {
-      font-size: clamp(5.2rem, 23vw, 7rem);
+      font-size: clamp(6.8rem, 30vw, 9.2rem);
       font-weight: 900;
-      line-height: 1.02;
+      line-height: 0.96;
       color: var(--red);
-      margin: 4px 0 2px;
+      margin: 8px 0 6px;
       font-family: Georgia, "Times New Roman", serif;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
     }
 
     .weekday-line {
@@ -789,7 +789,7 @@
         padding: 18px 20px 44px;
       }
       .big-solar-day {
-        font-size: 7.4rem;
+        font-size: 8.8rem;
       }
       .m-cell {
         min-height: 62px !important;
@@ -2139,8 +2139,8 @@
       if (!dragging) return;
       e.preventDefault();
       deltaY = e.touches[0].clientY - startY;
-      const clamped = Math.max(-90, Math.min(90, deltaY * 0.55));
-      card.style.transform = `translateY(${clamped}px) rotateX(${-clamped * 0.14}deg)`;
+      const clamped = Math.max(-18, Math.min(18, deltaY * 0.12));
+      card.style.transform = `translateY(${clamped}px)`;
     }, { passive: false });
 
     stage.addEventListener("touchend", () => {
@@ -2166,8 +2166,8 @@
     window.addEventListener("mousemove", (e) => {
       if (!mDown) return;
       mDeltaY = e.clientY - mStartY;
-      const clamped = Math.max(-90, Math.min(90, mDeltaY * 0.55));
-      card.style.transform = `translateY(${clamped}px) rotateX(${-clamped * 0.14}deg)`;
+      const clamped = Math.max(-18, Math.min(18, mDeltaY * 0.12));
+      card.style.transform = `translateY(${clamped}px)`;
     });
     window.addEventListener("mouseup", () => {
       if (!mDown) return;
