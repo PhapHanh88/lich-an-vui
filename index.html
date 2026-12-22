@@ -1110,6 +1110,7 @@
 
           <div class="proverb-box" id="proverbText"></div>
           <button type="button" class="speak-btn" id="btnSpeak">🔊 Đọc ngày hôm nay</button>
+          <div id="ttsStatus" style="font-size:0.74rem; color:var(--muted); margin-top:4px; min-height:1em;"></div>
           <div class="swipe-hint">Vuốt nhẹ lên / xuống để chuyển ngày</div>
           <div class="season-badge" id="seasonBadge">Mùa Đông · Hoa sen rơi</div>
         </div>
@@ -2225,58 +2226,79 @@
       }).join("");
     }
 
-    // 10b. Đọc ngày hôm nay theo đúng ngôn ngữ đang chọn (Việt / Anh / Khmer) & chọn giọng mượt nhất
+    // 10b. Đọc ngày hôm nay (v16: nạp sẵn giọng, không alert chặn màn hình, chỉnh rate/pitch ấm hơn)
+    let cachedVoices = [];
+    function refreshVoices() {
+      if (!("speechSynthesis" in window)) return;
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    }
+    if ("speechSynthesis" in window) {
+      refreshVoices();
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+
     function pickBestVoice(langCode) {
-      if (!("speechSynthesis" in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
+      if (!cachedVoices.length) refreshVoices();
       const prefix = langCode.split("-")[0].toLowerCase();
-      const matches = voices.filter(v => (v.lang || "").toLowerCase().startsWith(prefix));
+      const matches = cachedVoices.filter(v => (v.lang || "").toLowerCase().startsWith(prefix));
       if (!matches.length) return null;
-      // Ưu tiên giọng Enhanced / Premium / Natural / Google / Linh / Samantha
-      const preferred = matches.find(v => /enhanced|premium|natural|google|linh|samantha|siri/i.test(v.name || ""));
+      const preferred = matches.find(v => /enhanced|premium|natural|neural|google|linh|samantha|ava|allison|siri/i.test(v.name || ""));
       return preferred || matches[0];
     }
 
     document.getElementById("btnSpeak").onclick = () => {
+      const statusEl = document.getElementById("ttsStatus");
       if (!("speechSynthesis" in window)) {
-        alert("Trình duyệt trên máy chưa hỗ trợ đọc giọng nói.");
+        if (statusEl) statusEl.textContent = "Trình duyệt chưa hỗ trợ đọc giọng nói.";
         return;
       }
       window.speechSynthesis.cancel();
+      if (statusEl) statusEl.textContent = "";
+
       const lang = localStorage.getItem("lav_lang") || "vi";
       const l = convertSolar2Lunar(currentDate.getDate(), currentDate.getMonth() + 1, currentDate.getFullYear(), 7);
       const dd = currentDate.getDate();
       const mm = currentDate.getMonth() + 1;
       const yy = currentDate.getFullYear();
-      const provText = (document.getElementById("proverbText").textContent || "").replace(/\s+/g, " ").trim();
+      const pv = PROVERBS_TRILINGUAL[l.jd % PROVERBS_TRILINGUAL.length];
+
+      const enDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const enMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const kmDays = ["អាទិត្យ", "ចន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"];
+
+      const stripHtml = (s) => (s || "").replace(/<br\s*\/?>/gi, ". ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
       let txt = "";
       let ttsLang = "vi-VN";
       if (lang === "en") {
-        const enDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-        const enMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        txt = `Today is ${enDays[currentDate.getDay()]}, ${enMonths[mm - 1]} ${dd}, ${yy}. Lunar date: day ${l.day}, month ${l.month}, year ${getCanChiYear(l.year)}. ${provText}`;
+        txt = `Today is ${enDays[currentDate.getDay()]}, ${enMonths[mm - 1]} ${dd}, ${yy}. Lunar date: day ${l.day}, month ${l.month}. ${stripHtml(pv.en)}`;
         ttsLang = "en-US";
       } else if (lang === "km") {
-        const kmDays = ["អាទិត្យ", "ចន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"];
-        txt = `ថ្ងៃនេះគឺថ្ងៃ${kmDays[currentDate.getDay()]} ទី ${dd} ខែ ${mm} ឆ្នាំ ${yy}។ ថ្ងៃចន្ទគតិ ទី ${l.day} ខែ ${l.month}។ ${provText}`;
-        ttsLang = "km-KH";
+        const kmVoice = pickBestVoice("km-KH");
+        if (kmVoice) {
+          txt = `ថ្ងៃនេះគឺថ្ងៃ${kmDays[currentDate.getDay()]} ទី ${dd} ខែ ${mm} ឆ្នាំ ${yy}។ ថ្ងៃចន្ទគតិ ទី ${l.day} ខែ ${l.month}។ ${stripHtml(pv.km)}`;
+          ttsLang = "km-KH";
+        } else {
+          // Không bật alert() chặn màn hình; tự đọc dự phòng bằng tiếng Việt để phát tiếng ngay
+          if (statusEl) statusEl.textContent = "Máy chưa có giọng Khmer — đang đọc bằng tiếng Việt.";
+          txt = `Hôm nay là ${WEEKDAYS[currentDate.getDay()]}, ${dd} tháng ${mm} năm ${yy}. Âm lịch ngày ${l.day} tháng ${l.month}. ${stripHtml(pv.vi)}`;
+          ttsLang = "vi-VN";
+        }
       } else {
-        // Sửa lỗi lặp "ngày ngày" và đọc nhịp chậm rõ ràng
-        txt = `Hôm nay là ${WEEKDAYS[currentDate.getDay()]}, ${dd} tháng ${mm} năm ${yy} dương lịch. Âm lịch nhằm ${l.day} tháng ${l.month}, năm ${getCanChiYear(l.year)}. ${provText}`;
+        txt = `Hôm nay là ${WEEKDAYS[currentDate.getDay()]}, ${dd} tháng ${mm} năm ${yy}. Âm lịch ngày ${l.day} tháng ${l.month}, năm ${getCanChiYear(l.year)}. ${stripHtml(pv.vi)}`;
         ttsLang = "vi-VN";
       }
 
       const u = new SpeechSynthesisUtterance(txt);
       u.lang = ttsLang;
-      u.rate = 0.88;
-      u.pitch = 1.0;
+      u.rate = 0.85;   // Chậm rãi, ấm áp hơn
+      u.pitch = 0.94;  // Hạ nhẹ cao độ cho bớt gắt
       const bestVoice = pickBestVoice(ttsLang);
-      if (bestVoice) {
-        u.voice = bestVoice;
-      } else if (lang === "km") {
-        alert("Thiết bị của bạn chưa cài gói giọng đọc tiếng Khmer. Bạn có thể tải thêm trong Cài đặt > Trợ năng / Ngôn ngữ của máy.");
-      }
+      if (bestVoice) u.voice = bestVoice;
+
+      u.onerror = () => {
+        if (statusEl) statusEl.textContent = "Chưa phát được âm thanh, bạn vui lòng bấm lại.";
+      };
       window.speechSynthesis.speak(u);
     };
 
