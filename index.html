@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#b71c1c" />
   <title>LỊCH AN VUI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="./icon.png" />
@@ -35,7 +38,7 @@
     html, body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Noto Sans Khmer", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: linear-gradient(180deg, var(--bg-top) 0%, #fff7f4 45%, var(--bg-bot) 100%);
       color: var(--ink);
       min-height: 100vh;
@@ -1005,6 +1008,33 @@
     body.dark-mode .ltp-chip.good { background: #1e2d22; border-color: #3f6b4b; }
     body.dark-mode .ltp-chip.good b { color: #9be0a8; }
     body.dark-mode .note-del { background: #4a2323; color: #ff8a80; }
+
+    body.lang-km .proverb-box {
+      font-style: normal;
+      line-height: 1.85;
+      font-size: 1.04rem;
+    }
+    .quick-lang-bar {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .ql-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.2px solid #d4b0a4;
+      background: rgba(255, 253, 247, 0.92);
+      color: var(--red-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ql-btn.active {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red-dark);
+    }
   </style>
 </head>
 <body>
@@ -1098,6 +1128,11 @@
       <button class="sz-btn" data-scale="1">Vừa</button>
       <button class="sz-btn" data-scale="1.12">Lớn</button>
       <button class="sz-btn" data-scale="1.25">Rất lớn</button>
+    </div>
+    <div class="quick-lang-bar" role="group" aria-label="Language">
+      <button type="button" class="ql-btn lang-btn" data-lang="km">ខ្មែរ</button>
+      <button type="button" class="ql-btn lang-btn" data-lang="en">English</button>
+      <button type="button" class="ql-btn lang-btn" data-lang="vi">Tiếng Việt</button>
     </div>
 
     <!-- 3. Thẻ ngày lễ đang xem -->
@@ -1386,37 +1421,232 @@
     ];
     const TRUC_LIST = ["Kiến", "Trừ", "Mãn", "Bình", "Định", "Chấp", "Phá", "Nguy", "Thành", "Thu", "Khai", "Bế"];
     const NGU_HANH = ["Kim", "Thủy", "Hỏa", "Thổ", "Mộc"];
-    const PROVERBS = [
-      "Muốn sang thì bắc cầu kiều,<br>Muốn con hay chữ thì yêu lấy thầy.",
-      "Uống nước nhớ nguồn,<br>Ăn quả nhớ kẻ trồng cây.",
-      "Một cây làm chẳng nên non,<br>Ba cây chụm lại nên hòn núi cao.",
-      "Công cha như núi Thái Sơn,<br>Nghĩa mẹ như nước trong nguồn chảy ra.",
-      "Tâm an vạn sự an,<br>Lòng tịnh trí sáng tỏ.",
-      "Lá lành đùm lá rách,<br>Thương người như thể thương thân.",
-      "Tốt gỗ hơn tốt nước sơn,<br>Xấu người đẹp nết còn hơn đẹp người.",
-      "Ở hiền gặp lành,<br>Trồng nhân lành gặt quả ngọt.",
-      "Một điều nhịn, chín điều lành.",
-      "Lời nói chẳng mất tiền mua,<br>Lựa lời mà nói cho vừa lòng nhau.",
-      "Có công mài sắt, có ngày nên kim.",
-      "Gần mực thì đen, gần đèn thì sáng.",
-      "Anh em như thể chân tay,<br>Rách lành đùm bọc, dở hay đỡ đần.",
-      "Cơm cha áo mẹ chữ thầy,<br>Nghĩ sao cho bõ những ngày ước ao.",
-      "Đói cho sạch, rách cho thơm.",
-      "Chim có tổ, người có tông.",
-      "Đi một ngày đàng, học một sàng khôn.",
-      "Tích tiểu thành đại,<br>Góp gió thành bão.",
-      "Thuận vợ thuận chồng,<br>Tát biển Đông cũng cạn.",
-      "Bầu ơi thương lấy bí cùng,<br>Tuy rằng khác giống nhưng chung một giàn.",
-      "Nhân nghĩa là gốc của đời người.",
-      "Học ăn, học nói, học gói, học mở.",
-      "Chớ thấy sóng cả mà ngã tay chèo.",
-      "Đêm tháng Năm chưa nằm đã sáng,<br>Ngày tháng Mười chưa cười đã tối.",
-      "Nước chảy đá mòn,<br>Kiên trì ắt thành công.",
-      "Giữ tâm thanh tịnh mỗi ngày,<br>An vui tự tại ngay đây chẳng tìm.",
-      "Bớt một lời giận, thêm một phần an.",
-      "Cho đi là còn mãi,<br>Gieo lành gặt bình an.",
-      "Sống chậm lại, yêu thương nhiều hơn.",
-      "Cây có cội mới trổ cành xanh ngọn,<br>Nước có nguồn mới bể rộng sông sâu."
+    const PROVERBS_TRILINGUAL = [
+      {
+        vi: "Muốn sang thì bắc cầu kiều,<br>Muốn con hay chữ thì yêu lấy thầy.",
+        km: "ចង់ឆ្លងត្រូវសង់ស្ពាន ចង់ឱ្យកូនចេះដឹងត្រូវគោរពគ្រូ។",
+        en: "To cross the river, build a bridge;<br>to raise wise children, respect their teachers."
+      },
+      {
+        vi: "Uống nước nhớ nguồn,<br>Ăn quả nhớ kẻ trồng cây.",
+        km: "ផឹកទឹកនឹកដល់ប្រភព ហូបផ្លែឈើនឹកដល់អ្នកដាំ។",
+        en: "When drinking water, remember its source;<br>when eating fruit, remember who planted the tree."
+      },
+      {
+        vi: "Một cây làm chẳng nên non,<br>Ba cây chụm lại nên hòn núi cao.",
+        km: "ដើមឈើមួយដើមមិនក្លាយជាព្រៃ ដើមឈើបីដើមរួមគ្នាក្លាយជាភ្នំខ្ពស់។",
+        en: "One tree alone cannot make a forest;<br>together, many stand tall like a mountain."
+      },
+      {
+        vi: "Công cha như núi Thái Sơn,<br>Nghĩa mẹ như nước trong nguồn chảy ra.",
+        km: "គុណឪពុកធំដូចភ្នំ គុណម្តាយដូចទឹកហូរចេញពីប្រភព។",
+        en: "A father's grace is as vast as a mountain;<br>a mother's love flows endlessly like a spring."
+      },
+      {
+        vi: "Tâm an vạn sự an,<br>Lòng tịnh trí sáng tỏ.",
+        km: "ចិត្តស្ងប់ រឿងគ្រប់យ៉ាងក៏ស្ងប់ ចិត្តបរិសុទ្ធ បញ្ញាក៏ភ្លឺស្វាង។",
+        en: "A peaceful heart brings peace to all things;<br>a calm mind shines with clear wisdom."
+      },
+      {
+        vi: "Lá lành đùm lá rách,<br>Thương người như thể thương thân.",
+        km: "ស្លឹកល្អរុំស្លឹករហែក ស្រឡាញ់អ្នកដទៃដូចស្រឡាញ់ខ្លួនឯង។",
+        en: "Let the strong shelter the fragile;<br>love others as you love yourself."
+      },
+      {
+        vi: "Tốt gỗ hơn tốt nước sơn,<br>Xấu người đẹp nết còn hơn đẹp người.",
+        km: "ឈើល្អប្រសើរជាងថ្នាំលាបល្អ ចិត្តគំនិតល្អប្រសើរជាងរូបសម្បត្តិ។",
+        en: "Good character matters more than outward appearance."
+      },
+      {
+        vi: "Ở hiền gặp lành,<br>Trồng nhân lành gặt quả ngọt.",
+        km: "ធ្វើល្អបានល្អ ដាំពូជល្អ ទទួលផលផ្អែមល្ហែម។",
+        en: "Live with kindness and meet with goodness;<br>plant good seeds to reap sweet fruit."
+      },
+      {
+        vi: "Một điều nhịn, chín điều lành.",
+        km: "អត់ធ្មត់មួយដង បានសេចក្តីសុខប្រាំបួនដង។",
+        en: "One moment of patience brings nine blessings of peace."
+      },
+      {
+        vi: "Lời nói chẳng mất tiền mua,<br>Lựa lời mà nói cho vừa lòng nhau.",
+        km: "ពាក្យសម្តីមិនចំណាយប្រាក់ទិញ ចេះជ្រើសរើសពាក្យនិយាយឱ្យគ្នាសប្បាយចិត្ត។",
+        en: "Kind words cost nothing;<br>choose them gently to warm each other's hearts."
+      },
+      {
+        vi: "Có công mài sắt, có ngày nên kim.",
+        km: "ខិតខំសំលៀងដែក គង់មានថ្ងៃក្លាយជាម្ជុល។",
+        en: "With steady effort, even iron can be shaped into a needle."
+      },
+      {
+        vi: "Gần mực thì đen, gần đèn thì sáng.",
+        km: "នៅជិតទឹកថ្នាំក៏ខ្មៅ នៅជិតចង្កៀងក៏ភ្លឺ។",
+        en: "Stay close to good company and you will shine with light."
+      },
+      {
+        vi: "Anh em như thể chân tay,<br>Rách lành đùm bọc, dở hay đỡ đần.",
+        km: "បងប្អូនដូចជាដៃនិងជើង ជួយគ្នាគ្រប់កាលៈទេសៈ។",
+        en: "Siblings are like hands and feet,<br>supporting one another through thick and thin."
+      },
+      {
+        vi: "Cơm cha áo mẹ chữ thầy,<br>Nghĩ sao cho bõ những ngày ước ao.",
+        km: "បាយឪពុក អាវម្តាយ ចំណេះគ្រូ គប្បីនឹកគុណជានិច្ច។",
+        en: "Always cherish the nourishment of parents and the wisdom of teachers."
+      },
+      {
+        vi: "Đói cho sạch, rách cho thơm.",
+        km: "ក្រតែស្អាត រហែកតែក្រអូប (រក្សាកិត្តិយស)។",
+        en: "In times of need, keep your integrity pure and clean."
+      },
+      {
+        vi: "Chim có tổ, người có tông.",
+        km: "សត្វស្លាបមានសំបុក មនុស្សមានពូជពង្សវង្សត្រកូល។",
+        en: "Birds have their nests, and people have their roots."
+      },
+      {
+        vi: "Đi một ngày đàng, học một sàng khôn.",
+        km: "ដើរមួយថ្ងៃ បានចំណេះដឹងមួយកញ្ជើ។",
+        en: "A single day of journeying teaches a basketful of wisdom."
+      },
+      {
+        vi: "Tích tiểu thành đại,<br>Góp gió thành bão.",
+        km: "សន្សំតិចក្លាយជាច្រើន ខ្យល់បក់តូចរួមគ្នាក្លាយជាព្យុះ។",
+        en: "Small acts add up to great things."
+      },
+      {
+        vi: "Thuận vợ thuận chồng,<br>Tát biển Đông cũng cạn.",
+        km: "ប្តីប្រពន្ធចុះសម្រុងគ្នា ធ្វើការអ្វីក៏សម្រេចដែរ។",
+        en: "When husband and wife are in harmony, no task is too great."
+      },
+      {
+        vi: "Bầu ơi thương lấy bí cùng,<br>Tuy rằng khác giống nhưng chung một giàn.",
+        km: "ទោះបីខុសគ្នា ក៏រស់នៅលើផែនដីតែមួយ គប្បីស្រឡាញ់គ្នា។",
+        en: "Though we come from different paths,<br>we share the same earth—let us care for one another."
+      },
+      {
+        vi: "Nhân nghĩa là gốc của đời người.",
+        km: "សេចក្តីមេត្តានិងសច្ចធម៌ គឺជាឫសគល់នៃជីវិតមនុស្ស។",
+        en: "Compassion and righteousness are the roots of a meaningful life."
+      },
+      {
+        vi: "Học ăn, học nói, học gói, học mở.",
+        km: "រៀនហូប រៀននិយាយ រៀនរៀបចំឱ្យបានល្អ។",
+        en: "Learn to speak with grace, act with care, and live with mindfulness."
+      },
+      {
+        vi: "Chớ thấy sóng cả mà ngã tay chèo.",
+        km: "កុំឃើញរលកធំហើយបោះបង់ចោលច្រវា។",
+        en: "Do not drop your oars just because the waves grow high."
+      },
+      {
+        vi: "Đêm tháng Năm chưa nằm đã sáng,<br>Ngày tháng Mười chưa cười đã tối.",
+        km: "រដូវប្រែប្រួលតាមពេលវេលា ចូរចេះប្រើពេលឱ្យមានតម្លៃ។",
+        en: "Seasons turn swiftly—cherish every fleeting day."
+      },
+      {
+        vi: "Nước chảy đá mòn,<br>Kiên trì ắt thành công.",
+        km: "ទឹកហូរយូរៗទៅថ្មក៏សឹក អត់ធ្មត់គង់ជោគជ័យ។",
+        en: "Flowing water wears down stone;<br>perseverance always leads to success."
+      },
+      {
+        vi: "Giữ tâm thanh tịnh mỗi ngày,<br>An vui tự tại ngay đây chẳng tìm.",
+        km: "រក្សាចិត្តឱ្យស្ងប់ជារៀងរាល់ថ្ងៃ សេចក្តីសុខគឺនៅទីនេះឯង។",
+        en: "Keep a serene mind each day;<br>true joy is right here, nowhere else to seek."
+      },
+      {
+        vi: "Bớt một lời giận, thêm một phần an.",
+        km: "បន្ថយពាក្យខឹងមួយម៉ាត់ បន្ថែមសេចក្តីសុខមួយចំណែក។",
+        en: "One fewer angry word brings one more measure of peace."
+      },
+      {
+        vi: "Cho đi là còn mãi,<br>Gieo lành gặt bình an.",
+        km: "ការចែករំលែកគឺនៅស្ថិតស្ថេរជានិច្ច សាបព្រោះអំពើល្អ ទទួលសេចក្តីសុខ។",
+        en: "What you give with love stays forever;<br>sow kindness and harvest peace."
+      },
+      {
+        vi: "Sống chậm lại, yêu thương nhiều hơn.",
+        km: "រស់នៅយឺតៗ ដោយសេចក្តីស្រឡាញ់ឱ្យកាន់តែច្រើន។",
+        en: "Slow down, breathe deeply, and love a little more."
+      },
+      {
+        vi: "Cây có cội mới trổ cành xanh ngọn,<br>Nước có nguồn mới bể rộng sông sâu.",
+        km: "ដើមឈើមានឫសទើបបែកមែកស្លឹក ទឹកមានប្រភពទើបហូរជាទន្លេធំ។",
+        en: "A tree with deep roots blooms green;<br>water from a pure spring feeds wide rivers."
+      },
+      {
+        vi: "Hơi thở là cầu nối giữa thân và tâm.",
+        km: "ដង្ហើមចេញចូល គឺជាស្ពានភ្ជាប់រវាងកាយនិងចិត្ត។",
+        en: "Your breath is the gentle bridge uniting body and mind."
+      },
+      {
+        vi: "Mỗi buổi sáng thức dậy, ta có hai mươi bốn giờ tinh khôi.",
+        km: "រាល់ព្រឹកភ្ញាក់ឡើង យើងមានពេលវេលាថ្មី ២៤ ម៉ោងដ៏បរិសុទ្ធ។",
+        en: "Every morning we wake up to twenty-four brand new hours."
+      },
+      {
+        vi: "Không có con đường nào dẫn đến hạnh phúc,<br>hạnh phúc chính là con đường.",
+        km: "គ្មានផ្លូវណាទៅរកសេចក្តីសុខទេ ព្រោះសេចក្តីសុខគឺជាផ្លូវនេះឯង។",
+        en: "There is no way to happiness;<br>happiness is the way."
+      },
+      {
+        vi: "Biết đủ là giàu có nhất.",
+        km: "ការស្គាល់ពាក្យថា គ្រប់គ្រាន់ គឺជាទ្រព្យសម្បត្តិដ៏ប្រសើរបំផុត។",
+        en: "Contentment is the greatest wealth."
+      },
+      {
+        vi: "Một nụ cười bằng mười thang thuốc bổ.",
+        km: "ស្នាមញញឹមមួយ ស្មើនឹងថ្នាំប៉ូវដប់មុខ។",
+        en: "A warm smile is worth ten doses of good medicine."
+      },
+      {
+        vi: "Lòng từ bi làm dịu mọi nỗi đau.",
+        km: "សេចក្តីមេត្តាករុណា ជួយរំលត់រាល់ទុក្ខព្រួយ។",
+        en: "Compassion gently soothes every sorrow."
+      },
+      {
+        vi: "Tha thứ cho người là giải thoát cho chính mình.",
+        km: "ការអត់ឱនឱ្យអ្នកដទៃ គឺជាការដោះលែងខ្លួនឯងឱ្យមានសេរីភាព។",
+        en: "To forgive others is to set your own heart free."
+      },
+      {
+        vi: "Gieo nhân thiện, gặt duyên lành.",
+        km: "សាបព្រោះកម្មល្អ ជួបប្រទះតែមិត្តនិងនិស្ស័យល្អ។",
+        en: "Sow wholesome deeds and welcome good connections."
+      },
+      {
+        vi: "Khi tâm lắng xuống, mọi câu trả lời đều rõ ràng.",
+        km: "ពេលចិត្តស្ងប់ស្ងាត់ ចម្លើយគ្រប់យ៉ាងនឹងលេចឡើងយ៉ាងច្បាស់។",
+        en: "When the mind grows still, every answer becomes clear."
+      },
+      {
+        vi: "Hãy là ngọn đèn sáng cho chính mình.",
+        km: "ចូរធ្វើជាប្រទីបបំភ្លឺផ្លូវសម្រាប់ខ្លួនឯង។",
+        en: "Be a lamp unto yourself."
+      },
+      {
+        vi: "Kính trên nhường dưới, gia đạo an hòa.",
+        km: "គោរពចាស់ទុំ ស្រឡាញ់ក្មេងតូច គ្រួសារនឹងមានសុខសន្តិភាព។",
+        en: "Respect elders and cherish the young, and the home will be at peace."
+      },
+      {
+        vi: "Tôn trọng sự khác biệt là khởi nguồn của bình an.",
+        km: "ការគោរពភាពខុសគ្នា គឺជាប្រភពនៃសន្តិភាព។",
+        en: "Respecting our differences is the beginning of harmony."
+      },
+      {
+        vi: "Hôm nay ta làm một việc tốt,<br>ngày mai lòng ta thêm nhẹ nhàng.",
+        km: "ថ្ងៃនេះយើងធ្វើអំពើល្អមួយ ថ្ងៃស្អែកចិត្តយើងនឹងកាន់តែស្រស់ថ្លា។",
+        en: "Do one kind deed today,<br>and wake with a lighter heart tomorrow."
+      },
+      {
+        vi: "Gió thoảng qua hoa sen, hương thơm lan tỏa.",
+        km: "ខ្យល់បក់កាត់ផ្កាឈូក ក្លិនក្រអូបសាយភាយគ្រប់ទិសទី។",
+        en: "A gentle breeze carries the fragrance of the lotus far and wide."
+      },
+      {
+        vi: "Cảm ơn đời mỗi sớm mai thức dậy,<br>Ta có thêm ngày nữa để yêu thương.",
+        km: "អរគុណជីវិតរាល់ព្រឹកភ្ញាក់ឡើង ដែលផ្តល់ឱ្យយើងនូវថ្ងៃថ្មីមួយទៀតដើម្បីស្រឡាញ់។",
+        en: "Be grateful for each morning we wake—<br>another precious day to love."
+      }
     ];
 
     // ====== 2. Thuật toán Âm - Dương lịch Việt Nam (Hồ Ngọc Đức) ======
@@ -1752,7 +1982,9 @@
       document.getElementById("lunarMonthText").textContent = `Tháng ${l.month}${l.leap ? " Nhuận" : ""}`;
       document.getElementById("lunarMonthSize").textContent = l.length >= 30 ? "Đủ" : "Thiếu";
       document.getElementById("canchi-line").textContent = `Ngày ${getCanChiDay(l.jd)} · Tháng ${getCanChiMonth(l.month, l.year)}`;
-      document.getElementById("proverbText").innerHTML = PROVERBS[l.jd % PROVERBS.length];
+      const curLang = localStorage.getItem("lav_lang") || "vi";
+      const pv = PROVERBS_TRILINGUAL[l.jd % PROVERBS_TRILINGUAL.length];
+      document.getElementById("proverbText").innerHTML = pv[curLang] || pv.vi;
       updateClock();
       applySeasonTheme(currentDate);
 
@@ -1993,19 +2225,58 @@
       }).join("");
     }
 
-    // 10b. Đọc ngày hôm nay & câu ca dao bằng giọng nói
+    // 10b. Đọc ngày hôm nay theo đúng ngôn ngữ đang chọn (Việt / Anh / Khmer) & chọn giọng mượt nhất
+    function pickBestVoice(langCode) {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const prefix = langCode.split("-")[0].toLowerCase();
+      const matches = voices.filter(v => (v.lang || "").toLowerCase().startsWith(prefix));
+      if (!matches.length) return null;
+      // Ưu tiên giọng Enhanced / Premium / Natural / Google / Linh / Samantha
+      const preferred = matches.find(v => /enhanced|premium|natural|google|linh|samantha|siri/i.test(v.name || ""));
+      return preferred || matches[0];
+    }
+
     document.getElementById("btnSpeak").onclick = () => {
       if (!("speechSynthesis" in window)) {
         alert("Trình duyệt trên máy chưa hỗ trợ đọc giọng nói.");
         return;
       }
       window.speechSynthesis.cancel();
+      const lang = localStorage.getItem("lav_lang") || "vi";
       const l = convertSolar2Lunar(currentDate.getDate(), currentDate.getMonth() + 1, currentDate.getFullYear(), 7);
-      const provText = (document.getElementById("proverbText").textContent || "").trim();
-      const txt = `Hôm nay là ${WEEKDAYS[currentDate.getDay()]}, ngày ${currentDate.getDate()} tháng ${currentDate.getMonth() + 1} năm ${currentDate.getFullYear()} Dương lịch. Nhằm ngày ${l.day} tháng ${l.month} Âm lịch, năm ${getCanChiYear(l.year)}. ${provText}`;
+      const dd = currentDate.getDate();
+      const mm = currentDate.getMonth() + 1;
+      const yy = currentDate.getFullYear();
+      const provText = (document.getElementById("proverbText").textContent || "").replace(/\s+/g, " ").trim();
+
+      let txt = "";
+      let ttsLang = "vi-VN";
+      if (lang === "en") {
+        const enDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const enMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        txt = `Today is ${enDays[currentDate.getDay()]}, ${enMonths[mm - 1]} ${dd}, ${yy}. Lunar date: day ${l.day}, month ${l.month}, year ${getCanChiYear(l.year)}. ${provText}`;
+        ttsLang = "en-US";
+      } else if (lang === "km") {
+        const kmDays = ["អាទិត្យ", "ចន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"];
+        txt = `ថ្ងៃនេះគឺថ្ងៃ${kmDays[currentDate.getDay()]} ទី ${dd} ខែ ${mm} ឆ្នាំ ${yy}។ ថ្ងៃចន្ទគតិ ទី ${l.day} ខែ ${l.month}។ ${provText}`;
+        ttsLang = "km-KH";
+      } else {
+        // Sửa lỗi lặp "ngày ngày" và đọc nhịp chậm rõ ràng
+        txt = `Hôm nay là ${WEEKDAYS[currentDate.getDay()]}, ${dd} tháng ${mm} năm ${yy} dương lịch. Âm lịch nhằm ${l.day} tháng ${l.month}, năm ${getCanChiYear(l.year)}. ${provText}`;
+        ttsLang = "vi-VN";
+      }
+
       const u = new SpeechSynthesisUtterance(txt);
-      u.lang = "vi-VN";
-      u.rate = 0.92;
+      u.lang = ttsLang;
+      u.rate = 0.88;
+      u.pitch = 1.0;
+      const bestVoice = pickBestVoice(ttsLang);
+      if (bestVoice) {
+        u.voice = bestVoice;
+      } else if (lang === "km") {
+        alert("Thiết bị của bạn chưa cài gói giọng đọc tiếng Khmer. Bạn có thể tải thêm trong Cài đặt > Trợ năng / Ngôn ngữ của máy.");
+      }
       window.speechSynthesis.speak(u);
     };
 
@@ -2100,7 +2371,14 @@
       document.getElementById("btnDateCalc").textContent = t.calc;
       document.getElementById("btnNotes").textContent = t.notes;
       document.getElementById("ltpTitle").textContent = t.ltpTitle;
+      document.body.classList.toggle("lang-km", lang === "km");
       document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+      if (typeof renderAll === "function") {
+        const l2 = convertSolar2Lunar(currentDate.getDate(), currentDate.getMonth() + 1, currentDate.getFullYear(), 7);
+        const pv2 = PROVERBS_TRILINGUAL[l2.jd % PROVERBS_TRILINGUAL.length];
+        const pb = document.getElementById("proverbText");
+        if (pb) pb.innerHTML = pv2[lang] || pv2.vi;
+      }
     }
     document.querySelectorAll(".lang-btn").forEach(b => {
       b.onclick = () => applyLang(b.dataset.lang);
