@@ -1,4 +1,4 @@
-const CACHE_NAME = "lich-an-vui-v22";
+const CACHE_NAME = "lich-an-vui-v23";
 const ASSETS = ["./", "./index.html", "./proverbs.js", "./manifest.json", "./icon.png", "./icon-192.png"];
 
 self.addEventListener("install", (e) => {
