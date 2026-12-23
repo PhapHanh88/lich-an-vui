@@ -2431,7 +2431,7 @@ Nam mô A Di Đà Phật! (3 lần)`
       }).join("");
     }
 
-    // 10b. Đọc ngày hôm nay (v21: ResponsiveVoice + dự phòng offline)
+    // 10b. Đọc ngày hôm nay (v22: ResponsiveVoice ưu tiên cả Việt - Anh - Khmer + dự phòng offline)
     let cachedVoices = [];
     function refreshVoices() {
       if (!("speechSynthesis" in window)) return;
@@ -2500,15 +2500,8 @@ Nam mô A Di Đà Phật! (3 lần)`
         offlineLang = "en-US";
       } else if (lang === "km") {
         txt = `ថ្ងៃនេះគឺថ្ងៃ${kmDays[currentDate.getDay()]} ទី ${dd} ខែ ${mm} ឆ្នាំ ${yy}។ ថ្ងៃចន្ទគតិ ទី ${l.day} ខែ ${l.month}។ ${stripHtml(pv.km)}`;
-        const kmVoice = pickBestVoice("km-KH");
-        if (kmVoice) {
-          speakOffline(txt, "km-KH", statusEl);
-          return;
-        }
-        if (statusEl) statusEl.textContent = "Đang đọc dự phòng bằng tiếng Việt.";
-        txt = `Hôm nay là ${WEEKDAYS[currentDate.getDay()]}, ${dd} tháng ${mm} năm ${yy}. Âm lịch ngày ${l.day} tháng ${l.month}. ${stripHtml(pv.vi)}`;
-        rvVoice = "Vietnamese Female";
-        offlineLang = "vi-VN";
+        rvVoice = "Khmer Female";
+        offlineLang = "km-KH";
       } else {
         txt = `Hôm nay là ${WEEKDAYS[currentDate.getDay()]}, ${dd} tháng ${mm} năm ${yy}. Âm lịch ngày ${l.day} tháng ${l.month}, năm ${getCanChiYear(l.year)}. ${stripHtml(pv.vi)}`;
         rvVoice = "Vietnamese Female";
