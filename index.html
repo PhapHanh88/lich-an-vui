@@ -1123,19 +1123,6 @@
       <button class="btn-primary" id="btnNext">Ngày mai ›</button>
     </div>
 
-    <!-- Thanh chỉnh cỡ chữ trực tiếp cho người lớn -->
-    <div class="senior-bar" role="group" aria-label="Chọn cỡ chữ">
-      <span class="senior-bar-label">Cỡ chữ:</span>
-      <button class="sz-btn" data-scale="1">Vừa</button>
-      <button class="sz-btn" data-scale="1.12">Lớn</button>
-      <button class="sz-btn" data-scale="1.25">Rất lớn</button>
-    </div>
-    <div class="quick-lang-bar" role="group" aria-label="Language">
-      <button type="button" class="ql-btn lang-btn" data-lang="km">ខ្មែរ</button>
-      <button type="button" class="ql-btn lang-btn" data-lang="en">English</button>
-      <button type="button" class="ql-btn lang-btn" data-lang="vi">Tiếng Việt</button>
-    </div>
-
     <!-- 3. Thẻ ngày lễ đang xem -->
     <section class="info-card reveal-3d" id="activeHolidayCard" style="display:none;">
       <div class="card-kicker" id="ahKicker">Đúng ngày lễ</div>
@@ -2444,7 +2431,7 @@ Nam mô A Di Đà Phật! (3 lần)`
       }).join("");
     }
 
-    // 10b. Đọc ngày hôm nay (v16: nạp sẵn giọng, không alert chặn màn hình, chỉnh rate/pitch ấm hơn)
+    // 10b. Đọc ngày hôm nay (v21: ResponsiveVoice + dự phòng offline)
     let cachedVoices = [];
     function refreshVoices() {
       if (!("speechSynthesis" in window)) return;
@@ -2464,14 +2451,32 @@ Nam mô A Di Đà Phật! (3 lần)`
       return preferred || matches[0];
     }
 
-    document.getElementById("btnSpeak").onclick = () => {
-      const statusEl = document.getElementById("ttsStatus");
+    function speakOffline(txt, langCode, statusEl) {
       if (!("speechSynthesis" in window)) {
-        if (statusEl) statusEl.textContent = "Trình duyệt chưa hỗ trợ đọc giọng nói.";
+        if (statusEl) statusEl.textContent = "Thiết bị chưa hỗ trợ phát giọng nói.";
         return;
       }
       window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = langCode;
+      u.rate = 0.85;
+      u.pitch = 0.94;
+      const bestVoice = pickBestVoice(langCode);
+      if (bestVoice) u.voice = bestVoice;
+      u.onerror = () => {
+        if (statusEl) statusEl.textContent = "Chưa phát được âm thanh, bạn bấm lại nhé.";
+      };
+      window.speechSynthesis.speak(u);
+    }
+
+    document.getElementById("btnSpeak").onclick = () => {
+      const statusEl = document.getElementById("ttsStatus");
       if (statusEl) statusEl.textContent = "";
+
+      if (window.responsiveVoice && typeof window.responsiveVoice.cancel === "function") {
+        window.responsiveVoice.cancel();
+      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
       const lang = localStorage.getItem("lav_lang") || "vi";
       const l = convertSolar2Lunar(currentDate.getDate(), currentDate.getMonth() + 1, currentDate.getFullYear(), 7);
@@ -2483,41 +2488,43 @@ Nam mô A Di Đà Phật! (3 lần)`
       const enDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
       const enMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
       const kmDays = ["អាទិត្យ", "ចន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"];
-
       const stripHtml = (s) => (s || "").replace(/<br\s*\/?>/gi, ". ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
       let txt = "";
-      let ttsLang = "vi-VN";
+      let rvVoice = "Vietnamese Female";
+      let offlineLang = "vi-VN";
+
       if (lang === "en") {
         txt = `Today is ${enDays[currentDate.getDay()]}, ${enMonths[mm - 1]} ${dd}, ${yy}. Lunar date: day ${l.day}, month ${l.month}. ${stripHtml(pv.en)}`;
-        ttsLang = "en-US";
+        rvVoice = "US English Female";
+        offlineLang = "en-US";
       } else if (lang === "km") {
+        txt = `ថ្ងៃនេះគឺថ្ងៃ${kmDays[currentDate.getDay()]} ទី ${dd} ខែ ${mm} ឆ្នាំ ${yy}។ ថ្ងៃចន្ទគតិ ទី ${l.day} ខែ ${l.month}។ ${stripHtml(pv.km)}`;
         const kmVoice = pickBestVoice("km-KH");
         if (kmVoice) {
-          txt = `ថ្ងៃនេះគឺថ្ងៃ${kmDays[currentDate.getDay()]} ទី ${dd} ខែ ${mm} ឆ្នាំ ${yy}។ ថ្ងៃចន្ទគតិ ទី ${l.day} ខែ ${l.month}។ ${stripHtml(pv.km)}`;
-          ttsLang = "km-KH";
-        } else {
-          // Không bật alert() chặn màn hình; tự đọc dự phòng bằng tiếng Việt để phát tiếng ngay
-          if (statusEl) statusEl.textContent = "Máy chưa có giọng Khmer — đang đọc bằng tiếng Việt.";
-          txt = `Hôm nay là ${WEEKDAYS[currentDate.getDay()]}, ${dd} tháng ${mm} năm ${yy}. Âm lịch ngày ${l.day} tháng ${l.month}. ${stripHtml(pv.vi)}`;
-          ttsLang = "vi-VN";
+          speakOffline(txt, "km-KH", statusEl);
+          return;
         }
+        if (statusEl) statusEl.textContent = "Đang đọc dự phòng bằng tiếng Việt.";
+        txt = `Hôm nay là ${WEEKDAYS[currentDate.getDay()]}, ${dd} tháng ${mm} năm ${yy}. Âm lịch ngày ${l.day} tháng ${l.month}. ${stripHtml(pv.vi)}`;
+        rvVoice = "Vietnamese Female";
+        offlineLang = "vi-VN";
       } else {
         txt = `Hôm nay là ${WEEKDAYS[currentDate.getDay()]}, ${dd} tháng ${mm} năm ${yy}. Âm lịch ngày ${l.day} tháng ${l.month}, năm ${getCanChiYear(l.year)}. ${stripHtml(pv.vi)}`;
-        ttsLang = "vi-VN";
+        rvVoice = "Vietnamese Female";
+        offlineLang = "vi-VN";
       }
 
-      const u = new SpeechSynthesisUtterance(txt);
-      u.lang = ttsLang;
-      u.rate = 0.85;   // Chậm rãi, ấm áp hơn
-      u.pitch = 0.94;  // Hạ nhẹ cao độ cho bớt gắt
-      const bestVoice = pickBestVoice(ttsLang);
-      if (bestVoice) u.voice = bestVoice;
-
-      u.onerror = () => {
-        if (statusEl) statusEl.textContent = "Chưa phát được âm thanh, bạn vui lòng bấm lại.";
-      };
-      window.speechSynthesis.speak(u);
+      if (window.responsiveVoice && window.responsiveVoice.voiceSupport()) {
+        window.responsiveVoice.speak(txt, rvVoice, {
+          rate: 0.9,
+          pitch: 0.98,
+          onend: () => { if (statusEl) statusEl.textContent = ""; },
+          onerror: () => speakOffline(txt, offlineLang, statusEl)
+        });
+      } else {
+        speakOffline(txt, offlineLang, statusEl);
+      }
     };
 
     // 10c. Sổ ghi chú & Giỗ chạp cá nhân (lưu trong localStorage)
@@ -2627,6 +2634,14 @@ Nam mô A Di Đà Phật! (3 lần)`
 
 
     renderAll();
+  </script>
+  <script src="https://code.responsivevoice.org/responsivevoice.js?key=nKFQMJyQ"></script>
+  <script>
+    if (window.responsiveVoice && typeof window.responsiveVoice.init === "function") {
+      window.responsiveVoice.init({
+        "apiKey": "nKFQMJyQ"
+      });
+    }
   </script>
 </body>
 </html>
