@@ -403,6 +403,56 @@ html[lang="km"] .proverb-box {
   color: var(--gold-soft);
   opacity: 0.92;
 }
+
+/* === v5 Upgrades: Color Palette Swatches + Smart Today Button === */
+.color-palette-btn {
+  border: 1.5px solid var(--gold);
+  background: rgba(255,253,246,0.14);
+  color: var(--gold-soft);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font: inherit;
+  font-size: 0.8em;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 40px;
+}
+.color-palette-popover {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 9995;
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #FFFDF6;
+  border: 2px solid #C59B27;
+  border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+}
+.color-palette-popover[hidden] { display: none !important; }
+.color-swatch {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  padding: 0;
+}
+.color-swatch.is-selected::after {
+  content: '✓';
+  color: #fff;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.today-btn.is-highlight {
+  background: var(--vermilion);
+  color: var(--gold-soft);
+  box-shadow: 0 4px 12px rgba(142,27,27,0.28);
+}
 </style>
 </head>
 <body>
@@ -424,6 +474,7 @@ html[lang="km"] .proverb-box {
       <button class="pill-btn" id="fontDown" title="Giảm cỡ chữ">A−</button>
       <button class="pill-btn" id="fontReset" title="Mặc định">100%</button>
       <button class="pill-btn" id="fontUp" title="Tăng cỡ chữ">A+</button>
+      <button class="color-palette-btn" id="colorMenuBtn" title="Đổi màu">🎨</button>
       <select class="tz-select" id="tzSelect" aria-label="Múi giờ">
         <option value="America/New_York">Lancaster / EST</option>
         <option value="America/Los_Angeles">Los Angeles / PST</option>
@@ -2681,8 +2732,84 @@ function getCanChi(lunar) {
     layer.appendChild(el);
   }
 
+
+  // === v5 Upgrade: 4-way swipe with tear animation ===
+  (function attachTearSwipeV5() {
+    const cardEl = document.getElementById('tearCard');
+    if (!cardEl) return;
+    let sx = 0, sy = 0, tracking = false;
+    cardEl.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches[0];
+      sx = t.clientX; sy = t.clientY; tracking = true;
+      cardEl.style.transition = 'none';
+    }, { passive: true });
+    cardEl.addEventListener('touchmove', (e) => {
+      if (!tracking) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        cardEl.style.transform = `translateX(${dx * 0.3}px) rotate(${dx * 0.018}deg)`;
+      } else if (dy < 0) {
+        cardEl.style.transform = `translateY(${dy * 0.25}px) scale(${Math.max(0.96, 1 + dy * 0.0004)})`;
+      }
+    }, { passive: true });
+    cardEl.addEventListener('touchend', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      cardEl.style.transition = 'transform 220ms ease, opacity 220ms ease';
+      cardEl.style.transform = '';
+      if (dy < -65 && Math.abs(dy) > Math.abs(dx)) {
+        cardEl.animate([{ transform: 'translateY(-18px) rotate(-2deg)', opacity: 0.72 }, { transform: 'translate(0,0)', opacity: 1 }], { duration: 220 });
+        shiftDay(1);
+      } else if (dy > 65 && Math.abs(dy) > Math.abs(dx)) {
+        cardEl.animate([{ transform: 'translateY(14px)', opacity: 0.78 }, { transform: 'translate(0,0)', opacity: 1 }], { duration: 220 });
+        shiftDay(-1);
+      }
+    }, { passive: true });
+  })();
+
+  // === v5 Upgrade: Color palette popover (auto-close on pick) ===
+  (function bindColorV5() {
+    const btn = document.getElementById('colorMenuBtn');
+    const pop = document.getElementById('colorPalette');
+    if (!btn || !pop) return;
+    btn.onclick = () => {
+      if (pop.hasAttribute('hidden')) pop.removeAttribute('hidden');
+      else pop.setAttribute('hidden', '');
+    };
+    pop.addEventListener('click', (e) => {
+      const sw = e.target.closest('[data-color]');
+      if (!sw) return;
+      const c = sw.dataset.color, d = sw.dataset.dark || c;
+      document.documentElement.style.setProperty('--vermilion', c);
+      document.documentElement.style.setProperty('--vermilion-dark', d);
+      pop.querySelectorAll('[data-color]').forEach(el => el.classList.toggle('is-selected', el === sw));
+      try { localStorage.setItem('lich.accent', c); localStorage.setItem('lich.accentDark', d); } catch (_) {}
+      pop.setAttribute('hidden', '');
+    });
+    try {
+      const saved = localStorage.getItem('lich.accent');
+      const savedD = localStorage.getItem('lich.accentDark');
+      if (saved) {
+        document.documentElement.style.setProperty('--vermilion', saved);
+        document.documentElement.style.setProperty('--vermilion-dark', savedD || saved);
+        pop.querySelectorAll('[data-color]').forEach(el => el.classList.toggle('is-selected', el.dataset.color === saved));
+      }
+    } catch (_) {}
+  })();
+
   render();
 })();
 </script>
+
+<div class="color-palette-popover" id="colorPalette" hidden aria-label="Chọn màu giao diện">
+  <button type="button" class="color-swatch is-selected" data-color="#8E1B1B" data-dark="#5C0F0F" style="background:#8E1B1B" aria-label="Đỏ son"></button>
+  <button type="button" class="color-swatch" data-color="#1B6B50" data-dark="#0E4432" style="background:#1B6B50" aria-label="Xanh ngọc"></button>
+  <button type="button" class="color-swatch" data-color="#7A3E12" data-dark="#4E2509" style="background:#7A3E12" aria-label="Nâu trầm"></button>
+  <button type="button" class="color-swatch" data-color="#4A2545" data-dark="#2D152A" style="background:#4A2545" aria-label="Tím mận"></button>
+</div>
+
 </body>
 </html>
