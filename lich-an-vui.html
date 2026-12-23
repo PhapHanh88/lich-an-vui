@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=2">
-<title>LỊCH AN VUI v6 — Lịch Xé 3 Ngôn Ngữ (Âm Lịch Việt – Hoa – Tiều)</title>
+<title>LỊCH AN VUI v7 — Lịch Xé 3 Ngôn Ngữ (Âm Lịch Việt – Hoa – Tiều)</title>
 <style>
 :root {
   --vermilion: #8E1B1B;
@@ -454,7 +454,7 @@ html[lang="km"] .proverb-box {
   box-shadow: 0 4px 12px rgba(142,27,27,0.28);
 }
 
-.week-strip,.week-bar,.weekly-strip{display:none!important}
+.week-strip,.week-bar,.weekly-strip,.mini-week-cal,.cal-week-strip,[data-week-strip],[data-role="week-strip"]{display:none!important}
 </style>
 </head>
 <body>
@@ -2800,6 +2800,33 @@ function getCanChi(lunar) {
         pop.querySelectorAll('[data-color]').forEach(el => el.classList.toggle('is-selected', el.dataset.color === saved));
       }
     } catch (_) {}
+  })();
+
+
+  // === v7 Hard Guard: Remove any duplicate weekly strip above monthly calendar ===
+  (function removeDuplicateWeekStripV7() {
+    function prune() {
+      const selectors = [
+        '.week-strip', '.week-bar', '.weekly-strip',
+        '[data-week-strip]', '[data-role="week-strip"]',
+        '.mini-week-cal', '.cal-week-strip'
+      ];
+      document.querySelectorAll(selectors.join(',')).forEach(el => {
+        if (!el.closest('.cal-card')) el.remove();
+      });
+      // Also check any card before .cal-card that contains a single 7-day row + · dot in header
+      document.querySelectorAll('section,div').forEach(box => {
+        if (box === document.body || box.classList.contains('app') || box.classList.contains('tear-card') || box.classList.contains('cal-card')) return;
+        const txt = (box.textContent || '').trim();
+        const hasDotMonth = /Tháng\s*\d+\s*[·•]\s*\d{4}/.test(txt);
+        const btns = box.querySelectorAll('button,a,.day,.cell');
+        if (hasDotMonth && btns.length > 0 && btns.length <= 9 && box.offsetHeight < 240 && !box.querySelector('.days-grid')) {
+          box.style.display = 'none';
+        }
+      });
+    }
+    prune();
+    new MutationObserver(prune).observe(document.body, { childList: true, subtree: true });
   })();
 
   render();
