@@ -1,5 +1,5 @@
-const CACHE_NAME = "lich-an-vui-v17";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.png", "./icon-192.png"];
+const CACHE_NAME = "lich-an-vui-v18";
+const ASSETS = ["./", "./index.html", "./proverbs.js", "./manifest.json", "./icon.png", "./icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {}));
