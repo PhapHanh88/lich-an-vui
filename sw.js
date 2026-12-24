@@ -18,6 +18,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Giọng đọc Azure: để trình duyệt tự tải, tránh lỗi phát âm thanh trên iPhone
+  if (new URL(event.request.url).pathname === '/lich-tts') return;
 
   // Luôn ưu tiên tải bản mới nhất từ mạng (Network-First)
   event.respondWith(
