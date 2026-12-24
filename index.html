@@ -869,7 +869,7 @@
       <div class="bar-chart" id="barChart"></div>
     </section>
 
-    <!-- Lịch tháng đầy đủ (ĐÃ BỎ DẢI LỊCH TUẦN Ở GIỮA) -->
+    <!-- Lịch tháng đầy đủ -->
     <section class="card">
       <div class="month-header">
         <button class="circle-arrow" id="btnPrevMonth" type="button" aria-label="Tháng trước">‹</button>
@@ -905,6 +905,14 @@
         <div class="seg-row two">
           <button class="seg-btn" data-lang="vi" type="button">Tiếng Việt</button>
           <button class="seg-btn" data-lang="en" type="button">English</button>
+        </div>
+      </div>
+
+      <div class="opt-group">
+        <span class="opt-label" id="optVoiceLabel">Giọng đọc</span>
+        <div class="seg-row two">
+          <button class="seg-btn" id="btnVoiceMale" data-voice="male" type="button">Giọng Nam</button>
+          <button class="seg-btn" id="btnVoiceFemale" data-voice="female" type="button">Giọng Nữ</button>
         </div>
       </div>
 
@@ -967,8 +975,13 @@
     </div>
   </div>
 
-  <!-- Tải kho ca dao gốc trên GitHub nếu có -->
-<script src="https://code.responsivevoice.org/responsivevoice.js?key=150640"></script>
+  <!-- ResponsiveVoice SDK -->
+  <script src="https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js"></script>
+  <script>
+    responsiveVoice.init({
+      "apiKey": "nKFQMJyQ"
+    });
+  </script>
   <script src="proverbs.js"></script>
 
   <script>
@@ -1119,6 +1132,7 @@
     /* Cài đặt người dùng lưu trong localStorage */
     let prefs = {
       lang: localStorage.getItem("lav_lang") || "vi",
+      voice: localStorage.getItem("lav_voice") || "male",
       scale: localStorage.getItem("lav_scale") || "1",
       petals: localStorage.getItem("lav_petals") || "on",
       theme: localStorage.getItem("lav_theme") || "light",
@@ -1133,6 +1147,7 @@
       document.getElementById("tzSelect").value = prefs.tz;
 
       document.querySelectorAll(".seg-btn[data-lang]").forEach(b => b.classList.toggle("active", b.dataset.lang === prefs.lang));
+      document.querySelectorAll(".seg-btn[data-voice]").forEach(b => b.classList.toggle("active", b.dataset.voice === prefs.voice));
       document.querySelectorAll(".seg-btn[data-scale]").forEach(b => b.classList.toggle("active", b.dataset.scale === prefs.scale));
       document.querySelectorAll(".seg-btn[data-petals]").forEach(b => b.classList.toggle("active", b.dataset.petals === prefs.petals));
       document.querySelectorAll(".seg-btn[data-theme]").forEach(b => b.classList.toggle("active", b.dataset.theme === prefs.theme));
@@ -1212,6 +1227,9 @@
       document.getElementById("chartTitle").textContent = en ? "7-Day Lucky Index" : "Chỉ số ngày tốt trong 7 ngày tiếp theo";
       document.getElementById("optTitle").textContent = en ? "Options" : "Tùy chọn Lịch An Vui";
       document.getElementById("optLangLabel").textContent = en ? "Language" : "Ngôn ngữ";
+      document.getElementById("optVoiceLabel").textContent = en ? "Voice" : "Giọng đọc";
+      document.getElementById("btnVoiceMale").textContent = en ? "Male" : "Giọng Nam";
+      document.getElementById("btnVoiceFemale").textContent = en ? "Female" : "Giọng Nữ";
       document.getElementById("optSizeLabel").textContent = en ? "Font Size" : "Cỡ chữ";
       document.getElementById("optPetalLabel").textContent = en ? "Falling Lotus Effect" : "Hiệu ứng hoa sen rơi";
       document.getElementById("optThemeLabel").textContent = en ? "Light / Dark Theme" : "Giao diện Sáng / Tối";
@@ -1480,13 +1498,14 @@
       const dd = currentDate.getDate(), mm = currentDate.getMonth() + 1, yy = currentDate.getFullYear();
       const lunar = convertSolar2Lunar(dd, mm, yy, 7);
       const h = getHoliday(currentDate, lunar);
+      const isMale = prefs.voice === "male";
       let text, rvVoice, fallbackLang;
       if (prefs.lang === "en") {
-        rvVoice = "US English Female";
+        rvVoice = isMale ? "US English Male" : "US English Female";
         fallbackLang = "en-US";
         text = `Today is ${WD_EN[currentDate.getDay()]}, ${MONTHS_EN[mm - 1]} ${dd}, ${yy}. Lunar date is day ${lunar.day} of month ${lunar.month}. ${h ? "Holiday: " + h.en + ". " : ""}${getProverb(lunar.jd)}`;
       } else {
-        rvVoice = "Vietnamese Female";
+        rvVoice = isMale ? "Vietnamese Male" : "Vietnamese Female";
         fallbackLang = "vi-VN";
         text = `Hôm nay là ${WD_VI[currentDate.getDay()].toLowerCase()}, ngày ${dd} tháng ${mm} năm ${yy}. ${h ? "Hôm nay là " + h.vi + ". " : ""}Âm lịch ngày ${lunar.day} tháng ${lunar.month}, năm ${getCanChiYear(lunar.year)}. ${getProverb(lunar.jd)}`;
       }
@@ -1520,6 +1539,9 @@
 
     document.querySelectorAll(".seg-btn[data-lang]").forEach(btn => btn.onclick = () => {
       prefs.lang = btn.dataset.lang; localStorage.setItem("lav_lang", prefs.lang); applyPrefs(); renderAll();
+    });
+    document.querySelectorAll(".seg-btn[data-voice]").forEach(btn => btn.onclick = () => {
+      prefs.voice = btn.dataset.voice; localStorage.setItem("lav_voice", prefs.voice); applyPrefs();
     });
     document.querySelectorAll(".seg-btn[data-scale]").forEach(btn => btn.onclick = () => {
       prefs.scale = btn.dataset.scale; localStorage.setItem("lav_scale", prefs.scale); applyPrefs();
