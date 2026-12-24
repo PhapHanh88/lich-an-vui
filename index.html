@@ -968,6 +968,7 @@
   </div>
 
   <!-- Tải kho ca dao gốc trên GitHub nếu có -->
+<script src="https://code.responsivevoice.org/responsivevoice.js?key=150640"></script>
   <script src="proverbs.js"></script>
 
   <script>
@@ -1210,6 +1211,12 @@
       document.getElementById("lblTool4").textContent = en ? "Tet Countdown" : "Chào Xuân đếm ngược";
       document.getElementById("chartTitle").textContent = en ? "7-Day Lucky Index" : "Chỉ số ngày tốt trong 7 ngày tiếp theo";
       document.getElementById("optTitle").textContent = en ? "Options" : "Tùy chọn Lịch An Vui";
+      document.getElementById("optLangLabel").textContent = en ? "Language" : "Ngôn ngữ";
+      document.getElementById("optSizeLabel").textContent = en ? "Font Size" : "Cỡ chữ";
+      document.getElementById("optPetalLabel").textContent = en ? "Falling Lotus Effect" : "Hiệu ứng hoa sen rơi";
+      document.getElementById("optThemeLabel").textContent = en ? "Light / Dark Theme" : "Giao diện Sáng / Tối";
+      document.getElementById("optClockLabel").textContent = en ? "Clock Format" : "Chế độ giờ";
+      document.getElementById("optTzLabel").textContent = en ? "Time Zone" : "Múi giờ hiển thị";
       document.getElementById("btnCloseModal").textContent = en ? "Close" : "Đóng";
       document.getElementById("btnCloseTool").textContent = en ? "Close" : "Đóng";
 
@@ -1468,26 +1475,42 @@
       startY = null;
     }, { passive: true });
 
-    /* Đọc ngày Việt – Anh */
+    /* Đọc ngày Việt – Anh (ResponsiveVoice ưu tiên, dự phòng speechSynthesis) */
     document.getElementById("btnSpeak").addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
       const dd = currentDate.getDate(), mm = currentDate.getMonth() + 1, yy = currentDate.getFullYear();
       const lunar = convertSolar2Lunar(dd, mm, yy, 7);
       const h = getHoliday(currentDate, lunar);
-      let text, lang;
+      let text, rvVoice, fallbackLang;
       if (prefs.lang === "en") {
-        lang = "en-US";
+        rvVoice = "US English Female";
+        fallbackLang = "en-US";
         text = `Today is ${WD_EN[currentDate.getDay()]}, ${MONTHS_EN[mm - 1]} ${dd}, ${yy}. Lunar date is day ${lunar.day} of month ${lunar.month}. ${h ? "Holiday: " + h.en + ". " : ""}${getProverb(lunar.jd)}`;
       } else {
-        lang = "vi-VN";
-        text = `Hôm nay là ${WD_VI[currentDate.getDay()].toLowerCase()}, ngày ${dd} tháng ${mm} năm ${yy}.${h ? " Hôm nay là " + h.vi + "." : ""} Âm lịch ngày ${lunar.day} tháng ${lunar.month}, năm ${getCanChiYear(lunar.year)}. ${getProverb(lunar.jd)}`;
+        rvVoice = "Vietnamese Female";
+        fallbackLang = "vi-VN";
+        text = `Hôm nay là ${WD_VI[currentDate.getDay()].toLowerCase()}, ngày ${dd} tháng ${mm} năm ${yy}. ${h ? "Hôm nay là " + h.vi + ". " : ""}Âm lịch ngày ${lunar.day} tháng ${lunar.month}, năm ${getCanChiYear(lunar.year)}. ${getProverb(lunar.jd)}`;
       }
+
+      if (window.responsiveVoice && typeof window.responsiveVoice.speak === "function") {
+        window.responsiveVoice.cancel();
+        window.responsiveVoice.speak(text, rvVoice, {
+          rate: 0.92,
+          onend: () => {},
+          onerror: () => speakFallback(text, fallbackLang)
+        });
+      } else {
+        speakFallback(text, fallbackLang);
+      }
+    });
+
+    function speakFallback(text, lang) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = lang;
       utter.rate = 0.92;
       window.speechSynthesis.speak(utter);
-    });
+    }
 
     /* Modal tùy chọn */
     const settingsModal = document.getElementById("settingsModal");
