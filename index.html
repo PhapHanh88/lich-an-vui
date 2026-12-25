@@ -1161,7 +1161,7 @@
 
     /* Cài đặt người dùng lưu trong localStorage */
     let prefs = {
-      lang: localStorage.getItem("lav_lang") || "vi",
+      lang: localStorage.getItem("lav_lang") === "en" ? "en" : "vi",
       voice: localStorage.getItem("lav_voice") || "male",
       scale: localStorage.getItem("lav_scale") || "1",
       petals: localStorage.getItem("lav_petals") || "on",
