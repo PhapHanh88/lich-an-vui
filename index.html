@@ -1068,6 +1068,8 @@
 
     const CAN = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
     const CHI = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+    const CAN_EN = ["Jia", "Yi", "Bing", "Ding", "Wu", "Ji", "Geng", "Xin", "Ren", "Gui"];
+    const CHI_EN = ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"];
     const WD_VI = ["CHỦ NHẬT", "THỨ HAI", "THỨ BA", "THỨ TƯ", "THỨ NĂM", "THỨ SÁU", "THỨ BẢY"];
     const WD_EN = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
     const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -1125,9 +1127,27 @@
     };
 
     const PRAYERS = [
-      { title: "Văn khấn Mùng 1 & Rằm", body: "Nam mô A Di Đà Phật! (3 lần). Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương. Hôm nay là ngày... tháng... năm..., tín chủ con thành tâm dâng hương hoa lễ vật, kính lễ gia tiên tiền tổ, cầu bình an mạnh khỏe, gia đạo an khang, vạn sự cát tường." },
-      { title: "Văn khấn Thần Tài – Ông Địa", body: "Nam mô A Di Đà Phật! (3 lần). Kính lạy Ngài Hoàng Thiên Hậu Thổ chư vị Tôn thần, Ngài Đông Trù Tư Mệnh Táo phủ Thần quân, Ngài Thần Tài vị tiền. Con thành tâm kính lễ, cầu phù hộ gia đình an vui, công việc thuận lợi, tài lộc hanh thông." },
-      { title: "Văn khấn Gia Tiên hàng ngày", body: "Nam mô A Di Đà Phật! (3 lần). Con kính lạy cửu huyền thất tổ, nội ngoại gia tiên. Hôm nay con cháu thành tâm thắp nén tâm hương tưởng nhớ công đức sinh thành dưỡng dục, nguyện cầu gia đình hòa thuận, con cháu hiếu thảo, bình an." }
+      {
+        title: { vi: "Văn khấn Mùng 1 & Rằm", en: "1st & 15th Lunar Prayer" },
+        body: {
+          vi: "Nam mô A Di Đà Phật! (3 lần). Con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương. Hôm nay là ngày... tháng... năm..., tín chủ con thành tâm dâng hương hoa lễ vật, kính lễ gia tiên tiền tổ, cầu bình an mạnh khỏe, gia đạo an khang, vạn sự cát tường.",
+          en: "Namo Amitabha Buddha! (3x). Homage to the Buddhas of the ten directions. On this lunar day, we sincerely offer incense and flowers, honor our ancestors, and pray for peace, good health, and family harmony."
+        }
+      },
+      {
+        title: { vi: "Văn khấn Thần Tài – Ông Địa", en: "God of Wealth & Earth Prayer" },
+        body: {
+          vi: "Nam mô A Di Đà Phật! (3 lần). Kính lạy Ngài Hoàng Thiên Hậu Thổ chư vị Tôn thần, Ngài Đông Trù Tư Mệnh Táo phủ Thần quân, Ngài Thần Tài vị tiền. Con thành tâm kính lễ, cầu phù hộ gia đình an vui, công việc thuận lợi, tài lộc hanh thông.",
+          en: "Namo Amitabha Buddha! (3x). Respectful homage to the deities of Heaven, Earth, and Hearth. We pray for a peaceful household, smooth work, and honest prosperity."
+        }
+      },
+      {
+        title: { vi: "Văn khấn Gia Tiên hàng ngày", en: "Daily Ancestor Invocation" },
+        body: {
+          vi: "Nam mô A Di Đà Phật! (3 lần). Con kính lạy cửu huyền thất tổ, nội ngoại gia tiên. Hôm nay con cháu thành tâm thắp nén tâm hương tưởng nhớ công đức sinh thành dưỡng dục, nguyện cầu gia đình hòa thuận, con cháu hiếu thảo, bình an.",
+          en: "Namo Amitabha Buddha! (3x). We remember our ancestors and elders with gratitude, praying for family harmony, filial devotion, and lasting peace."
+        }
+      }
     ];
 
     /* Cài đặt người dùng lưu trong localStorage */
@@ -1142,6 +1162,7 @@
     };
 
     function applyPrefs() {
+      document.documentElement.lang = prefs.lang === "en" ? "en" : "vi";
       document.documentElement.style.setProperty("--font-scale", prefs.scale);
       document.body.classList.toggle("dark-mode", prefs.theme === "dark");
       document.getElementById("petal-container").classList.toggle("hidden", prefs.petals === "off");
@@ -1180,9 +1201,18 @@
       return Boolean(getHoliday(dateObj, lunar));
     }
 
-    function getCanChiYear(y) { return `${CAN[(y + 6) % 10]} ${CHI[(y + 8) % 12]}`; }
-    function getCanChiMonth(m, y) { return `${CAN[(y * 12 + m + 3) % 10]} ${CHI[(m + 1) % 12]}`; }
-    function getCanChiDay(jd) { return `${CAN[(jd + 9) % 10]} ${CHI[(jd + 1) % 12]}`; }
+    function getCanChiYear(y) {
+      if (prefs.lang === "en") return `${CAN_EN[(y + 6) % 10]} ${CHI_EN[(y + 8) % 12]}`;
+      return `${CAN[(y + 6) % 10]} ${CHI[(y + 8) % 12]}`;
+    }
+    function getCanChiMonth(m, y) {
+      if (prefs.lang === "en") return `${CAN_EN[(y * 12 + m + 3) % 10]} ${CHI_EN[(m + 1) % 12]}`;
+      return `${CAN[(y * 12 + m + 3) % 10]} ${CHI[(m + 1) % 12]}`;
+    }
+    function getCanChiDay(jd) {
+      if (prefs.lang === "en") return `${CAN_EN[(jd + 9) % 10]} ${CHI_EN[(jd + 1) % 12]}`;
+      return `${CAN[(jd + 9) % 10]} ${CHI[(jd + 1) % 12]}`;
+    }
     function isHoangDao(jd) { return [0, 1, 4, 5, 7, 10].includes((jd + 1) % 12); }
     function getDayScore(jd) { const s = [40, 46, 62, 78, 82, 60, 24, 74, 58, 88, 52, 68]; return s[(jd * 7) % s.length]; }
 
@@ -1211,6 +1241,12 @@
       const redDay = isLotusRedDay(currentDate, lunar);
 
       /* Nhãn song ngữ */
+      const tzSel = document.getElementById("tzSelect");
+      if (tzSel && tzSel.options.length >= 3) {
+        tzSel.options[0].textContent = en ? "US – East Coast (EST/EDT)" : "Mỹ – Bờ Đông (EST/EDT)";
+        tzSel.options[1].textContent = en ? "US – West Coast (PST/PDT)" : "Mỹ – Bờ Tây (PST/PDT)";
+        tzSel.options[2].textContent = en ? "Vietnam (ICT – UTC+7)" : "Việt Nam (ICT – UTC+7)";
+      }
       document.getElementById("btnToday").textContent = en ? "Today" : "Hôm nay";
       document.getElementById("btnMore").textContent = en ? "More" : "Khác";
       document.getElementById("tearMotto").textContent = en ? "PEACE & PROSPERITY" : "VẠN SỰ NHƯ Ý";
@@ -1261,11 +1297,14 @@
 
       document.getElementById("lunarYearCanChi").textContent = getCanChiYear(lunar.year);
       document.getElementById("lunarDay").textContent = lunar.day;
-      document.getElementById("lunarMonthText").textContent = en ? `Month ${lunar.month}` : `Tháng ${lunar.month}${lunar.leap ? " (Nhuận)" : ""}`;
+      document.getElementById("lunarMonthText").textContent = en
+        ? `Month ${lunar.month}${lunar.leap ? " (Leap)" : ""}`
+        : `Tháng ${lunar.month}${lunar.leap ? " (Nhuận)" : ""}`;
       document.getElementById("lunarMonthType").textContent = lunar.len === 30 ? (en ? "Full" : "Đủ") : (en ? "Short" : "Thiếu");
 
-      document.getElementById("canChiDetails").innerHTML =
-        `Ngày ${getCanChiDay(lunar.jd)} • Tháng ${getCanChiMonth(lunar.month, lunar.year)}<br /><span id="liveClock"></span>`;
+      document.getElementById("canChiDetails").innerHTML = en
+        ? `Day ${getCanChiDay(lunar.jd)} • Month ${getCanChiMonth(lunar.month, lunar.year)}<br /><span id="liveClock"></span>`
+        : `Ngày ${getCanChiDay(lunar.jd)} • Tháng ${getCanChiMonth(lunar.month, lunar.year)}<br /><span id="liveClock"></span>`;
 
       document.getElementById("proverbText").textContent = getProverb(lunar.jd);
 
@@ -1312,9 +1351,11 @@
         hour12: prefs.clock === "12"
       });
       const hour24 = Number(now.toLocaleString("en-US", { timeZone: prefs.tz, hour: "2-digit", hour12: false }));
-      const chiHour = CHI[Math.floor(((hour24 + 1) % 24) / 2)];
+      const en = prefs.lang === "en";
+      const chiIdx = Math.floor(((hour24 + 1) % 24) / 2);
+      const chiHour = en ? CHI_EN[chiIdx] : CHI[chiIdx];
       const tzLabel = prefs.tz === "Asia/Ho_Chi_Minh" ? "VN" : (prefs.tz === "America/Los_Angeles" ? "PST" : "EST");
-      el.textContent = `${timeStr} • ${tzLabel} • Giờ ${chiHour}`;
+      el.textContent = en ? `${timeStr} • ${tzLabel} • ${chiHour} Hour` : `${timeStr} • ${tzLabel} • Giờ ${chiHour}`;
     }
 
     function renderBarChart() {
@@ -1421,49 +1462,56 @@
     }
 
     document.getElementById("toolGoodDays").addEventListener("click", () => {
+      const en = prefs.lang === "en";
       const list = [];
       for (let i = 0; i < 14; i++) {
         const d = new Date(currentDate);
         d.setDate(d.getDate() + i);
         const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
         if (isHoangDao(l.jd)) {
-          list.push(`• ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} (Âm ${l.day}/${l.month}) — ${getDayScore(l.jd)}%`);
+          const lTag = en ? `Lunar ${l.day}/${l.month}` : `Âm ${l.day}/${l.month}`;
+          list.push(`• ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} (${lTag}) — ${getDayScore(l.jd)}%`);
         }
       }
-      openTool(prefs.lang === "en" ? "Upcoming Auspicious Days" : "Ngày Hoàng đạo sắp tới", `<div class="tool-result">${list.join("<br />")}</div>`);
+      openTool(en ? "Upcoming Auspicious Days" : "Ngày Hoàng đạo sắp tới", `<div class="tool-result">${list.join("<br />")}</div>`);
     });
 
     document.getElementById("toolPrayers").addEventListener("click", () => {
-      const html = PRAYERS.map(p => `<div class="tool-result"><strong>${p.title}</strong><br />${p.body}</div>`).join("");
-      openTool("Văn khấn cổ truyền", html);
+      const en = prefs.lang === "en";
+      const html = PRAYERS.map(p => `<div class="tool-result"><strong>${en ? p.title.en : p.title.vi}</strong><br />${en ? p.body.en : p.body.vi}</div>`).join("");
+      openTool(en ? "Traditional Prayers" : "Văn khấn cổ truyền", html);
     });
 
     document.getElementById("toolCalc").addEventListener("click", () => {
-      openTool(prefs.lang === "en" ? "Add / Subtract Days" : "Cộng / trừ ngày", `
+      const en = prefs.lang === "en";
+      openTool(en ? "Add / Subtract Days" : "Cộng / trừ ngày", `
         <div class="opt-group">
-          <label class="opt-label">Số ngày (nhập số âm để trừ)</label>
+          <label class="opt-label">${en ? "Number of days (negative to subtract)" : "Số ngày (nhập số âm để trừ)"}</label>
           <input type="number" id="calcDaysInput" value="30" />
         </div>
-        <button class="pill-btn" id="btnRunCalc" type="button" style="width:100%;">Tính ngày</button>
-        <div class="tool-result" id="calcResult">Chọn số ngày rồi bấm Tính ngày.</div>
+        <button class="pill-btn" id="btnRunCalc" type="button" style="width:100%;">${en ? "Calculate" : "Tính ngày"}</button>
+        <div class="tool-result" id="calcResult">${en ? "Enter days and tap Calculate." : "Chọn số ngày rồi bấm Tính ngày."}</div>
       `);
       document.getElementById("btnRunCalc").onclick = () => {
         const n = parseInt(document.getElementById("calcDaysInput").value || "0", 10);
         const d = new Date(currentDate);
         d.setDate(d.getDate() + n);
         const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
-        document.getElementById("calcResult").innerHTML =
-          `Kết quả: <strong>${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}</strong><br />Âm lịch: <strong>${l.day}/${l.month}/${l.year}</strong>`;
+        document.getElementById("calcResult").innerHTML = en
+          ? `Result: <strong>${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}</strong><br />Lunar: <strong>${l.day}/${l.month}/${l.year}</strong>`
+          : `Kết quả: <strong>${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}</strong><br />Âm lịch: <strong>${l.day}/${l.month}/${l.year}</strong>`;
       };
     });
 
     document.getElementById("toolCountdown").addEventListener("click", () => {
+      const en = prefs.lang === "en";
       const tetDate = new Date(2027, 1, 6); // Mùng 1 Tết Đinh Mùi 2027: 06/02/2027
       const diff = Math.ceil((tetDate - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
-      openTool("Chào Xuân Đinh Mùi 2027", `
+      const daysLeft = Math.max(0, diff);
+      openTool(en ? "Lunar New Year 2027 Countdown" : "Chào Xuân Đinh Mùi 2027", `
         <div class="tool-result" style="text-align:center;">
-          <div style="font-size:36px; font-weight:900; color:#c2185b;">${Math.max(0, diff)} ngày</div>
-          <div>đến Mùng 1 Tết Đinh Mùi 2027<br />(06/02/2027 Dương lịch)</div>
+          <div style="font-size:36px; font-weight:900; color:#c2185b;">${daysLeft} ${en ? "days" : "ngày"}</div>
+          <div>${en ? "until Lunar New Year 2027<br />(Feb 6, 2027)" : "đến Mùng 1 Tết Đinh Mùi 2027<br />(06/02/2027 Dương lịch)"}</div>
         </div>
       `);
     });
