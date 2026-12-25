@@ -26,9 +26,9 @@ window.PROVERBS_TRILINGUAL = [
         en: "A peaceful heart brings peace to all things;<br>a calm mind shines with clear wisdom."
       },
       {
-        vi: "Lá lành đùm lá rách,<br>Thương người như thể thương thân.",
-        km: "ស្លឹកល្អរុំស្លឹករហែក ស្រឡាញ់អ្នកដទៃដូចស្រឡាញ់ខ្លួនឯង។",
-        en: "Let the strong shelter the fragile;<br>love others as you love yourself."
+        vi: "Lá lành đùm lá rách,<br>Lá rách ít đùm lá rách nhiều.",
+        km: "ស្លឹកល្អរុំស្លឹករហែក ស្លឹករហែកតិចរុំស្លឹករហែកច្រើន។",
+        en: "The whole leaf wraps the torn one;<br>the slightly torn wraps the badly torn."
       },
       {
         vi: "Tốt gỗ hơn tốt nước sơn,<br>Xấu người đẹp nết còn hơn đẹp người.",
@@ -36,9 +36,9 @@ window.PROVERBS_TRILINGUAL = [
         en: "Good character matters more than outward appearance."
       },
       {
-        vi: "Ở hiền gặp lành,<br>Trồng nhân lành gặt quả ngọt.",
-        km: "ធ្វើល្អបានល្អ ដាំពូជល្អ ទទួលផលផ្អែមល្ហែម។",
-        en: "Live with kindness and meet with goodness;<br>plant good seeds to reap sweet fruit."
+        vi: "Ăn cây nào, rào cây ấy.",
+        km: "ហូបផ្លែឈើណា ត្រូវថែរក្សាដើមឈើនោះ។",
+        en: "Protect the tree whose fruit you eat—stay loyal to those who care for you."
       },
       {
         vi: "Một điều nhịn, chín điều lành.",
@@ -201,9 +201,9 @@ window.PROVERBS_TRILINGUAL = [
         en: "Be a lamp unto yourself."
       },
       {
-        vi: "Kính trên nhường dưới, gia đạo an hòa.",
-        km: "គោរពចាស់ទុំ ស្រឡាញ់ក្មេងតូច គ្រួសារនឹងមានសុខសន្តិភាព។",
-        en: "Respect elders and cherish the young, and the home will be at peace."
+        vi: "Ăn có nhai, nói có nghĩ.",
+        km: "ហូបត្រូវទំពា និយាយត្រូវគិត។",
+        en: "Chew before you swallow; think before you speak."
       },
       {
         vi: "Tôn trọng sự khác biệt là khởi nguồn của bình an.",
@@ -685,8 +685,8 @@ window.PROVERBS_TRILINGUAL = [
   },
   {
     vi: "Ăn ít no lâu, ăn nhiều mau đói.",
-    km: "ហូបល្មមសុខភាពល្អ រាងកាយស្រាលស្រទន់។",
-    en: "Eat moderately and mindfully to nourish a healthy body."
+    km: "ហូបតិចឆ្អែតយូរ ហូបច្រើនឆាប់ឃ្លាន។",
+    en: "Eat a little and stay full long; eat too much and soon feel hungry."
   },
   {
     vi: "Bệnh từ miệng vào, họa từ miệng ra.",
@@ -840,9 +840,9 @@ window.PROVERBS_TRILINGUAL = [
     en: "Hard times reveal who your true friends are."
   },
   {
-    vi: "Gần mực thì đen, gần đèn thì rạng.",
-    km: "នៅជិតទឹកថ្នាំក៏ខ្មៅ នៅជិតចង្កៀងក៏ភ្លឺ។",
-    en: "Walk near the lamp and you will share its light."
+    vi: "Một con ngựa đau, cả tàu bỏ cỏ.",
+    km: "សេះមួយឈឺ សេះទាំងក្រោលឈប់ស៊ីស្មៅ។",
+    en: "When one horse falls ill, the whole stable stops eating—share each other's pain."
   },
   {
     vi: "Thêm một người bạn là bớt một kẻ thù.",
@@ -925,7 +925,7 @@ window.PROVERBS_TRILINGUAL = [
     en: "Honor elders and be gentle with the young—harmony fills the home."
   },
   {
-    vi: "Lời nói thật thường dễ nghe bằng sự dịu dàng.",
+    vi: "Lời thật nói ra bằng sự dịu dàng thì dễ nghe hơn.",
     km: "ពាក្យពិតដែលនិយាយដោយសុភាព គឺងាយស្រួលស្តាប់ណាស់។",
     en: "Truth is always easier to receive when spoken with gentleness."
   },
@@ -995,7 +995,7 @@ window.PROVERBS_TRILINGUAL = [
     en: "Simplicity holds a beauty that never fades."
   },
   {
-    vi: "Đèn nhà ai nấy rạng, giữ tâm mình sáng trong.",
+    vi: "Giữ ngọn đèn trong tâm mình luôn sáng trong.",
     km: "រក្សាចង្កៀងក្នុងចិត្តខ្លួនឯង ឱ្យភ្លឺស្វាងជានិច្ច។",
     en: "Tend your own inner lamp and keep its light clear."
   },
@@ -1246,8 +1246,8 @@ window.PROVERBS_TRILINGUAL = [
     en: "Walk slowly and take a moment to look up at the wide sky."
   },
   {
-    vi: "Sự bình yên không ở nơi ồn ào mà ở trong lòng ta.",
-    km: "សន្តិភាពមិនមែននៅកន្លែងស្ងាត់ពេកទេ គឺនៅក្នុងដួងចិត្តយើង។",
+    vi: "Bình yên không chỉ ở nơi tĩnh lặng, mà ở ngay trong lòng ta.",
+    km: "សន្តិភាពមិនមែនមានតែនៅកន្លែងស្ងាត់ទេ គឺនៅក្នុងដួងចិត្តយើង។",
     en: "Peace is not found only in quiet places—it lives within you."
   },
   {
@@ -1368,7 +1368,7 @@ window.PROVERBS_TRILINGUAL = [
   {
     vi: "Trân trọng người đang ở bên cạnh mình ngay hôm nay.",
     km: "ឱ្យតម្លៃដល់មនុស្សដែលនៅក្បែរយើងក្នុងថ្ងៃនេះ។",
-    en: "Cherish the people walking beside you right today."
+    en: "Cherish the people walking beside you today."
   },
   {
     vi: "Đừng đợi đến ngày mai mới nói lời yêu thương.",
@@ -1477,7 +1477,7 @@ window.PROVERBS_TRILINGUAL = [
     en: "With a peaceful heart, even a simple meal tastes sweet."
   },
   {
-    vi: "Cây thẳng không sợ chết đứng, người ngay không sợ lời đàm tiếu.",
+    vi: "Cây ngay không sợ chết đứng, người ngay không sợ lời đàm tiếu.",
     km: "ដើមឈើត្រង់មិនខ្លាចងាប់ឈរ មនុស្សសុចរិតមិនខ្លាចពាក្យនិន្ទា។",
     en: "An upright heart fears neither hardship nor idle talk."
   },
@@ -1557,7 +1557,7 @@ window.PROVERBS_TRILINGUAL = [
     en: "As evening falls, gently set down the day's worries."
   },
   {
-    vi: "Một tách nước mát cũng làm dịu cơn khát đường xa.",
+    vi: "Một ly nước mát cũng làm dịu cơn khát đường xa.",
     km: "ទឹកត្រជាក់មួយកែវ ក៏ជួយរំលត់ការស្រេកទឹកលើផ្លូវឆ្ងាយ។",
     en: "Even a cup of cool water refreshes a weary traveler."
   },

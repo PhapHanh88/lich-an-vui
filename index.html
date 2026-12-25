@@ -104,6 +104,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      padding-top: calc(12px + env(safe-area-inset-top));
       box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
     }
 
@@ -127,9 +129,14 @@
       gap: 8px;
       font-weight: 900;
       font-size: calc(19px * var(--font-scale));
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
       text-transform: uppercase;
+      text-align: center;
+      line-height: 1.15;
+      min-width: 0;
     }
+    html[lang="en"] .brand { font-size: calc(15px * var(--font-scale)); }
+    @media (max-width: 420px) { .brand-icon { display: none; } }
 
     .brand-icon {
       width: 36px;
@@ -156,7 +163,7 @@
       padding: 0 8px 10px;
       box-shadow: 0 10px 26px rgba(142, 19, 19, 0.26);
       position: relative;
-      touch-action: pan-x;
+      touch-action: pan-y;
     }
 
     .tear-header {
@@ -628,6 +635,8 @@
       color: var(--muted);
     }
 
+    .cal-lunar.first { font-size: calc(12px * var(--font-scale)); right: 3px; }
+
     .cal-lunar.special {
       color: var(--lotus-red);
       font-weight: 900;
@@ -637,9 +646,9 @@
 
     .star {
       position: absolute;
-      top: 6px;
-      right: 5px;
-      font-size: 13px;
+      bottom: 7px;
+      left: 3px;
+      font-size: 11px;
     }
 
     .star.good { color: #d4a024; }
@@ -811,7 +820,7 @@
         </div>
 
         <div class="swipe-hint">
-          <span id="swipeHintText">Vuốt nhẹ lên / xuống để chuyển ngày</span>
+          <span id="swipeHintText">Vuốt trái / phải để chuyển ngày</span>
           <div>
             <span class="season-pill" id="seasonBadge">🪷 Mùa Đông • Hoa sen rơi</span>
           </div>
@@ -979,7 +988,7 @@
   <!-- ResponsiveVoice SDK -->
   <script src="https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js"></script>
   <script>
-    responsiveVoice.init({
+    if (window.responsiveVoice) responsiveVoice.init({
       "apiKey": "nKFQMJyQ"
     });
   </script>
@@ -1188,11 +1197,14 @@
     }
 
     function getHoliday(dateObj, lunar) {
-      const sKey = `${dateObj.getDate()}-${dateObj.getMonth() + 1}`;
-      if (SOLAR_HOLIDAYS[sKey]) return SOLAR_HOLIDAYS[sKey];
-      const lKey = `${lunar.day}-${lunar.month}`;
-      if (LUNAR_HOLIDAYS[lKey]) return LUNAR_HOLIDAYS[lKey];
-      return null;
+const solar = SOLAR_HOLIDAYS[`${dateObj.getDate()}-${dateObj.getMonth() + 1}`];
+      let lun = null;
+      if (!lunar.leap) {
+        /* Giao thừa là ngày cuối tháng Chạp: 30, hoặc 29 nếu tháng thiếu */
+        lun = lunar.month === 12 && lunar.day === lunar.len ? LUNAR_HOLIDAYS["30-12"] : LUNAR_HOLIDAYS[`${lunar.day}-${lunar.month}`];
+      }
+      if (solar && lun) return { vi: `${solar.vi} • ${lun.vi}`, en: `${solar.en} • ${lun.en}` };
+      return solar || lun || null;
     }
 
     function isLotusRedDay(dateObj, lunar) {
@@ -1213,13 +1225,27 @@
       if (prefs.lang === "en") return `${CAN_EN[(jd + 9) % 10]} ${CHI_EN[(jd + 1) % 12]}`;
       return `${CAN[(jd + 9) % 10]} ${CHI[(jd + 1) % 12]}`;
     }
-    function isHoangDao(jd) { return [0, 1, 4, 5, 7, 10].includes((jd + 1) % 12); }
-    function getDayScore(jd) { const s = [40, 46, 62, 78, 82, 60, 24, 74, 58, 88, 52, 68]; return s[(jd * 7) % s.length]; }
+    /* Hoàng đạo tính theo cả tháng âm: tháng 1 & 7 khởi Thanh Long từ Tý, 2 & 8 từ Dần, 3 & 9 từ Thìn, 4 & 10 từ Ngọ, 5 & 11 từ Thân, 6 & 12 từ Tuất */
+    function isHoangDao(l) { const start = ((l.month - 1) % 6) * 2; return [0, 1, 4, 5, 7, 10].includes(((l.jd + 1) % 12 - start + 12) % 12); }
+    /* Chỉ số tham khảo: hoàng đạo 85, hắc đạo 50; trừ 15 nếu là ngày Tam nương, trừ 15 nếu là ngày Nguyệt kỵ */
+    function getDayScore(l) { return (isHoangDao(l) ? 85 : 50) - ([3, 7, 13, 18, 22, 27].includes(l.day) ? 15 : 0) - ([5, 14, 23].includes(l.day) ? 15 : 0); }
 
-    const today = new Date();
+    let today = new Date();
     let currentDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     let viewYear = currentDate.getFullYear();
     let viewMonth = currentDate.getMonth();
+
+    const isViewingToday = () => currentDate.toDateString() === new Date().toDateString();
+    const shortDate = (d) => prefs.lang === "en" ? `${MONTHS_EN[d.getMonth()].slice(0, 3)} ${d.getDate()}` : `${d.getDate()}/${d.getMonth() + 1}`;
+    /* Mở app qua ngày khác thì tự sang ngày mới */
+    function checkNewDay() {
+      const now = new Date();
+      if (now.toDateString() === today.toDateString()) return;
+      const wasToday = currentDate.toDateString() === today.toDateString();
+      today = now;
+      if (wasToday) { currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate()); viewYear = currentDate.getFullYear(); viewMonth = currentDate.getMonth(); }
+      renderAll();
+    }
 
     function findNextLunarDay(targetDay) {
       for (let i = 0; i <= 35; i++) {
@@ -1230,6 +1256,8 @@
       }
       return null;
     }
+
+    function speakLabelText() { return isViewingToday() ? (prefs.lang === "en" ? "Read Today" : "Đọc ngày hôm nay") : (prefs.lang === "en" ? "Read This Day" : "Đọc ngày này"); }
 
     function renderAll() {
       const en = prefs.lang === "en";
@@ -1259,8 +1287,8 @@
       document.getElementById("btnMore").textContent = en ? "More" : "Khác";
       document.getElementById("tearMotto").textContent = en ? "PEACE & PROSPERITY" : "VẠN SỰ NHƯ Ý";
       document.getElementById("lunarLabel").textContent = en ? "Lunar" : "Âm lịch";
-      document.getElementById("speakLabel").textContent = en ? "Read Today" : "Đọc ngày hôm nay";
-      document.getElementById("swipeHintText").textContent = en ? "Swipe up / down to flip page" : "Vuốt nhẹ lên / xuống để chuyển ngày";
+      document.getElementById("speakLabel").textContent = speakLabelText();
+      document.getElementById("swipeHintText").textContent = en ? "Swipe left / right to change day" : "Vuốt trái / phải để chuyển ngày";
       document.getElementById("btnPrevDay").textContent = en ? "‹ Prev" : "‹ Hôm qua";
       document.getElementById("btnNextDay").textContent = en ? "Next ›" : "Ngày mai ›";
       document.getElementById("fastingTitle").textContent = en ? "Next 1st & 15th Lunar Fasting Days" : "Mùng 1 & Rằm · Ngày ăn chay kế tiếp";
@@ -1333,15 +1361,15 @@
       const m1 = findNextLunarDay(1);
       const r15 = findNextLunarDay(15);
       if (m1) {
-        document.getElementById("nextMung1Date").textContent = `${m1.date.getDate()}/${m1.date.getMonth() + 1}`;
+        document.getElementById("nextMung1Date").textContent = shortDate(m1.date);
         document.getElementById("nextMung1Sub").textContent = m1.diff === 0
-          ? (en ? "Today" : "Hôm nay")
+          ? (isViewingToday() ? (en ? "Today" : "Hôm nay") : (en ? "On this day" : "Đúng ngày này"))
           : (en ? (m1.diff === 1 ? "In 1 day" : `In ${m1.diff} days`) : `Còn ${m1.diff} ngày`);
       }
       if (r15) {
-        document.getElementById("nextRamDate").textContent = `${r15.date.getDate()}/${r15.date.getMonth() + 1}`;
+        document.getElementById("nextRamDate").textContent = shortDate(r15.date);
         document.getElementById("nextRamSub").textContent = r15.diff === 0
-          ? (en ? "Today" : "Hôm nay")
+          ? (isViewingToday() ? (en ? "Today" : "Hôm nay") : (en ? "On this day" : "Đúng ngày này"))
           : (en ? (r15.diff === 1 ? "In 1 day" : `In ${r15.diff} days`) : `Còn ${r15.diff} ngày`);
       }
 
@@ -1373,7 +1401,7 @@
       const en = prefs.lang === "en";
       const chiIdx = Math.floor(((hour24 + 1) % 24) / 2);
       const chiHour = en ? CHI_EN[chiIdx] : CHI[chiIdx];
-      const tzLabel = prefs.tz === "Asia/Ho_Chi_Minh" ? "VN" : (prefs.tz === "America/Los_Angeles" ? "PST" : "EST");
+      const tzLabel = prefs.tz === "Asia/Ho_Chi_Minh" ? "VN" : (new Intl.DateTimeFormat("en-US", { timeZone: prefs.tz, timeZoneName: "short" }).formatToParts(now).find(p => p.type === "timeZoneName") || {}).value;
       el.textContent = en ? `${timeStr} • ${tzLabel} • ${chiHour} Hour` : `${timeStr} • ${tzLabel} • Giờ ${chiHour}`;
     }
 
@@ -1384,8 +1412,8 @@
         const d = new Date(currentDate);
         d.setDate(d.getDate() + i);
         const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
-        const pct = getDayScore(l.jd);
-        const label = i === 0 ? (prefs.lang === "en" ? "Today" : "Hôm nay") : `${d.getDate()}/${d.getMonth() + 1}`;
+        const pct = getDayScore(l);
+        const label = i === 0 && isViewingToday() ? (prefs.lang === "en" ? "Today" : "Hôm nay") : shortDate(d);
         const item = document.createElement("div");
         item.className = "bar-item";
         item.innerHTML = `
@@ -1419,7 +1447,7 @@
           const isToday = cellDate.toDateString() === today.toDateString();
           const isSelected = cellDate.toDateString() === currentDate.toDateString();
           const lunar = convertSolar2Lunar(cellDate.getDate(), cellDate.getMonth() + 1, cellDate.getFullYear(), 7);
-          const good = isHoangDao(lunar.jd);
+          const good = isHoangDao(lunar);
           const redDay = isLotusRedDay(cellDate, lunar);
 
           const td = document.createElement("td");
@@ -1433,7 +1461,7 @@
           td.innerHTML = `
             <div class="cal-solar ${redDay ? "is-holiday-or-weekend" : ""}">${cellDate.getDate()}</div>
             <span class="star ${good ? "good" : "bad"}">★</span>
-            <div class="cal-lunar ${isSpecial ? "special" : ""}">${lunarText}</div>
+            <div class="cal-lunar ${isSpecial ? "special" : ""} ${lunar.day === 1 ? "first" : ""}">${lunarText}</div>
           `;
           td.addEventListener("click", () => {
             currentDate = new Date(cellDate.getFullYear(), cellDate.getMonth(), cellDate.getDate());
@@ -1487,9 +1515,9 @@
         const d = new Date(currentDate);
         d.setDate(d.getDate() + i);
         const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
-        if (isHoangDao(l.jd)) {
-          const lTag = en ? `Lunar ${l.day}/${l.month}` : `Âm ${l.day}/${l.month}`;
-          list.push(`• ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} (${lTag}) — ${getDayScore(l.jd)}%`);
+        if (isHoangDao(l)) {
+          const lTag = en ? `Lunar day ${l.day}, month ${l.month}` : `Âm ${l.day}/${l.month}`;
+          list.push(`• ${en ? shortDate(d) + ", " + d.getFullYear() : `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`} (${lTag}) — ${getDayScore(l)}%`);
         }
       }
       openTool(en ? "Upcoming Auspicious Days" : "Ngày Hoàng đạo sắp tới", `<div class="tool-result">${list.join("<br />")}</div>`);
@@ -1517,20 +1545,26 @@
         d.setDate(d.getDate() + n);
         const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
         document.getElementById("calcResult").innerHTML = en
-          ? `Result: <strong>${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}</strong><br />Lunar: <strong>${l.day}/${l.month}/${l.year}</strong>`
+          ? `Result: <strong>${shortDate(d)}, ${d.getFullYear()}</strong><br />Lunar: <strong>day ${l.day}, month ${l.month}, ${l.year}</strong>`
           : `Kết quả: <strong>${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}</strong><br />Âm lịch: <strong>${l.day}/${l.month}/${l.year}</strong>`;
       };
     });
 
     document.getElementById("toolCountdown").addEventListener("click", () => {
       const en = prefs.lang === "en";
-      const tetDate = new Date(2027, 1, 6); // Mùng 1 Tết Đinh Mùi 2027: 06/02/2027
-      const diff = Math.ceil((tetDate - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
-      const daysLeft = Math.max(0, diff);
-      openTool(en ? "Lunar New Year 2027 Countdown" : "Chào Xuân Đinh Mùi 2027", `
+const now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let tet = start, l = null, daysLeft = 0;
+      for (let i = 0; i <= 400; i++) {
+        tet = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        l = convertSolar2Lunar(tet.getDate(), tet.getMonth() + 1, tet.getFullYear(), 7);
+        if (l.day === 1 && l.month === 1 && !l.leap) { daysLeft = i; break; }
+      }
+      const y = tet.getFullYear(), name = getCanChiYear(l.year);
+      const p2 = (n) => String(n).padStart(2, "0");
+      openTool(en ? `Lunar New Year ${y} Countdown` : `Chào Xuân ${name} ${y}`, `
         <div class="tool-result" style="text-align:center;">
           <div style="font-size:36px; font-weight:900; color:#c2185b;">${daysLeft} ${en ? (daysLeft === 1 ? "day" : "days") : "ngày"}</div>
-          <div>${en ? "until Lunar New Year 2027<br />(Feb 6, 2027)" : "đến Mùng 1 Tết Đinh Mùi 2027<br />(06/02/2027 Dương lịch)"}</div>
+          <div>${en ? `until Lunar New Year ${y}<br />(${shortDate(tet)}, ${y})` : `đến Mùng 1 Tết ${name} ${y}<br />(${p2(tet.getDate())}/${p2(tet.getMonth() + 1)}/${y} Dương lịch)`}</div>
         </div>
       `);
     });
@@ -1551,15 +1585,16 @@
     document.getElementById("btnPrevMonth").addEventListener("click", () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderMonthCalendar(); });
     document.getElementById("btnNextMonth").addEventListener("click", () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderMonthCalendar(); });
 
-    /* Vuốt lên/xuống trên tờ lịch */
-    let startY = null;
+    /* Vuốt trái/phải trên tờ lịch để đổi ngày; vuốt lên/xuống để cuộn trang */
+    let startX = null, startY = null;
     const tearArea = document.getElementById("tearArea");
-    tearArea.addEventListener("touchstart", (e) => { startY = e.touches[0].clientY; }, { passive: true });
+    tearArea.addEventListener("touchstart", (e) => { startX = e.touches.length === 1 ? e.touches[0].clientX : null; startY = e.touches[0].clientY; }, { passive: true });
+    tearArea.addEventListener("touchcancel", () => { startX = null; }, { passive: true });
     tearArea.addEventListener("touchend", (e) => {
-      if (startY === null) return;
-      const diff = e.changedTouches[0].clientY - startY;
-      if (Math.abs(diff) > 45) changeDay(diff < 0 ? 1 : -1);
-      startY = null;
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY;
+      startX = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) changeDay(dx < 0 ? 1 : -1);
     }, { passive: true });
 
     /* Địa chỉ server có khóa Azure, ví dụ "https://ten-app.onrender.com". Để trống thì dùng giọng cũ. */
@@ -1579,11 +1614,12 @@
       if (prefs.lang === "en") {
         rvVoice = isMale ? "US English Male" : "US English Female";
         fallbackLang = "en-US";
-        text = `Today is ${WD_EN[currentDate.getDay()][0] + WD_EN[currentDate.getDay()].slice(1).toLowerCase()}, ${MONTHS_EN[mm - 1]} ${dd}, ${yy}. Lunar date is day ${lunar.day} of month ${lunar.month}. ${h ? "Holiday: " + h.en + ". " : ""}${getProverb(lunar.jd)}`;
+        text = `${isViewingToday() ? "Today is " : ""}${WD_EN[currentDate.getDay()][0] + WD_EN[currentDate.getDay()].slice(1).toLowerCase()}, ${MONTHS_EN[mm - 1]} ${dd}, ${yy}. Lunar date is day ${lunar.day} of month ${lunar.month}. ${h ? "Holiday: " + h.en + ". " : ""}${getProverb(lunar.jd)}`;
       } else {
         rvVoice = isMale ? "Vietnamese Male" : "Vietnamese Female";
         fallbackLang = "vi-VN";
-        text = `Hôm nay là ${WD_VI[currentDate.getDay()].toLowerCase()}, ngày ${dd} tháng ${mm} năm ${yy}. ${h ? "Hôm nay là " + h.vi + ". " : ""}Âm lịch ngày ${lunar.day} tháng ${lunar.month}, năm ${getCanChiYear(lunar.year)}. ${getProverb(lunar.jd)}`;
+        const wd = WD_VI[currentDate.getDay()];
+        text = `${isViewingToday() ? "Hôm nay là " + wd.toLowerCase() : wd[0] + wd.slice(1).toLowerCase()}, ngày ${dd} tháng ${mm} năm ${yy}. ${h ? "Ngày lễ: " + h.vi + ". " : ""}Âm lịch ngày ${lunar.day} tháng ${lunar.month}, năm ${getCanChiYear(lunar.year)}. ${getProverb(lunar.jd)}`;
       }
 
       const turn = ++speakTurn;
@@ -1593,7 +1629,7 @@
       if (!AZURE_SERVER) return speakOld(text, rvVoice, fallbackLang);
 
       const label = document.getElementById("speakLabel");
-      const idleLabel = () => prefs.lang === "en" ? "Read Today" : "Đọc ngày hôm nay";
+      const idleLabel = speakLabelText;
       let settled = false;
       const finish = (ok) => {
         if (settled) return;
@@ -1664,7 +1700,11 @@
     initPetals();
     applyPrefs();
     renderAll();
-    setInterval(updateClock, 30000);
+    setInterval(() => { checkNewDay(); updateClock(); }, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkNewDay(); updateClock(); } });
+
+    /* Bật chế độ dùng không cần mạng và tự cập nhật */
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   </script>
 </body>
 </html>
