@@ -755,7 +755,7 @@
   <header class="top-bar">
     <button class="pill-btn" id="btnToday" type="button">Hôm nay</button>
     <div class="brand">
-      <img class="brand-icon" src="icon.png" alt="Lịch An Vui" onerror="this.style.display='none'" />
+      <img class="brand-icon" id="brandIcon" src="icon.png" alt="Lịch An Vui" onerror="this.style.display='none'" />
       <span id="brandTitle">LỊCH AN VUI</span>
     </div>
     <button class="pill-btn" id="btnMore" type="button">Khác</button>
@@ -1240,7 +1240,15 @@
       const holidayObj = getHoliday(currentDate, lunar);
       const redDay = isLotusRedDay(currentDate, lunar);
 
-      /* Nhãn song ngữ */
+      /* Nhãn song ngữ 100% */
+      document.title = en ? "AN VUI CALENDAR" : "LỊCH AN VUI";
+      document.getElementById("brandTitle").textContent = en ? "AN VUI CALENDAR" : "LỊCH AN VUI";
+      const brandIcon = document.getElementById("brandIcon");
+      if (brandIcon) brandIcon.setAttribute("alt", en ? "An Vui Calendar" : "Lịch An Vui");
+      document.getElementById("btnPrevMonth").setAttribute("aria-label", en ? "Previous month" : "Tháng trước");
+      document.getElementById("btnNextMonth").setAttribute("aria-label", en ? "Next month" : "Tháng sau");
+      document.querySelector(".cal-table").setAttribute("aria-label", en ? "Monthly calendar" : "Lịch tháng");
+
       const tzSel = document.getElementById("tzSelect");
       if (tzSel && tzSel.options.length >= 3) {
         tzSel.options[0].textContent = en ? "US – East Coast (EST/EDT)" : "Mỹ – Bờ Đông (EST/EDT)";
@@ -1269,8 +1277,15 @@
       document.getElementById("btnVoiceMale").textContent = en ? "Male" : "Giọng Nam";
       document.getElementById("btnVoiceFemale").textContent = en ? "Female" : "Giọng Nữ";
       document.getElementById("optSizeLabel").textContent = en ? "Font Size" : "Cỡ chữ";
+      document.querySelector('.seg-btn[data-scale="1"]').textContent = en ? "Normal 100%" : "Vừa 100%";
+      document.querySelector('.seg-btn[data-scale="1.12"]').textContent = en ? "Large 112%" : "Lớn 112%";
+      document.querySelector('.seg-btn[data-scale="1.25"]').textContent = en ? "X-Large 125%" : "Rất lớn 125%";
       document.getElementById("optPetalLabel").textContent = en ? "Falling Lotus Effect" : "Hiệu ứng hoa sen rơi";
+      document.querySelector('.seg-btn[data-petals="on"]').textContent = en ? "On" : "Bật";
+      document.querySelector('.seg-btn[data-petals="off"]').textContent = en ? "Off" : "Tắt";
       document.getElementById("optThemeLabel").textContent = en ? "Light / Dark Theme" : "Giao diện Sáng / Tối";
+      document.querySelector('.seg-btn[data-theme="light"]').textContent = en ? "Soft Light" : "Sáng dịu mắt";
+      document.querySelector('.seg-btn[data-theme="dark"]').textContent = en ? "Soft Dark" : "Tối dịu mắt";
       document.getElementById("optClockLabel").textContent = en ? "Clock Format" : "Chế độ giờ";
       document.getElementById("optTzLabel").textContent = en ? "Time Zone" : "Múi giờ hiển thị";
       document.getElementById("btnCloseModal").textContent = en ? "Close" : "Đóng";
@@ -1319,11 +1334,15 @@
       const r15 = findNextLunarDay(15);
       if (m1) {
         document.getElementById("nextMung1Date").textContent = `${m1.date.getDate()}/${m1.date.getMonth() + 1}`;
-        document.getElementById("nextMung1Sub").textContent = m1.diff === 0 ? (en ? "Today" : "Hôm nay") : (en ? `In ${m1.diff} days` : `Còn ${m1.diff} ngày`);
+        document.getElementById("nextMung1Sub").textContent = m1.diff === 0
+          ? (en ? "Today" : "Hôm nay")
+          : (en ? (m1.diff === 1 ? "In 1 day" : `In ${m1.diff} days`) : `Còn ${m1.diff} ngày`);
       }
       if (r15) {
         document.getElementById("nextRamDate").textContent = `${r15.date.getDate()}/${r15.date.getMonth() + 1}`;
-        document.getElementById("nextRamSub").textContent = r15.diff === 0 ? (en ? "Today" : "Hôm nay") : (en ? `In ${r15.diff} days` : `Còn ${r15.diff} ngày`);
+        document.getElementById("nextRamSub").textContent = r15.diff === 0
+          ? (en ? "Today" : "Hôm nay")
+          : (en ? (r15.diff === 1 ? "In 1 day" : `In ${r15.diff} days`) : `Còn ${r15.diff} ngày`);
       }
 
       /* Tiêu đề thứ trong bảng tháng */
@@ -1510,7 +1529,7 @@
       const daysLeft = Math.max(0, diff);
       openTool(en ? "Lunar New Year 2027 Countdown" : "Chào Xuân Đinh Mùi 2027", `
         <div class="tool-result" style="text-align:center;">
-          <div style="font-size:36px; font-weight:900; color:#c2185b;">${daysLeft} ${en ? "days" : "ngày"}</div>
+          <div style="font-size:36px; font-weight:900; color:#c2185b;">${daysLeft} ${en ? (daysLeft === 1 ? "day" : "days") : "ngày"}</div>
           <div>${en ? "until Lunar New Year 2027<br />(Feb 6, 2027)" : "đến Mùng 1 Tết Đinh Mùi 2027<br />(06/02/2027 Dương lịch)"}</div>
         </div>
       `);
