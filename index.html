@@ -169,7 +169,7 @@
       padding: 0 8px 10px;
       box-shadow: 0 10px 26px rgba(142, 19, 19, 0.26);
       position: relative;
-      touch-action: pan-y;
+      touch-action: none;
     }
 
     .tear-header {
@@ -225,8 +225,20 @@
       100% { opacity: 1; transform: translateX(0) rotate(0deg); }
     }
 
+    @keyframes tearUp {
+      0% { opacity: 0.25; transform: translateY(28px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes tearDown {
+      0% { opacity: 0.25; transform: translateY(-28px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .tear-sheet.flip-next { animation: tearNext 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
     .tear-sheet.flip-prev { animation: tearPrev 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tear-sheet.flip-up { animation: tearUp 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tear-sheet.flip-down { animation: tearDown 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
 
     .tear-sheet-top {
       display: flex;
@@ -890,7 +902,7 @@
         </div>
 
         <div class="swipe-hint">
-          <span id="swipeHintText">Vuốt trái / phải để chuyển ngày</span>
+          <span id="swipeHintText">Vuốt lên / xuống hoặc trái / phải để xé lịch</span>
           <div>
             <span class="season-pill" id="seasonBadge">🪷 Mùa Đông • Hoa sen rơi</span>
           </div>
@@ -1361,7 +1373,7 @@ const solar = SOLAR_HOLIDAYS[`${dateObj.getDate()}-${dateObj.getMonth() + 1}`];
       document.getElementById("tearMotto").textContent = en ? "PEACE & PROSPERITY" : "VẠN SỰ NHƯ Ý";
       document.getElementById("lunarLabel").textContent = en ? "Lunar" : "Âm lịch";
       document.getElementById("speakLabel").textContent = speakLabelText();
-      document.getElementById("swipeHintText").textContent = en ? "Swipe left / right to change day" : "Vuốt trái / phải để chuyển ngày";
+      document.getElementById("swipeHintText").textContent = en ? "Swipe up / down or left / right to tear page" : "Vuốt lên / xuống hoặc trái / phải để xé lịch";
       document.getElementById("btnPrevDay").textContent = en ? "‹ Prev" : "‹ Hôm qua";
       document.getElementById("btnNextDay").textContent = en ? "Next ›" : "Ngày mai ›";
       document.getElementById("fastingTitle").textContent = en ? "Next 1st & 15th Lunar Fasting Days" : "Mùng 1 & Rằm · Ngày ăn chay kế tiếp";
@@ -1551,16 +1563,20 @@ const solar = SOLAR_HOLIDAYS[`${dateObj.getDate()}-${dateObj.getMonth() + 1}`];
       }
     }
 
-    function changeDay(delta) {
+    function changeDay(delta, axis = "x") {
       currentDate.setDate(currentDate.getDate() + delta);
       viewYear = currentDate.getFullYear();
       viewMonth = currentDate.getMonth();
       renderAll();
       const sheet = document.getElementById("tearSheet");
       if (sheet) {
-        sheet.classList.remove("flip-next", "flip-prev");
+        sheet.classList.remove("flip-next", "flip-prev", "flip-up", "flip-down");
         void sheet.offsetWidth;
-        sheet.classList.add(delta >= 0 ? "flip-next" : "flip-prev");
+        if (axis === "y") {
+          sheet.classList.add(delta >= 0 ? "flip-up" : "flip-down");
+        } else {
+          sheet.classList.add(delta >= 0 ? "flip-next" : "flip-prev");
+        }
       }
     }
 
@@ -1667,16 +1683,25 @@ const now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.
     document.getElementById("btnPrevMonth").addEventListener("click", () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderMonthCalendar(); });
     document.getElementById("btnNextMonth").addEventListener("click", () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderMonthCalendar(); });
 
-    /* Vuốt trái/phải trên tờ lịch để đổi ngày; vuốt lên/xuống để cuộn trang */
+    /* Vuốt lên/xuống hoặc trái/phải trên tờ lịch để xé lịch chuyển ngày */
     let startX = null, startY = null;
     const tearArea = document.getElementById("tearArea");
-    tearArea.addEventListener("touchstart", (e) => { startX = e.touches.length === 1 ? e.touches[0].clientX : null; startY = e.touches[0].clientY; }, { passive: true });
-    tearArea.addEventListener("touchcancel", () => { startX = null; }, { passive: true });
+    tearArea.addEventListener("touchstart", (e) => {
+      if (e.target.closest("button")) { startX = null; return; }
+      startX = e.touches.length === 1 ? e.touches[0].clientX : null;
+      startY = e.touches.length === 1 ? e.touches[0].clientY : null;
+    }, { passive: true });
+    tearArea.addEventListener("touchcancel", () => { startX = null; startY = null; }, { passive: true });
     tearArea.addEventListener("touchend", (e) => {
-      if (startX === null) return;
-      const dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY;
-      startX = null;
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) changeDay(dx < 0 ? 1 : -1);
+      if (startX === null || startY === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      startX = null; startY = null;
+      if (Math.abs(dy) > 40 && Math.abs(dy) >= Math.abs(dx)) {
+        changeDay(dy < 0 ? 1 : -1, "y");
+      } else if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        changeDay(dx < 0 ? 1 : -1, "x");
+      }
     }, { passive: true });
 
     /* Địa chỉ server có khóa Azure, ví dụ "https://ten-app.onrender.com". Để trống thì dùng giọng cũ. */
