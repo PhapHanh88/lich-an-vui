@@ -27,6 +27,12 @@
       --font-scale: 1;
     }
 
+    /* Tông nền dịu nhẹ theo 4 mùa (chế độ Sáng) */
+    body.season-spring { --bg-top: #fdf5f7; --bg-bot: #f5e6ea; }
+    body.season-summer { --bg-top: #f2f8f4; --bg-bot: #e6f0ea; }
+    body.season-autumn { --bg-top: #fdf8ee; --bg-bot: #f4ead6; }
+    body.season-winter { --bg-top: #f6f4f0; --bg-bot: #ebe6df; }
+
     body.dark-mode {
       --cream: #231c19;
       --bg-top: #181311;
@@ -170,6 +176,7 @@
       color: #fff5df;
       text-align: center;
       padding: 14px 16px 12px;
+      font-family: Georgia, "Times New Roman", serif;
       font-size: calc(17px * var(--font-scale));
       font-weight: 700;
       letter-spacing: 2px;
@@ -189,10 +196,37 @@
     .tear-sheet {
       background: var(--cream);
       border-radius: 14px;
-      padding: 14px 16px 18px;
+      padding: 18px 16px 18px;
       border: 1px solid var(--border);
       position: relative;
+      overflow: hidden;
     }
+
+    .tear-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 7px;
+      background: radial-gradient(circle at 7px 0, var(--red-dark) 3.2px, transparent 3.5px) repeat-x;
+      background-size: 14px 7px;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    @keyframes tearNext {
+      0% { opacity: 0.35; transform: translateX(18px) rotate(0.6deg); }
+      100% { opacity: 1; transform: translateX(0) rotate(0deg); }
+    }
+
+    @keyframes tearPrev {
+      0% { opacity: 0.35; transform: translateX(-18px) rotate(-0.6deg); }
+      100% { opacity: 1; transform: translateX(0) rotate(0deg); }
+    }
+
+    .tear-sheet.flip-next { animation: tearNext 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tear-sheet.flip-prev { animation: tearPrev 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
 
     .tear-sheet-top {
       display: flex;
@@ -264,6 +298,11 @@
     }
 
     .holiday-badge.visible { display: block; }
+    body.dark-mode .holiday-badge {
+      background: #3d1b26;
+      border-color: #8c3b55;
+      color: #ff9ec0;
+    }
 
     .diamond {
       color: var(--gold);
@@ -318,12 +357,13 @@
 
     .proverb {
       text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
       font-size: calc(19px * var(--font-scale));
       font-weight: 700;
       font-style: italic;
       color: var(--red-dark);
       padding: 10px 8px 14px;
-      line-height: 1.4;
+      line-height: 1.45;
       white-space: pre-line;
     }
 
@@ -349,6 +389,13 @@
       box-shadow: 0 2px 6px rgba(212, 160, 36, 0.18);
     }
 
+    body.dark-mode .speak-btn {
+      background: #332721;
+      color: #f8e4b0;
+      border-color: #b88b22;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
     .swipe-hint {
       text-align: center;
       font-size: calc(13px * var(--font-scale));
@@ -368,6 +415,12 @@
       font-size: calc(13px * var(--font-scale));
       font-weight: 700;
       color: #6b4e16;
+    }
+
+    body.dark-mode .season-pill {
+      background: #2f241d;
+      border-color: #614b34;
+      color: #e6c78c;
     }
 
     /* Hai nút điều hướng dưới tờ lịch */
@@ -587,7 +640,7 @@
 
     .cal-table td {
       border: 1px solid var(--border);
-      height: 66px;
+      height: calc(68px * var(--font-scale));
       padding: 6px 6px;
       vertical-align: top;
       position: relative;
@@ -756,6 +809,22 @@
       font-size: 15px;
       line-height: 1.55;
     }
+
+    /* Bố cục 2 cột gọn đẹp trên máy tính bảng & màn hình rộng */
+    .col-left, .col-right { min-width: 0; }
+    @media (min-width: 820px) {
+      .container {
+        max-width: 920px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+        padding: 18px 16px 40px;
+      }
+      .col-right > .card:first-child {
+        margin-top: 0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -771,6 +840,7 @@
   </header>
 
   <main class="container">
+    <div class="col-left">
     <!-- Tờ lịch xé truyền thống -->
     <section class="tear-card-wrap" id="tearArea">
       <div class="tear-header">
@@ -851,6 +921,8 @@
       </div>
     </section>
 
+    </div>
+    <div class="col-right">
     <!-- 4 nút tiện ích -->
     <section class="card">
       <div class="tools-grid">
@@ -903,6 +975,7 @@
         <span style="color:#6e5d56;">★</span> Hắc đạo
       </div>
     </section>
+    </div>
   </main>
 
   <!-- Modal Tùy chọn Lịch An Vui -->
@@ -1351,9 +1424,12 @@ const solar = SOLAR_HOLIDAYS[`${dateObj.getDate()}-${dateObj.getMonth() + 1}`];
 
       document.getElementById("proverbText").textContent = getProverb(lunar.jd);
 
-      const season = mm >= 2 && mm <= 4 ? (en ? "Spring" : "Mùa Xuân")
-        : mm >= 5 && mm <= 7 ? (en ? "Summer" : "Mùa Hạ")
-        : mm >= 8 && mm <= 10 ? (en ? "Autumn" : "Mùa Thu")
+      const seasonKey = mm >= 2 && mm <= 4 ? "spring" : mm >= 5 && mm <= 7 ? "summer" : mm >= 8 && mm <= 10 ? "autumn" : "winter";
+      document.body.classList.remove("season-spring", "season-summer", "season-autumn", "season-winter");
+      document.body.classList.add("season-" + seasonKey);
+      const season = seasonKey === "spring" ? (en ? "Spring" : "Mùa Xuân")
+        : seasonKey === "summer" ? (en ? "Summer" : "Mùa Hạ")
+        : seasonKey === "autumn" ? (en ? "Autumn" : "Mùa Thu")
         : (en ? "Winter" : "Mùa Đông");
       document.getElementById("seasonBadge").textContent = `🪷 ${season} • ${en ? "Falling Lotus" : "Hoa sen rơi"}`;
 
@@ -1480,6 +1556,12 @@ const solar = SOLAR_HOLIDAYS[`${dateObj.getDate()}-${dateObj.getMonth() + 1}`];
       viewYear = currentDate.getFullYear();
       viewMonth = currentDate.getMonth();
       renderAll();
+      const sheet = document.getElementById("tearSheet");
+      if (sheet) {
+        sheet.classList.remove("flip-next", "flip-prev");
+        void sheet.offsetWidth;
+        sheet.classList.add(delta >= 0 ? "flip-next" : "flip-prev");
+      }
     }
 
     function initPetals() {
