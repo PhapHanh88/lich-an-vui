@@ -563,7 +563,7 @@
       justify-content: center;
     }
 
-    .cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; touch-action: none; user-select: none; -webkit-user-select: none; }
     .cal-table th { background: var(--red); color: #fff; padding: 11px 2px; font-size: calc(16px * var(--font-scale)); font-weight: 800; }
     .cal-table th:first-child { border-radius: 10px 0 0 0; }
     .cal-table th:last-child { border-radius: 0 10px 0 0; }
@@ -602,8 +602,12 @@
 
     @keyframes calNext { 0% { opacity: 0.3; transform: translateX(18px); } 100% { opacity: 1; transform: translateX(0); } }
     @keyframes calPrev { 0% { opacity: 0.3; transform: translateX(-18px); } 100% { opacity: 1; transform: translateX(0); } }
+    @keyframes calUp   { 0% { opacity: 0.3; transform: translateY(18px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes calDown { 0% { opacity: 0.3; transform: translateY(-18px); } 100% { opacity: 1; transform: translateY(0); } }
     .cal-table.cal-next { animation: calNext 0.25s ease; }
     .cal-table.cal-prev { animation: calPrev 0.25s ease; }
+    .cal-table.cal-up   { animation: calUp   0.25s ease; }
+    .cal-table.cal-down { animation: calDown 0.25s ease; }
 
     /* Modals */
     .modal-backdrop {
@@ -847,6 +851,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
           </thead>
           <tbody id="calBody"></tbody>
         </table>
+        <div class="swipe-hint" id="calHintText" style="white-space:pre-line; padding-top:10px;"></div>
 
         <div class="legend" id="calLegend"></div>
       </section>
@@ -1945,20 +1950,41 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       renderAll();
     });
 
-    function changeMonth(delta) {
+    function changeMonth(delta, axis = "x") {
       viewMonth += delta;
       viewYear += Math.floor(viewMonth / 12);
       viewMonth = ((viewMonth % 12) + 12) % 12;
       renderMonthCalendar();
       const tbl = document.getElementById("calTable");
       if (tbl) {
-        tbl.classList.remove("cal-next", "cal-prev");
+        tbl.classList.remove("cal-next", "cal-prev", "cal-up", "cal-down");
         void tbl.offsetWidth;
-        tbl.classList.add(delta >= 0 ? "cal-next" : "cal-prev");
+        if (axis === "y") tbl.classList.add(delta >= 0 ? "cal-up" : "cal-down");
+        else tbl.classList.add(delta >= 0 ? "cal-next" : "cal-prev");
       }
     }
-    document.getElementById("btnPrevMonth").addEventListener("click", () => changeMonth(-1));
-    document.getElementById("btnNextMonth").addEventListener("click", () => changeMonth(1));
+    document.getElementById("btnPrevMonth").addEventListener("click", () => changeMonth(-1, "x"));
+    document.getElementById("btnNextMonth").addEventListener("click", () => changeMonth(1, "x"));
+
+    /* Lịch tháng: vuốt trái / phải đổi tháng, vuốt lên / xuống đổi năm */
+    let calSX = null, calSY = null;
+    const calTableEl = document.getElementById("calTable");
+    calTableEl.addEventListener("touchstart", (e) => {
+      calSX = e.touches.length === 1 ? e.touches[0].clientX : null;
+      calSY = e.touches.length === 1 ? e.touches[0].clientY : null;
+    }, { passive: true });
+    calTableEl.addEventListener("touchcancel", () => { calSX = null; calSY = null; }, { passive: true });
+    calTableEl.addEventListener("touchend", (e) => {
+      if (calSX === null || calSY === null) return;
+      const dx = e.changedTouches[0].clientX - calSX;
+      const dy = e.changedTouches[0].clientY - calSY;
+      calSX = null; calSY = null;
+      if (Math.abs(dy) > 38 && Math.abs(dy) >= Math.abs(dx)) {
+        changeMonth(dy < 0 ? 12 : -12, "y");
+      } else if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+        changeMonth(dx < 0 ? 1 : -1, "x");
+      }
+    }, { passive: true });
 
     /* Vuốt 4 chiều trên Tờ lịch xé (Lên / Xuống / Trái / Phải) */
     const isTall = (el) => el.offsetHeight > window.innerHeight * 0.8;
@@ -1968,6 +1994,9 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById("swipeHintText").textContent = isTall(area)
         ? (en ? "← Swipe left / right to change day →" : "← Vuốt trái / phải để xé từng tờ →")
         : (en ? "Swipe 4 ways to tear page ↑" : "Vuốt 4 chiều để xé từng tờ ↑");
+      document.getElementById("calHintText").textContent = en
+        ? "← Swipe left / right: month →\n↑ Swipe up / down: year ↓"
+        : "← Vuốt trái / phải: đổi tháng →\n↑ Vuốt lên / xuống: đổi năm ↓";
     }
     window.addEventListener("resize", updateSwipeMode);
 
