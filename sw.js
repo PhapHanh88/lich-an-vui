@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-an-vui-v2026-12-25-v8';
+const CACHE_NAME = 'lich-an-vui-v2026-12-26-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -27,7 +27,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML & JS so updates appear immediately, fallback to cache offline
   if (event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/') || url.pathname.endsWith('.js')) {
     event.respondWith(
       fetch(event.request)
