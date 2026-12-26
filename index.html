@@ -189,6 +189,8 @@
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
     }
 
+    html[lang="en"] .tear-header { font-size: calc(15px * var(--font-scale)); letter-spacing: 1px; }
+
     /* Xấp giấy lịch có viền kép và góc giấy cong */
     .tear-paper-stack {
       background: var(--cream);
@@ -1188,12 +1190,21 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     function loadAnnivs() {
       try { return JSON.parse(localStorage.getItem("lav_annivs") || "[]"); } catch { return []; }
     }
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    /* Giỗ ngày 30 mà tháng thiếu thì nhắc ngày 29; sinh nhật 29/2 năm thường thì nhắc 28/2 */
+    function annivMatches(a, dateObj, lunar) {
+      const day = Number(a.day), month = Number(a.month);
+      if (a.type === "lunar") return !lunar.leap && month === lunar.month && Math.min(day, lunar.len) === lunar.day;
+      const y = dateObj.getFullYear();
+      return month === dateObj.getMonth() + 1 && Math.min(day, new Date(y, month, 0).getDate()) === dateObj.getDate();
+    }
     function saveAnnivs(arr) {
       try { localStorage.setItem("lav_annivs", JSON.stringify(arr)); } catch {}
     }
 
+    /* Ngày Tý–Ngọ, Sửu–Mùi, Dần–Thân, Mão–Dậu, Thìn–Tuất, Tỵ–Hợi */
     const HD_HOURS_MAP = [
-      [0, 1, 4, 5, 7, 10],
+      [0, 1, 3, 6, 8, 9],
       [2, 3, 5, 8, 10, 11],
       [0, 1, 4, 5, 7, 10],
       [0, 2, 3, 6, 7, 9],
@@ -1205,24 +1216,20 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const chiDay = (jd + 1) % 12;
       const idxs = HD_HOURS_MAP[chiDay % 6];
       const names = prefs.lang === "en" ? CHI_EN : CHI;
-      return idxs.map(i => `${names[i]} (${HOUR_RANGES[i]})`).join(", ");
+      return idxs.map(i => `<span style="white-space:nowrap">${names[i]} (${HOUR_RANGES[i]})</span>`).join(", ");
     }
 
-    function getHoliday(dateObj, lunar) {
+    function getHoliday(dateObj, lunar, publicOnly = false) {
       const solar = SOLAR_HOLIDAYS[`${dateObj.getDate()}-${dateObj.getMonth() + 1}`];
       let lun = null;
       if (!lunar.leap) {
         lun = lunar.month === 12 && lunar.day === lunar.len ? LUNAR_HOLIDAYS["30-12"] : LUNAR_HOLIDAYS[`${lunar.day}-${lunar.month}`];
       }
-      const annivs = loadAnnivs().filter(a =>
-        a.type === "lunar"
-          ? (!lunar.leap && Number(a.day) === lunar.day && Number(a.month) === lunar.month)
-          : (Number(a.day) === dateObj.getDate() && Number(a.month) === (dateObj.getMonth() + 1))
-      );
+      const annivs = loadAnnivs().filter(a => annivMatches(a, dateObj, lunar));
       const partsVi = [], partsEn = [];
       if (solar) { partsVi.push(solar.vi); partsEn.push(solar.en); }
       if (lun) { partsVi.push(lun.vi); partsEn.push(lun.en); }
-      annivs.forEach(a => { partsVi.push(`🕯️ ${a.name}`); partsEn.push(`🕯️ ${a.name}`); });
+      if (!publicOnly) annivs.forEach(a => { partsVi.push(`🕯️ ${a.name}`); partsEn.push(`🕯️ ${a.name}`); });
       if (!partsVi.length) return null;
       return { vi: partsVi.join(" • "), en: partsEn.join(" • ") };
     }
@@ -1245,16 +1252,26 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     function isHoangDao(l) { const start = ((l.month - 1) % 6) * 2; return [0, 1, 4, 5, 7, 10].includes(((l.jd + 1) % 12 - start + 12) % 12); }
     function getDayScore(l) { return (isHoangDao(l) ? 85 : 50) - ([3, 7, 13, 18, 22, 27].includes(l.day) ? 15 : 0) - ([5, 14, 23].includes(l.day) ? 15 : 0); }
 
-    let today = new Date();
+    /* Ngày giờ hiện tại theo múi giờ đang chọn */
+    function nowTz() {
+      if (prefs.tz === "auto") return new Date();
+      try {
+        const p = {};
+        new Intl.DateTimeFormat("en-US", { timeZone: prefs.tz, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()).forEach(x => { p[x.type] = Number(x.value); });
+        return new Date(p.year, p.month - 1, p.day, p.hour, p.minute);
+      } catch { return new Date(); }
+    }
+
+    let today = nowTz();
     let currentDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     let viewYear = currentDate.getFullYear();
     let viewMonth = currentDate.getMonth();
 
-    const isViewingToday = () => currentDate.toDateString() === new Date().toDateString();
+    const isViewingToday = () => currentDate.toDateString() === nowTz().toDateString();
     const shortDate = (d) => prefs.lang === "en" ? `${MONTHS_EN[d.getMonth()].slice(0, 3)} ${d.getDate()}` : `${d.getDate()}/${d.getMonth() + 1}`;
 
     function checkNewDay() {
-      const now = new Date();
+      const now = nowTz();
       if (now.toDateString() === today.toDateString()) return;
       const wasToday = currentDate.toDateString() === today.toDateString();
       today = now;
@@ -1398,6 +1415,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       updateClock();
       renderBarChart();
       renderMonthCalendar();
+      updateSwipeMode();
     }
 
     function updateClock() {
@@ -1560,6 +1578,9 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         btn.onclick = () => {
           const p = PRAYERS[Number(btn.dataset.prayIdx)];
           const txt = en ? p.body.en : p.body.vi;
+          speakTurn++;
+          azureAudio.pause();
+          document.getElementById("speakLabel").textContent = speakLabelText();
           const isMale = prefs.voice === "male";
           speakOld(txt, en ? (isMale ? "US English Male" : "US English Female") : (isMale ? "Vietnamese Male" : "Vietnamese Female"), en ? "en-US" : "vi-VN");
         };
@@ -1607,7 +1628,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         ? list.map((a, idx) => `
           <div class="anniv-item">
             <div>
-              <strong>${a.name}</strong><br />
+              <strong>${esc(a.name)}</strong><br />
               <small style="color:var(--muted);">${a.day}/${a.month} (${a.type === "lunar" ? (en ? "Lunar" : "Âm lịch") : (en ? "Solar" : "Dương lịch")})</small>
             </div>
             <div style="display:flex;gap:6px;">
@@ -1629,6 +1650,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
             <option value="solar">${en ? "Solar" : "Dương lịch"}</option>
           </select>
         </div>
+        <div id="annivMsg" role="alert" style="color:#b81d33;font-weight:700;text-align:center;"></div>
         <button class="pill-btn" id="btnAddAnniv" type="button" style="width:100%;">${en ? "+ Save Reminder" : "+ Lưu ngày nhắc"}</button>
         <div class="tool-result">${rows}</div>
       `);
@@ -1637,7 +1659,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         const day = parseInt(document.getElementById("annivDay").value, 10);
         const month = parseInt(document.getElementById("annivMonth").value, 10);
         const type = document.getElementById("annivType").value;
-        if (!name || !day || !month || day < 1 || day > 31 || month < 1 || month > 12) return;
+        const maxDay = type === "lunar" ? 30 : (month >= 1 && month <= 12 ? new Date(2024, month, 0).getDate() : 31);
+        if (!name || !(day >= 1 && day <= maxDay) || !(month >= 1 && month <= 12)) {
+          document.getElementById("annivMsg").textContent = !name ? (en ? "Please enter a name." : "Xin nhập tên.") : (en ? "Please check the day and month." : "Xin kiểm tra lại ngày và tháng.");
+          return;
+        }
         const arr = loadAnnivs();
         arr.push({ name, day, month, type });
         saveAnnivs(arr);
@@ -1657,24 +1683,29 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         btn.onclick = () => {
           const a = loadAnnivs()[Number(btn.dataset.icsIdx)];
           if (!a) return;
-          const now = new Date();
-          let target = new Date(now.getFullYear(), a.month - 1, a.day);
-          if (a.type === "lunar") {
-            for (let i = 0; i <= 400; i++) {
-              const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-              const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
-              if (!l.leap && l.day === a.day && l.month === a.month) { target = d; break; }
-            }
-          } else if (target < new Date(now.getFullYear(), now.getMonth(), now.getDate())) {
-            target = new Date(now.getFullYear() + 1, a.month - 1, a.day);
+          /* Tạo sẵn 5 năm tới, nhắc trước 1 ngày */
+          const now = nowTz(), hits = [], p2 = (n) => String(n).padStart(2, "0");
+          const ymd = (d) => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`;
+          for (let i = 0; i <= 1900 && hits.length < 5; i++) {
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+            if (a.type !== "lunar" && d.getMonth() + 1 !== Number(a.month)) continue;
+            const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
+            if (annivMatches(a, d, l)) hits.push(d);
           }
-          const ymd = `${target.getFullYear()}${String(target.getMonth() + 1).padStart(2, "0")}${String(target.getDate()).padStart(2, "0")}`;
-          const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//LichAnVui//VN\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:${ymd}\r\nSUMMARY:${a.name}\r\nDESCRIPTION:Lich An Vui (${a.day}/${a.month} ${a.type === "lunar" ? "Am lich" : "Duong lich"})\r\nEND:VEVENT\r\nEND:VCALENDAR`;
-          const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+          if (!hits.length) return;
+          const t = (x) => String(x).replace(/([\\,;])/g, "\\$1");
+          const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+          const kind = a.type === "lunar" ? (en ? "Lunar" : "Âm lịch") : (en ? "Solar" : "Dương lịch");
+          const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//LichAnVui//VN", ...hits.flatMap((d) => [
+            "BEGIN:VEVENT", `UID:${ymd(d)}-${encodeURIComponent(a.name).replace(/%/g, "").slice(0, 40)}@lich-an-vui`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(d)}`,
+            `SUMMARY:${t(a.name)}`, `DESCRIPTION:${t(`${a.day}/${a.month} ${kind}`)}`, "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P1D", `DESCRIPTION:${t(a.name)}`, "END:VALARM", "END:VEVENT"]), "END:VCALENDAR", ""].join("\r\n");
+          const file = new File([ics], `lich-an-vui-${ymd(hits[0])}.ics`, { type: "text/calendar" });
           const link = document.createElement("a");
-          link.href = URL.createObjectURL(blob);
-          link.download = `lich-an-vui-${ymd}.ics`;
-          link.click();
+          link.href = URL.createObjectURL(file);
+          link.download = file.name;
+          const save = () => link.click();
+          if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch((e) => { if (e.name !== "AbortError") save(); });
+          else save();
         };
       });
     }
@@ -1692,6 +1723,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       ctx.fillStyle = "#fffdf6"; ctx.fillRect(28, 92, 664, 840);
       ctx.strokeStyle = "#b85d63"; ctx.lineWidth = 4; ctx.strokeRect(36, 100, 648, 824);
       ctx.fillStyle = "#fff3da"; ctx.font = "bold 30px Georgia, serif"; ctx.textAlign = "center";
+      ctx.font = `bold ${en ? 25 : 30}px Georgia, serif`;
       ctx.fillText(en ? "AN VUI CALENDAR • PEACE & PROSPERITY" : "LỊCH AN VUI • VẠN SỰ NHƯ Ý", 360, 58);
       ctx.fillStyle = "#7d1122"; ctx.font = "bold 34px Georgia, serif";
       ctx.fillText(en ? `${MONTHS_EN[mm - 1]} ${yy}` : `Tháng ${mm} năm ${yy}`, 360, 160);
@@ -1700,11 +1732,27 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       ctx.font = "bold 40px Georgia, serif";
       ctx.fillText(en ? WD_EN[currentDate.getDay()] : WD_VI[currentDate.getDay()], 360, 470);
       ctx.fillStyle = "#2c1e18"; ctx.font = "bold 30px Georgia, serif";
-      ctx.fillText(en ? `Lunar: Day ${lunar.day}, Month ${lunar.month} (${getCanChiYear(lunar.year)})` : `Âm lịch: Ngày ${lunar.day} tháng ${lunar.month} (${getCanChiYear(lunar.year)})`, 360, 560);
+      const wrapText = (t, max) => {
+        const out = [];
+        t.split("\n").forEach(line => {
+          let cur = "";
+          line.trim().split(/\s+/).forEach(w => {
+            const next = cur ? cur + " " + w : w;
+            if (cur && ctx.measureText(next).width > max) { out.push(cur); cur = w; } else cur = next;
+          });
+          if (cur) out.push(cur);
+        });
+        return out;
+      };
+      ctx.fillText(en ? `Lunar: Day ${lunar.day}, Month ${lunar.month}${lunar.leap ? " (Leap)" : ""} (${getCanChiYear(lunar.year)})` : `Âm lịch: Ngày ${lunar.day} tháng ${lunar.month}${lunar.leap ? " nhuận" : ""} (${getCanChiYear(lunar.year)})`, 360, 585);
+      /* Hình gửi cho người khác: có ngày lễ chung, không kèm ngày giỗ riêng của gia đình */
+      const hol = getHoliday(currentDate, lunar, true);
+      if (hol) { ctx.fillStyle = "#b81d33"; ctx.font = "bold 25px Georgia, serif"; wrapText(en ? hol.en : hol.vi, 590).slice(0, 1).forEach(t => ctx.fillText(t, 360, 527)); }
       ctx.fillStyle = "#7d1122"; ctx.font = "italic bold 30px Georgia, serif";
-      const lines = getProverb(lunar.jd).split("\n");
-      let py = 655;
-      lines.forEach(line => { ctx.fillText(line.slice(0, 44), 360, py); py += 44; });
+      let size = 32, lines;
+      do { size -= 2; ctx.font = `italic bold ${size}px Georgia, serif`; lines = wrapText(getProverb(lunar.jd), 590); } while (lines.length * size * 1.45 > 200 && size > 18);
+      let py = 750 - ((lines.length - 1) * size * 1.45) / 2;
+      lines.forEach(line => { ctx.fillText(line, 360, py); py += size * 1.45; });
       ctx.fillStyle = "#6e5650"; ctx.font = "22px sans-serif";
       ctx.fillText("lich-an-vui.onrender.com", 360, 895);
 
@@ -1744,7 +1792,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     document.getElementById("toolCountdown").addEventListener("click", () => {
       const en = prefs.lang === "en";
-      const now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const now = nowTz(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       let tet = start, l = null, daysLeft = 0;
       for (let i = 0; i <= 400; i++) {
         tet = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
@@ -1766,7 +1814,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     /* Điều hướng ngày & tháng */
     document.getElementById("btnToday").addEventListener("click", () => {
-      const now = new Date();
+      const now = nowTz();
       currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       viewYear = currentDate.getFullYear();
       viewMonth = currentDate.getMonth();
@@ -1803,13 +1851,24 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const dy = e.changedTouches[0].clientY - calSY;
       calSX = null; calSY = null;
       if (Math.abs(dy) > 38 && Math.abs(dy) >= Math.abs(dx)) {
-        changeMonth(dy < 0 ? 1 : -1, "y");
+        if (!isTall(calTableEl)) changeMonth(dy < 0 ? 1 : -1, "y");
       } else if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
         changeMonth(dx < 0 ? 1 : -1, "x");
       }
     }, { passive: true });
 
     /* Vuốt 4 chiều trên Tờ lịch xé (Lên / Xuống / Trái / Phải) */
+    const isTall = (el) => el.offsetHeight > window.innerHeight * 0.8;
+    function updateSwipeMode() {
+      const area = document.getElementById("tearArea"), table = document.getElementById("calTable"), en = prefs.lang === "en";
+      area.style.touchAction = isTall(area) ? "pan-y" : "none";
+      table.style.touchAction = isTall(table) ? "pan-y" : "none";
+      document.getElementById("swipeHintText").textContent = isTall(area)
+        ? (en ? "← Swipe left / right to change day →" : "← Vuốt trái / phải để xé từng tờ →")
+        : (en ? "Swipe 4 ways to tear page ↑" : "Vuốt 4 chiều để xé từng tờ ↑");
+    }
+    window.addEventListener("resize", updateSwipeMode);
+
     let startX = null, startY = null;
     const tearArea = document.getElementById("tearArea");
     tearArea.addEventListener("touchstart", (e) => {
@@ -1824,11 +1883,24 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const dy = e.changedTouches[0].clientY - startY;
       startX = null; startY = null;
       if (Math.abs(dy) > 35 && Math.abs(dy) >= Math.abs(dx)) {
-        changeDay(dy < 0 ? 1 : -1, "y");
+        if (!isTall(tearArea)) changeDay(dy < 0 ? 1 : -1, "y");
       } else if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy)) {
         changeDay(dx < 0 ? 1 : -1, "x");
       }
     }, { passive: true });
+
+    /* Máy tính: phím mũi tên hoặc kéo chuột để đổi ngày */
+    document.addEventListener("keydown", (e) => {
+      if (document.querySelector(".modal-backdrop.open") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (e.key === "ArrowRight") changeDay(1); else if (e.key === "ArrowLeft") changeDay(-1);
+    });
+    let mouseX = null;
+    tearArea.addEventListener("pointerdown", (e) => { mouseX = e.pointerType === "mouse" ? e.clientX : null; });
+    window.addEventListener("pointerup", (e) => {
+      if (mouseX === null) return;
+      const dx = e.clientX - mouseX; mouseX = null;
+      if (Math.abs(dx) > 42) changeDay(dx < 0 ? 1 : -1);
+    });
 
     /* Đọc ngày Việt – Anh */
     const AZURE_SERVER = "https://thuat-so-rieng.onrender.com";
@@ -1845,12 +1917,13 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       if (prefs.lang === "en") {
         rvVoice = isMale ? "US English Male" : "US English Female";
         fallbackLang = "en-US";
-        text = `${isViewingToday() ? "Today is " : ""}${WD_EN[currentDate.getDay()][0] + WD_EN[currentDate.getDay()].slice(1).toLowerCase()}, ${MONTHS_EN[mm - 1]} ${dd}, ${yy}. Lunar date is day ${lunar.day} of month ${lunar.month}. ${h ? "Holiday: " + h.en + ". " : ""}${getProverb(lunar.jd)}`;
+        const hText = h ? (prefs.lang === "en" ? h.en : h.vi).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s*•\s*/g, ", ").replace(/\s+/g, " ").trim() : "";
+        text = `${isViewingToday() ? "Today is " : ""}${WD_EN[currentDate.getDay()][0] + WD_EN[currentDate.getDay()].slice(1).toLowerCase()}, ${MONTHS_EN[mm - 1]} ${dd}, ${yy}. Lunar date is day ${lunar.day} of month ${lunar.month}. ${h ? "Holiday: " + hText + ". " : ""}${getProverb(lunar.jd)}`;
       } else {
         rvVoice = isMale ? "Vietnamese Male" : "Vietnamese Female";
         fallbackLang = "vi-VN";
         const wd = WD_VI[currentDate.getDay()];
-        text = `${isViewingToday() ? "Hôm nay là " + wd.toLowerCase() : wd[0] + wd.slice(1).toLowerCase()}, ngày ${dd} tháng ${mm} năm ${yy}. ${h ? "Ngày lễ: " + h.vi + ". " : ""}Âm lịch ngày ${lunar.day} tháng ${lunar.month}, năm ${getCanChiYear(lunar.year)}. ${getProverb(lunar.jd)}`;
+        text = `${isViewingToday() ? "Hôm nay là " + wd.toLowerCase() : wd[0] + wd.slice(1).toLowerCase()}, ngày ${dd} tháng ${mm} năm ${yy}. ${h ? "Ngày lễ: " + (h.vi.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s*•\s*/g, ", ").replace(/\s+/g, " ").trim()) + ". " : ""}Âm lịch ngày ${lunar.day} tháng ${lunar.month}, năm ${getCanChiYear(lunar.year)}. ${getProverb(lunar.jd)}`;
       }
 
       const turn = ++speakTurn;
@@ -1913,7 +1986,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       prefs.voice = btn.dataset.voice; localStorage.setItem("lav_voice", prefs.voice); applyPrefs();
     });
     document.querySelectorAll(".seg-btn[data-scale]").forEach(btn => btn.onclick = () => {
-      prefs.scale = btn.dataset.scale; localStorage.setItem("lav_scale", prefs.scale); applyPrefs();
+      prefs.scale = btn.dataset.scale; localStorage.setItem("lav_scale", prefs.scale); applyPrefs(); updateSwipeMode();
     });
     document.querySelectorAll(".seg-btn[data-petals]").forEach(btn => btn.onclick = () => {
       prefs.petals = btn.dataset.petals; localStorage.setItem("lav_petals", prefs.petals); applyPrefs();
@@ -1925,7 +1998,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       prefs.clock = btn.dataset.clock; localStorage.setItem("lav_clock", prefs.clock); updateClock(); applyPrefs();
     });
     document.getElementById("tzSelect").addEventListener("change", (e) => {
-      prefs.tz = e.target.value; localStorage.setItem("lav_tz", prefs.tz); updateClock();
+      prefs.tz = e.target.value; localStorage.setItem("lav_tz", prefs.tz); checkNewDay(); updateClock();
     });
 
     initPetals();
