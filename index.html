@@ -852,6 +852,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
           </thead>
           <tbody id="calBody"></tbody>
         </table>
+        <div class="swipe-hint" id="calHintText" style="white-space:pre-line; padding-top:10px;"></div>
 
         <div class="legend" id="calLegend"></div>
       </section>
@@ -1823,8 +1824,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     function changeMonth(delta, axis = "x") {
       viewMonth += delta;
-      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      viewYear += Math.floor(viewMonth / 12);
+      viewMonth = ((viewMonth % 12) + 12) % 12;
       renderMonthCalendar();
       const tbl = document.getElementById("calTable");
       if (tbl) {
@@ -1837,7 +1838,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     document.getElementById("btnPrevMonth").addEventListener("click", () => changeMonth(-1, "x"));
     document.getElementById("btnNextMonth").addEventListener("click", () => changeMonth(1, "x"));
 
-    /* Vuốt 4 chiều trên Lịch tháng */
+    /* Lịch tháng: vuốt trái / phải đổi tháng, vuốt lên / xuống đổi năm */
     let calSX = null, calSY = null;
     const calTableEl = document.getElementById("calTable");
     calTableEl.addEventListener("touchstart", (e) => {
@@ -1851,14 +1852,14 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const dy = e.changedTouches[0].clientY - calSY;
       calSX = null; calSY = null;
       if (Math.abs(dy) > 38 && Math.abs(dy) >= Math.abs(dx)) {
-        if (!isTall(calTableEl)) changeMonth(dy < 0 ? 1 : -1, "y");
+        if (!isTall(calTableEl)) changeMonth(dy < 0 ? 12 : -12, "y");
       } else if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
         changeMonth(dx < 0 ? 1 : -1, "x");
       }
     }, { passive: true });
 
     /* Vuốt 4 chiều trên Tờ lịch xé (Lên / Xuống / Trái / Phải) */
-    const isTall = (el) => el.offsetHeight > window.innerHeight * 0.8;
+    const isTall = (el) => el.offsetHeight > window.innerHeight * (el.id === "calTable" ? 0.92 : 0.8);
     function updateSwipeMode() {
       const area = document.getElementById("tearArea"), table = document.getElementById("calTable"), en = prefs.lang === "en";
       area.style.touchAction = isTall(area) ? "pan-y" : "none";
@@ -1866,6 +1867,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById("swipeHintText").textContent = isTall(area)
         ? (en ? "← Swipe left / right to change day →" : "← Vuốt trái / phải để xé từng tờ →")
         : (en ? "Swipe 4 ways to tear page ↑" : "Vuốt 4 chiều để xé từng tờ ↑");
+      document.getElementById("calHintText").textContent = (en ? "← Swipe left / right: month →" : "← Vuốt trái / phải: đổi tháng →")
+        + (isTall(table) ? "" : (en ? "\n↑ Swipe up / down: year ↓" : "\n↑ Vuốt lên / xuống: đổi năm ↓"));
     }
     window.addEventListener("resize", updateSwipeMode);
 
