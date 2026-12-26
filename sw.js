@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-an-vui-v2026-12-26-v17';
+const CACHE_NAME = 'lich-an-vui-v2026-12-26-v18';
 const ASSETS = [
   './',
   './index.html',

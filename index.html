@@ -563,7 +563,7 @@
       justify-content: center;
     }
 
-    .cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; touch-action: none; }
+    .cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     .cal-table th { background: var(--red); color: #fff; padding: 11px 2px; font-size: calc(16px * var(--font-scale)); font-weight: 800; }
     .cal-table th:first-child { border-radius: 10px 0 0 0; }
     .cal-table th:last-child { border-radius: 0 10px 0 0; }
@@ -602,12 +602,8 @@
 
     @keyframes calNext { 0% { opacity: 0.3; transform: translateX(18px); } 100% { opacity: 1; transform: translateX(0); } }
     @keyframes calPrev { 0% { opacity: 0.3; transform: translateX(-18px); } 100% { opacity: 1; transform: translateX(0); } }
-    @keyframes calUp   { 0% { opacity: 0.3; transform: translateY(18px); } 100% { opacity: 1; transform: translateY(0); } }
-    @keyframes calDown { 0% { opacity: 0.3; transform: translateY(-18px); } 100% { opacity: 1; transform: translateY(0); } }
     .cal-table.cal-next { animation: calNext 0.25s ease; }
     .cal-table.cal-prev { animation: calPrev 0.25s ease; }
-    .cal-table.cal-up   { animation: calUp   0.25s ease; }
-    .cal-table.cal-down { animation: calDown 0.25s ease; }
 
     /* Modals */
     .modal-backdrop {
@@ -771,7 +767,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       <!-- Nút Đọc & Chia sẻ nằm gọn ngay dưới tờ lịch -->
       <div class="quick-actions">
         <button class="speak-btn" id="btnSpeak" type="button">
-          <span>🔊</span>
+          <span id="speakIcon">🔊</span>
           <span id="speakLabel">Đọc hôm nay</span>
         </button>
         <button class="speak-btn" id="btnShareCard" type="button">
@@ -779,7 +775,6 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
           <span id="shareLabel">Chia sẻ lịch</span>
         </button>
       </div>
-
 
       <!-- Khung MÙNG 1 & RẰM · NGÀY ĂN CHAY KẾ TIẾP -->
       <section class="card">
@@ -852,7 +847,6 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
           </thead>
           <tbody id="calBody"></tbody>
         </table>
-        <div class="swipe-hint" id="calHintText" style="white-space:pre-line; padding-top:10px;"></div>
 
         <div class="legend" id="calLegend"></div>
       </section>
@@ -1292,6 +1286,118 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     function speakLabelText() { return isViewingToday() ? (prefs.lang === "en" ? "Read Today" : "Đọc hôm nay") : (prefs.lang === "en" ? "Read Day" : "Đọc ngày này"); }
 
+    /* ===============================
+       GIỌNG ĐỌC THỐNG NHẤT (CÓ DỪNG ĐỌC)
+       =============================== */
+    const AZURE_SERVER = "https://thuat-so-rieng.onrender.com";
+    const azureAudio = new Audio();
+    let speakTurn = 0;
+    let activeSpeakKey = null;
+    let activeSpeakReset = null;
+    if (AZURE_SERVER) fetch(AZURE_SERVER + "/healthz", { mode: "no-cors" }).catch(() => {});
+
+    function stopSpeaking() {
+      speakTurn++;
+      azureAudio.pause();
+      azureAudio.removeAttribute("src");
+      azureAudio.onplaying = null;
+      azureAudio.onended = null;
+      azureAudio.onerror = null;
+      if (window.responsiveVoice) window.responsiveVoice.cancel();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (activeSpeakReset) {
+        const fn = activeSpeakReset;
+        activeSpeakReset = null;
+        fn();
+      }
+      activeSpeakKey = null;
+    }
+
+    function speakUnified(key, text, { onLoading, onPlaying, onIdle }) {
+      if (activeSpeakKey === key) {
+        stopSpeaking();
+        return;
+      }
+      stopSpeaking();
+      activeSpeakKey = key;
+      activeSpeakReset = onIdle;
+
+      const en = prefs.lang === "en";
+      const isMale = prefs.voice === "male";
+      const rvVoice = en ? (isMale ? "US English Male" : "US English Female") : (isMale ? "Vietnamese Male" : "Vietnamese Female");
+      const fallbackLang = en ? "en-US" : "vi-VN";
+      const turn = ++speakTurn;
+
+      const done = () => {
+        if (turn !== speakTurn) return;
+        activeSpeakKey = null;
+        activeSpeakReset = null;
+        onIdle();
+      };
+
+      const runFallback = () => {
+        if (turn !== speakTurn) return;
+        if (window.responsiveVoice && typeof window.responsiveVoice.speak === "function") {
+          window.responsiveVoice.cancel();
+          onPlaying();
+          window.responsiveVoice.speak(text, rvVoice, {
+            rate: 0.92,
+            onend: done,
+            onerror: () => speakWebSpeech(text, fallbackLang, done)
+          });
+        } else {
+          onPlaying();
+          speakWebSpeech(text, fallbackLang, done);
+        }
+      };
+
+      if (!AZURE_SERVER) {
+        runFallback();
+        return;
+      }
+
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled || turn !== speakTurn) return;
+        settled = true;
+        azureAudio.pause();
+        runFallback();
+      }, 12000);
+
+      onLoading();
+      azureAudio.onplaying = () => {
+        if (settled || turn !== speakTurn) return;
+        settled = true;
+        clearTimeout(timer);
+        onPlaying();
+      };
+      azureAudio.onended = done;
+      azureAudio.onerror = () => {
+        if (settled || turn !== speakTurn) return;
+        settled = true;
+        clearTimeout(timer);
+        runFallback();
+      };
+      azureAudio.src = `${AZURE_SERVER}/lich-tts?l=${prefs.lang}&v=${prefs.voice}&t=${encodeURIComponent(text)}`;
+      azureAudio.play().catch(() => {
+        if (settled || turn !== speakTurn) return;
+        settled = true;
+        clearTimeout(timer);
+        runFallback();
+      });
+    }
+
+    function speakWebSpeech(text, lang, onEnd) {
+      if (!("speechSynthesis" in window)) { onEnd(); return; }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.rate = 0.92;
+      utter.onend = onEnd;
+      utter.onerror = onEnd;
+      window.speechSynthesis.speak(utter);
+    }
+
     function renderAll() {
       const en = prefs.lang === "en";
       const dd = currentDate.getDate();
@@ -1321,7 +1427,10 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById("btnMore").textContent = en ? "More" : "Khác";
       document.getElementById("tearMotto").textContent = en ? "PEACE & PROSPERITY" : "VẠN SỰ NHƯ Ý";
       document.getElementById("lunarLabel").textContent = en ? "Lunar" : "Âm lịch";
-      document.getElementById("speakLabel").textContent = speakLabelText();
+      if (activeSpeakKey !== "daily") {
+        document.getElementById("speakIcon").textContent = "🔊";
+        document.getElementById("speakLabel").textContent = speakLabelText();
+      }
       document.getElementById("swipeHintText").textContent = en ? "Swipe 4 ways to tear page ↑" : "Vuốt 4 chiều để xé từng tờ ↑";
       document.getElementById("fastingTitle").textContent = en ? "Next 1st & 15th Lunar Fasting Days" : "Mùng 1 & Rằm · Ngày ăn chay kế tiếp";
       document.getElementById("nextMung1Label").textContent = en ? "Next 1st Lunar" : "Mùng 1 kế tiếp";
@@ -1410,8 +1519,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         : "<tr><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th><th>T7</th><th>CN</th></tr>";
 
       document.getElementById("calLegend").innerHTML = en
-        ? `<span style="color:#1b7a3d;">■</span> Weekday &nbsp; <span style="color:#b81d33;">■</span> Sat, Sun &amp; Holiday<br /><span style="color:#d4a024;">★</span> Auspicious &nbsp; <span style="color:#6e5d56;">★</span> Inauspicious<br /><span style="font-size:13px;">Swipe 4 ways on calendar to switch month</span>`
-        : `<span style="color:#1b7a3d;">■</span> Ngày thường &nbsp; <span style="color:#b81d33;">■</span> T7, CN &amp; Ngày lễ<br /><span style="color:#d4a024;">★</span> Hoàng đạo &nbsp; <span style="color:#6e5d56;">★</span> Hắc đạo<br /><span style="font-size:13px;">Vuốt 4 chiều trên bảng lịch để đổi tháng</span>`;
+        ? `<span style="color:#1b7a3d;">■</span> Weekday &nbsp; <span style="color:#b81d33;">■</span> Sat, Sun &amp; Holiday<br /><span style="color:#d4a024;">★</span> Auspicious &nbsp; <span style="color:#6e5d56;">★</span> Inauspicious`
+        : `<span style="color:#1b7a3d;">■</span> Ngày thường &nbsp; <span style="color:#b81d33;">■</span> T7, CN &amp; Ngày lễ<br /><span style="color:#d4a024;">★</span> Hoàng đạo &nbsp; <span style="color:#6e5d56;">★</span> Hắc đạo`;
 
       updateClock();
       renderBarChart();
@@ -1430,7 +1539,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         minute: "2-digit",
         hour12: prefs.clock === "12"
       });
-      const hour24 = Number(now.toLocaleString("en-US", { timeZone: tz, hour: "2-digit", hour12: false }));
+      const hour24 = Number(now.toLocaleString("en-US", { timeZone: tz, hour: "2-digit", hour12: false, hourCycle: "h23" }));
       const en = prefs.lang === "en";
       const chiIdx = Math.floor(((hour24 + 1) % 24) / 2);
       const chiHour = en ? CHI_EN[chiIdx] : CHI[chiIdx];
@@ -1547,6 +1656,10 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       toolBody.innerHTML = html;
       toolModal.classList.add("open");
     }
+    function closeToolModal() {
+      if (activeSpeakKey && activeSpeakKey.startsWith("prayer-")) stopSpeaking();
+      toolModal.classList.remove("open");
+    }
 
     document.getElementById("toolGoodDays").addEventListener("click", () => {
       const en = prefs.lang === "en";
@@ -1577,13 +1690,14 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       openTool(en ? "Traditional Prayers" : "Văn khấn cổ truyền", html);
       toolBody.querySelectorAll("[data-pray-idx]").forEach(btn => {
         btn.onclick = () => {
-          const p = PRAYERS[Number(btn.dataset.prayIdx)];
+          const idx = Number(btn.dataset.prayIdx);
+          const p = PRAYERS[idx];
           const txt = en ? p.body.en : p.body.vi;
-          speakTurn++;
-          azureAudio.pause();
-          document.getElementById("speakLabel").textContent = speakLabelText();
-          const isMale = prefs.voice === "male";
-          speakOld(txt, en ? (isMale ? "US English Male" : "US English Female") : (isMale ? "Vietnamese Male" : "Vietnamese Female"), en ? "en-US" : "vi-VN");
+          speakUnified(`prayer-${idx}`, txt, {
+            onLoading: () => { btn.textContent = en ? "⏳ Loading…" : "⏳ Đang tải…"; },
+            onPlaying: () => { btn.textContent = en ? "⏹ Stop" : "⏹ Dừng"; },
+            onIdle: () => { btn.textContent = `🔊 ${en ? "Read" : "Đọc"}`; }
+          });
         };
       });
     });
@@ -1618,7 +1732,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         currentDate = new Date(y, m - 1, d);
         viewYear = y; viewMonth = m - 1;
         renderAll();
-        toolModal.classList.remove("open");
+        closeToolModal();
       };
     });
 
@@ -1701,12 +1815,19 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
             "BEGIN:VEVENT", `UID:${ymd(d)}-${encodeURIComponent(a.name).replace(/%/g, "").slice(0, 40)}@lich-an-vui`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(d)}`,
             `SUMMARY:${t(a.name)}`, `DESCRIPTION:${t(`${a.day}/${a.month} ${kind}`)}`, "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P1D", `DESCRIPTION:${t(a.name)}`, "END:VALARM", "END:VEVENT"]), "END:VCALENDAR", ""].join("\r\n");
           const file = new File([ics], `lich-an-vui-${ymd(hits[0])}.ics`, { type: "text/calendar" });
+          const url = URL.createObjectURL(file);
           const link = document.createElement("a");
-          link.href = URL.createObjectURL(file);
+          link.href = url;
           link.download = file.name;
-          const save = () => link.click();
-          if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch((e) => { if (e.name !== "AbortError") save(); });
-          else save();
+          const save = () => { link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file] }).then(() => URL.revokeObjectURL(url)).catch((e) => {
+              if (e.name !== "AbortError") save();
+              else URL.revokeObjectURL(url);
+            });
+          } else {
+            save();
+          }
         };
       });
     }
@@ -1723,7 +1844,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       ctx.fillStyle = "#7d1122"; ctx.fillRect(0, 0, 720, 960);
       ctx.fillStyle = "#fffdf6"; ctx.fillRect(28, 92, 664, 840);
       ctx.strokeStyle = "#b85d63"; ctx.lineWidth = 4; ctx.strokeRect(36, 100, 648, 824);
-      ctx.fillStyle = "#fff3da"; ctx.font = "bold 30px Georgia, serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "#fff3da"; ctx.textAlign = "center";
       ctx.font = `bold ${en ? 25 : 30}px Georgia, serif`;
       ctx.fillText(en ? "AN VUI CALENDAR • PEACE & PROSPERITY" : "LỊCH AN VUI • VẠN SỰ NHƯ Ý", 360, 58);
       ctx.fillStyle = "#7d1122"; ctx.font = "bold 34px Georgia, serif";
@@ -1749,7 +1870,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       /* Hình gửi cho người khác: có ngày lễ chung, không kèm ngày giỗ riêng của gia đình */
       const hol = getHoliday(currentDate, lunar, true);
       if (hol) { ctx.fillStyle = "#b81d33"; ctx.font = "bold 25px Georgia, serif"; wrapText(en ? hol.en : hol.vi, 590).slice(0, 1).forEach(t => ctx.fillText(t, 360, 527)); }
-      ctx.fillStyle = "#7d1122"; ctx.font = "italic bold 30px Georgia, serif";
+      ctx.fillStyle = "#7d1122";
       let size = 32, lines;
       do { size -= 2; ctx.font = `italic bold ${size}px Georgia, serif`; lines = wrapText(getProverb(lunar.jd), 590); } while (lines.length * size * 1.45 > 200 && size > 18);
       let py = 750 - ((lines.length - 1) * size * 1.45) / 2;
@@ -1763,10 +1884,12 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try { await navigator.share({ files: [file], title: "Lịch An Vui" }); return; } catch {}
         }
+        const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
+        a.href = url;
         a.download = file.name;
         a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       }, "image/png");
     });
 
@@ -1810,8 +1933,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       `);
     });
 
-    document.getElementById("btnCloseTool").addEventListener("click", () => toolModal.classList.remove("open"));
-    toolModal.addEventListener("click", (e) => { if (e.target === toolModal) toolModal.classList.remove("open"); });
+    document.getElementById("btnCloseTool").addEventListener("click", closeToolModal);
+    toolModal.addEventListener("click", (e) => { if (e.target === toolModal) closeToolModal(); });
 
     /* Điều hướng ngày & tháng */
     document.getElementById("btnToday").addEventListener("click", () => {
@@ -1822,53 +1945,29 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       renderAll();
     });
 
-    function changeMonth(delta, axis = "x") {
+    function changeMonth(delta) {
       viewMonth += delta;
       viewYear += Math.floor(viewMonth / 12);
       viewMonth = ((viewMonth % 12) + 12) % 12;
       renderMonthCalendar();
       const tbl = document.getElementById("calTable");
       if (tbl) {
-        tbl.classList.remove("cal-next", "cal-prev", "cal-up", "cal-down");
+        tbl.classList.remove("cal-next", "cal-prev");
         void tbl.offsetWidth;
-        if (axis === "y") tbl.classList.add(delta >= 0 ? "cal-up" : "cal-down");
-        else tbl.classList.add(delta >= 0 ? "cal-next" : "cal-prev");
+        tbl.classList.add(delta >= 0 ? "cal-next" : "cal-prev");
       }
     }
-    document.getElementById("btnPrevMonth").addEventListener("click", () => changeMonth(-1, "x"));
-    document.getElementById("btnNextMonth").addEventListener("click", () => changeMonth(1, "x"));
-
-    /* Lịch tháng: vuốt trái / phải đổi tháng, vuốt lên / xuống đổi năm */
-    let calSX = null, calSY = null;
-    const calTableEl = document.getElementById("calTable");
-    calTableEl.addEventListener("touchstart", (e) => {
-      calSX = e.touches.length === 1 ? e.touches[0].clientX : null;
-      calSY = e.touches.length === 1 ? e.touches[0].clientY : null;
-    }, { passive: true });
-    calTableEl.addEventListener("touchcancel", () => { calSX = null; calSY = null; }, { passive: true });
-    calTableEl.addEventListener("touchend", (e) => {
-      if (calSX === null || calSY === null) return;
-      const dx = e.changedTouches[0].clientX - calSX;
-      const dy = e.changedTouches[0].clientY - calSY;
-      calSX = null; calSY = null;
-      if (Math.abs(dy) > 38 && Math.abs(dy) >= Math.abs(dx)) {
-        if (!isTall(calTableEl)) changeMonth(dy < 0 ? 12 : -12, "y");
-      } else if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
-        changeMonth(dx < 0 ? 1 : -1, "x");
-      }
-    }, { passive: true });
+    document.getElementById("btnPrevMonth").addEventListener("click", () => changeMonth(-1));
+    document.getElementById("btnNextMonth").addEventListener("click", () => changeMonth(1));
 
     /* Vuốt 4 chiều trên Tờ lịch xé (Lên / Xuống / Trái / Phải) */
-    const isTall = (el) => el.offsetHeight > window.innerHeight * (el.id === "calTable" ? 0.92 : 0.8);
+    const isTall = (el) => el.offsetHeight > window.innerHeight * 0.8;
     function updateSwipeMode() {
-      const area = document.getElementById("tearArea"), table = document.getElementById("calTable"), en = prefs.lang === "en";
+      const area = document.getElementById("tearArea"), en = prefs.lang === "en";
       area.style.touchAction = isTall(area) ? "pan-y" : "none";
-      table.style.touchAction = isTall(table) ? "pan-y" : "none";
       document.getElementById("swipeHintText").textContent = isTall(area)
         ? (en ? "← Swipe left / right to change day →" : "← Vuốt trái / phải để xé từng tờ →")
         : (en ? "Swipe 4 ways to tear page ↑" : "Vuốt 4 chiều để xé từng tờ ↑");
-      document.getElementById("calHintText").textContent = (en ? "← Swipe left / right: month →" : "← Vuốt trái / phải: đổi tháng →")
-        + (isTall(table) ? "" : (en ? "\n↑ Swipe up / down: year ↓" : "\n↑ Vuốt lên / xuống: đổi năm ↓"));
     }
     window.addEventListener("resize", updateSwipeMode);
 
@@ -1906,75 +2005,28 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     });
 
     /* Đọc ngày Việt – Anh */
-    const AZURE_SERVER = "https://thuat-so-rieng.onrender.com";
-    const azureAudio = new Audio();
-    let speakTurn = 0;
-    if (AZURE_SERVER) fetch(AZURE_SERVER + "/healthz", { mode: "no-cors" }).catch(() => {});
-
     document.getElementById("btnSpeak").addEventListener("click", () => {
+      const en = prefs.lang === "en";
       const dd = currentDate.getDate(), mm = currentDate.getMonth() + 1, yy = currentDate.getFullYear();
       const lunar = convertSolar2Lunar(dd, mm, yy, 7);
       const h = getHoliday(currentDate, lunar);
-      const isMale = prefs.voice === "male";
-      let text, rvVoice, fallbackLang;
-      if (prefs.lang === "en") {
-        rvVoice = isMale ? "US English Male" : "US English Female";
-        fallbackLang = "en-US";
-        const hText = h ? (prefs.lang === "en" ? h.en : h.vi).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s*•\s*/g, ", ").replace(/\s+/g, " ").trim() : "";
-        text = `${isViewingToday() ? "Today is " : ""}${WD_EN[currentDate.getDay()][0] + WD_EN[currentDate.getDay()].slice(1).toLowerCase()}, ${MONTHS_EN[mm - 1]} ${dd}, ${yy}. Lunar date is day ${lunar.day} of month ${lunar.month}. ${h ? "Holiday: " + hText + ". " : ""}${getProverb(lunar.jd)}`;
+      const cleanHol = h ? (en ? h.en : h.vi).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s*•\s*/g, ", ").replace(/\s+/g, " ").trim() : "";
+      let text;
+      if (en) {
+        text = `${isViewingToday() ? "Today is " : ""}${WD_EN[currentDate.getDay()][0] + WD_EN[currentDate.getDay()].slice(1).toLowerCase()}, ${MONTHS_EN[mm - 1]} ${dd}, ${yy}. Lunar date is day ${lunar.day} of month ${lunar.month}. ${h ? "Holiday: " + cleanHol + ". " : ""}${getProverb(lunar.jd)}`;
       } else {
-        rvVoice = isMale ? "Vietnamese Male" : "Vietnamese Female";
-        fallbackLang = "vi-VN";
         const wd = WD_VI[currentDate.getDay()];
-        text = `${isViewingToday() ? "Hôm nay là " + wd.toLowerCase() : wd[0] + wd.slice(1).toLowerCase()}, ngày ${dd} tháng ${mm} năm ${yy}. ${h ? "Ngày lễ: " + (h.vi.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s*•\s*/g, ", ").replace(/\s+/g, " ").trim()) + ". " : ""}Âm lịch ngày ${lunar.day} tháng ${lunar.month}, năm ${getCanChiYear(lunar.year)}. ${getProverb(lunar.jd)}`;
+        text = `${isViewingToday() ? "Hôm nay là " + wd.toLowerCase() : wd[0] + wd.slice(1).toLowerCase()}, ngày ${dd} tháng ${mm} năm ${yy}. ${h ? "Ngày lễ: " + cleanHol + ". " : ""}Âm lịch ngày ${lunar.day} tháng ${lunar.month}, năm ${getCanChiYear(lunar.year)}. ${getProverb(lunar.jd)}`;
       }
 
-      const turn = ++speakTurn;
-      azureAudio.pause();
-      if (window.responsiveVoice) window.responsiveVoice.cancel();
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      if (!AZURE_SERVER) return speakOld(text, rvVoice, fallbackLang);
-
+      const icon = document.getElementById("speakIcon");
       const label = document.getElementById("speakLabel");
-      const idleLabel = speakLabelText;
-      let settled = false;
-      const finish = (ok) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        if (turn !== speakTurn) return;
-        label.textContent = idleLabel();
-        if (!ok) { azureAudio.pause(); speakOld(text, rvVoice, fallbackLang); }
-      };
-      const timer = setTimeout(() => finish(false), 12000);
-      label.textContent = prefs.lang === "en" ? "Loading voice…" : "Đang tải giọng…";
-      azureAudio.onplaying = () => finish(true);
-      azureAudio.onerror = () => finish(false);
-      azureAudio.src = `${AZURE_SERVER}/lich-tts?l=${prefs.lang}&v=${prefs.voice}&t=${encodeURIComponent(text)}`;
-      azureAudio.play().catch(() => finish(false));
+      speakUnified("daily", text, {
+        onLoading: () => { icon.textContent = "⏳"; label.textContent = en ? "Loading voice…" : "Đang tải giọng…"; },
+        onPlaying: () => { icon.textContent = "⏹"; label.textContent = en ? "Stop" : "Dừng đọc"; },
+        onIdle: () => { icon.textContent = "🔊"; label.textContent = speakLabelText(); }
+      });
     });
-
-    function speakOld(text, rvVoice, fallbackLang) {
-      if (window.responsiveVoice && typeof window.responsiveVoice.speak === "function") {
-        window.responsiveVoice.cancel();
-        window.responsiveVoice.speak(text, rvVoice, {
-          rate: 0.92,
-          onend: () => {},
-          onerror: () => speakFallback(text, fallbackLang)
-        });
-      } else {
-        speakFallback(text, fallbackLang);
-      }
-    }
-
-    function speakFallback(text, lang) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = lang;
-      utter.rate = 0.92;
-      window.speechSynthesis.speak(utter);
-    }
 
     /* Modal tùy chọn */
     const settingsModal = document.getElementById("settingsModal");
