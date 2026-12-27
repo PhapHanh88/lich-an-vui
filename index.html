@@ -1970,59 +1970,69 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     document.getElementById("btnPrevMonth").addEventListener("click", () => changeMonth(-1, "x"));
     document.getElementById("btnNextMonth").addEventListener("click", () => changeMonth(1, "x"));
 
-    /* Lịch tháng: vuốt trái / phải đổi tháng, vuốt lên / xuống đổi năm */
+    /* Lịch tháng: luôn vuốt 4 chiều mượt (trái/phải đổi tháng, lên/xuống đổi năm) */
     let calSX = null, calSY = null;
     const calTableEl = document.getElementById("calTable");
-    const calTooTall = () => calTableEl.offsetHeight > window.innerHeight - 40;
     calTableEl.addEventListener("touchstart", (e) => {
-      calSX = e.touches.length === 1 ? e.touches[0].clientX : null;
-      calSY = e.touches.length === 1 ? e.touches[0].clientY : null;
+      if (e.touches.length !== 1) { calSX = null; calSY = null; return; }
+      calSX = e.touches[0].clientX;
+      calSY = e.touches[0].clientY;
     }, { passive: true });
+    calTableEl.addEventListener("touchmove", (e) => {
+      if (calSX === null || calSY === null || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - calSX;
+      const dy = e.touches[0].clientY - calSY;
+      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) e.preventDefault();
+    }, { passive: false });
     calTableEl.addEventListener("touchcancel", () => { calSX = null; calSY = null; }, { passive: true });
     calTableEl.addEventListener("touchend", (e) => {
       if (calSX === null || calSY === null) return;
       const dx = e.changedTouches[0].clientX - calSX;
       const dy = e.changedTouches[0].clientY - calSY;
       calSX = null; calSY = null;
-      if (Math.abs(dy) > 38 && Math.abs(dy) >= Math.abs(dx)) {
-        if (!calTooTall()) changeMonth(dy < 0 ? 12 : -12, "y");
-      } else if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+      if (Math.abs(dy) > 28 && Math.abs(dy) >= Math.abs(dx)) {
+        changeMonth(dy < 0 ? 12 : -12, "y");
+      } else if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
         changeMonth(dx < 0 ? 1 : -1, "x");
       }
     }, { passive: true });
 
-    /* Vuốt 4 chiều trên Tờ lịch xé (Lên / Xuống / Trái / Phải) */
-    const isTall = (el) => el.offsetHeight > window.innerHeight * 0.8;
+    /* Vuốt 4 chiều luôn bật trên Tờ lịch xé (Lên / Xuống / Trái / Phải), không bị khóa khi chữ lớn */
     function updateSwipeMode() {
       const area = document.getElementById("tearArea"), en = prefs.lang === "en";
-      area.style.touchAction = isTall(area) ? "pan-y" : "none";
-      /* Bảng tháng cao hơn cả màn hình (máy nhỏ, chữ rất lớn): kéo dọc để cuộn trang */
-      calTableEl.style.touchAction = calTooTall() ? "pan-y" : "none";
-      document.getElementById("swipeHintText").textContent = isTall(area)
-        ? (en ? "← Swipe left / right to change day →" : "← Vuốt trái / phải để xé từng tờ →")
-        : (en ? "Swipe 4 ways to tear page ↑" : "Vuốt 4 chiều để xé từng tờ ↑");
+      area.style.touchAction = "none";
+      calTableEl.style.touchAction = "none";
+      document.getElementById("swipeHintText").textContent = en
+        ? "Swipe 4 ways to tear page ↑"
+        : "Vuốt 4 chiều để xé từng tờ ↑";
       document.getElementById("calHintText").textContent = en
-        ? "← Swipe left / right: month →" + (calTooTall() ? "" : "\n↑ Swipe up / down: year ↓")
-        : "← Vuốt trái / phải: đổi tháng →" + (calTooTall() ? "" : "\n↑ Vuốt lên / xuống: đổi năm ↓");
+        ? "← Swipe left / right: month →\n↑ Swipe up / down: year ↓"
+        : "← Vuốt trái / phải: đổi tháng →\n↑ Vuốt lên / xuống: đổi năm ↓";
     }
     window.addEventListener("resize", updateSwipeMode);
 
     let startX = null, startY = null;
     const tearArea = document.getElementById("tearArea");
     tearArea.addEventListener("touchstart", (e) => {
-      if (e.target.closest("button")) { startX = null; startY = null; return; }
-      startX = e.touches.length === 1 ? e.touches[0].clientX : null;
-      startY = e.touches.length === 1 ? e.touches[0].clientY : null;
+      if (e.target.closest("button") || e.touches.length !== 1) { startX = null; startY = null; return; }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
     }, { passive: true });
+    tearArea.addEventListener("touchmove", (e) => {
+      if (startX === null || startY === null || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) e.preventDefault();
+    }, { passive: false });
     tearArea.addEventListener("touchcancel", () => { startX = null; startY = null; }, { passive: true });
     tearArea.addEventListener("touchend", (e) => {
       if (startX === null || startY === null) return;
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;
       startX = null; startY = null;
-      if (Math.abs(dy) > 35 && Math.abs(dy) >= Math.abs(dx)) {
-        if (!isTall(tearArea)) changeDay(dy < 0 ? 1 : -1, "y");
-      } else if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy)) {
+      if (Math.abs(dy) > 28 && Math.abs(dy) >= Math.abs(dx)) {
+        changeDay(dy < 0 ? 1 : -1, "y");
+      } else if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
         changeDay(dx < 0 ? 1 : -1, "x");
       }
     }, { passive: true });
