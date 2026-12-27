@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-an-vui-v2026-12-27-v21';
+const CACHE_NAME = 'lich-an-vui-v2026-12-27-v22';
 const ASSETS = [
   './',
   './index.html',
@@ -10,8 +10,18 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => Promise.all(ASSETS.map((a) => cache.add(new Request(a, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(ASSETS.map((a) => cache.add(new Request(a, { cache: 'reload' })).catch(() => {}))))
+      .then(() => {
+        /* Cài lần đầu: kích hoạt ngay. Bản cập nhật: chờ người dùng bấm "Cập nhật". */
+        if (!self.registration.active) return self.skipWaiting();
+      })
   );
+});
+
+/* Trang gửi tín hiệu khi người dùng đồng ý cập nhật */
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
