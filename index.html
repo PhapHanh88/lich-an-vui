@@ -825,6 +825,28 @@
     }
     body.dark-mode .upcoming-when { color: #ff9ec0; }
     .upcoming-empty { text-align: center; color: var(--muted); font-size: calc(13px * var(--font-scale)); padding: 4px 0; }
+
+    /* v23 */
+    body.dark-mode .cal-table td.selected .cal-solar, body.dark-mode .cal-table td.selected .cal-lunar { color: #fff !important; }
+    button.month-title { background: none; border: none; font-family: inherit; cursor: pointer; padding: 6px 8px; min-height: 44px; border-bottom: 2px dotted var(--gold); }
+    .cal-day { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--cream); border: 1.5px solid var(--gold); text-align: center; font-size: calc(15px * var(--font-scale)); line-height: 1.5; }
+    .cal-day b { display: block; font-size: calc(17px * var(--font-scale)); color: var(--red-dark); }
+    body.dark-mode .cal-day b { color: var(--gold-light); }
+    .cal-day .cd-hol { color: var(--lotus-red); font-weight: 800; }
+    body.dark-mode .cal-day .cd-hol { color: #ff9ec0; }
+    .cal-day .pill-btn { margin-top: 8px; min-height: 44px; }
+    button.upcoming-item { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 48px; }
+    .upcoming-item.soon { border: 2px solid var(--lotus-red); }
+    .month-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .month-pick .seg-btn { min-height: 46px; font-size: 15px; }
+    .year-row { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .year-row input { text-align: center; font-size: 20px; font-weight: 800; }
+    .year-row .circle-arrow { width: 46px; height: 46px; }
+    .conv-row { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; margin-bottom: 10px; }
+    .check-row { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; font-size: 15px; }
+    .modal .check-row input { width: 22px; height: 22px; }
+    .mini-btn { min-height: 38px; }
+    .seg-btn { min-height: 44px; }
   </style>
 </head>
 <body>
@@ -834,7 +856,7 @@
   <header class="top-bar">
     <button class="pill-btn" id="btnToday" type="button">Hôm nay</button>
     <div class="brand">
-      <img class="brand-icon" id="brandIcon" src="icon.png" alt="Lịch An Vui" onerror="this.style.display='none'" />
+      <img class="brand-icon" id="brandIcon" src="icon-192.png" alt="Lịch An Vui" onerror="this.style.display='none'" />
       <span id="brandTitle">LỊCH AN VUI</span>
     </div>
     <button class="pill-btn" id="btnMore" type="button">Khác</button>
@@ -970,7 +992,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       <section class="card">
         <div class="month-header">
           <button class="circle-arrow" id="btnPrevMonth" type="button" aria-label="Tháng trước">‹</button>
-          <div class="month-title" id="calMonthTitle">Tháng 12 năm 2026</div>
+          <button class="month-title" id="calMonthTitle" type="button">Tháng 12 năm 2026</button>
           <button class="circle-arrow" id="btnNextMonth" type="button" aria-label="Tháng sau">›</button>
         </div>
 
@@ -984,14 +1006,19 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         </table>
         <div class="swipe-hint" id="calHintText" style="white-space:pre-line; padding-top:10px;"></div>
 
+        <div class="cal-day" id="calDay"></div>
+
         <div class="legend" id="calLegend"></div>
+
+        <div class="fasting-title" id="monthHolTitle" style="margin-top:16px;"></div>
+        <div class="upcoming-list" id="monthHolList"></div>
       </section>
     </div>
   </main>
 
   <!-- Modal Tùy chọn Lịch An Vui -->
   <div class="modal-backdrop" id="settingsModal">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="optTitle">
       <h3 id="optTitle">Tùy chọn Lịch An Vui</h3>
 
       <div class="opt-group">
@@ -1066,7 +1093,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
   <!-- Modal Tiện ích -->
   <div class="modal-backdrop" id="toolModal">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="toolModalTitle">
       <h3 id="toolModalTitle">Tiện ích</h3>
       <div id="toolModalBody"></div>
       <div style="text-align:center; margin-top:16px;">
@@ -1078,10 +1105,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
   <div id="toastHost" aria-live="polite" aria-atomic="false"></div>
 
   <!-- ResponsiveVoice SDK -->
-  <script src="https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js"></script>
-  <script>
-    if (window.responsiveVoice) responsiveVoice.init({ "apiKey": "nKFQMJyQ" });
-  </script>
+  <script async src="https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js" onload="if (window.responsiveVoice) responsiveVoice.init({ apiKey: 'nKFQMJyQ' })"></script>
   <script src="proverbs.js"></script>
 
   <script>
@@ -1105,11 +1129,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
       const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
       let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
-      C1 -= 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(2 * dr * Mpr);
+      C1 += -0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(2 * dr * Mpr);
       C1 -= 0.0004 * Math.sin(3 * dr * Mpr);
       C1 += 0.0104 * Math.sin(2 * dr * F) - 0.0051 * Math.sin(dr * (M + Mpr));
-      C1 -= 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
-      C1 -= 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+      C1 += -0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+      C1 += -0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
       C1 += 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
       const deltat = T < -11
         ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3
@@ -1146,9 +1170,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     function convertSolar2Lunar(dd, mm, yy, timeZone = 7) {
       const dayNumber = jdFromDate(dd, mm, yy);
-      const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
-      let monthStart = getNewMoonDay(k + 1, timeZone);
-      if (monthStart > dayNumber) monthStart = getNewMoonDay(k, timeZone);
+      /* Tìm đúng tháng chứa ngày này, kể cả khi ước lượng lệch một tháng */
+      let k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853) + 1;
+      while (getNewMoonDay(k, timeZone) > dayNumber) k--;
+      while (getNewMoonDay(k + 1, timeZone) <= dayNumber) k++;
+      const monthStart = getNewMoonDay(k, timeZone);
       let a11 = getLunarMonth11(yy, timeZone), b11 = a11, lunarYear;
       if (a11 >= monthStart) { lunarYear = yy; a11 = getLunarMonth11(yy - 1, timeZone); }
       else { lunarYear = yy + 1; b11 = getLunarMonth11(yy + 1, timeZone); }
@@ -1161,7 +1187,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       }
       if (lunarMonth > 12) lunarMonth -= 12;
       if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
-      const nextStart = getNewMoonDay(k + (monthStart <= dayNumber ? 1 : 0) + (getNewMoonDay(k + 1, timeZone) > dayNumber ? 0 : 1), timeZone);
+      const nextStart = getNewMoonDay(k + 1, timeZone);
       return { day: lunarDay, month: lunarMonth, year: lunarYear, leap: lunarLeap, jd: dayNumber, len: Math.max(29, Math.min(30, nextStart - monthStart)) };
     }
 
@@ -1591,7 +1617,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       if (!list.length) return [];
       const out = [];
       for (let i = 0; i <= 400; i++) {
-        const d = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + i);
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
         const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
         list.forEach(a => { if (annivMatches(a, d, l)) out.push({ a, date: d, diff: i }); });
         if (out.length >= limit) break;
@@ -1612,9 +1638,9 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       el.innerHTML = items.map(({ a, date, diff }) => {
         const when = diff === 0
           ? (en ? "Today" : "Hôm nay")
-          : (en ? (diff === 1 ? "In 1 day" : `In ${diff} days`) : `Còn ${diff} ngày`);
+          : diff === 1 ? (en ? "Tomorrow" : "Ngày mai") : (en ? `In ${diff} days` : `Còn ${diff} ngày`);
         const kind = a.type === "lunar" ? (en ? "Lunar" : "Âm lịch") : (en ? "Solar" : "Dương lịch");
-        return `<div class="upcoming-item">
+        return `<div class="upcoming-item${diff <= 3 ? " soon" : ""}">
           <div>
             <div class="upcoming-name">${esc(a.name)}</div>
             <div class="upcoming-sub">${shortDate(date)} · ${a.day}/${a.month} ${kind}</div>
@@ -1797,6 +1823,60 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       }
     }
 
+    const sameDay = (a, b) => a.toDateString() === b.toDateString();
+    function goToDate(d) {
+      currentDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      viewYear = currentDate.getFullYear();
+      viewMonth = currentDate.getMonth();
+      renderAll();
+    }
+
+    /* Ngày đang chọn hiện ngay dưới lịch tháng, khỏi phải kéo lên đầu trang */
+    function renderCalDay() {
+      const en = prefs.lang === "en", d = currentDate, wd = (en ? WD_EN : WD_VI)[d.getDay()];
+      const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7), h = getHoliday(d, l);
+      const wdText = wd.split(" ").map(w => w[0] + w.slice(1).toLowerCase()).join(" ");
+      document.getElementById("calDay").innerHTML = `<b>${wdText}, ${en ? `${MONTHS_EN[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`}</b>
+        ${en ? `Lunar: day ${l.day}, month ${l.month}${l.leap ? " (Leap)" : ""} • ${getCanChiDay(l.jd)}` : `Âm lịch: ${l.day}/${l.month}${l.leap ? " nhuận" : ""} • Ngày ${getCanChiDay(l.jd)}`} • <span style="white-space:nowrap">${isHoangDao(l) ? (en ? "Auspicious" : "Hoàng đạo") : (en ? "Inauspicious" : "Hắc đạo")}</span>
+        ${h ? `<div class="cd-hol">${esc(en ? h.en : h.vi)}</div>` : ""}
+        <div><button class="pill-btn" type="button" id="btnCalTop">${en ? "See calendar page ↑" : "Xem tờ lịch ↑"}</button></div>`;
+      document.getElementById("btnCalTop").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* Ngày lễ và ngày nhắc của tháng đang xem */
+    function renderMonthHolidays() {
+      const en = prefs.lang === "en", out = [], n = new Date(viewYear, viewMonth + 1, 0).getDate();
+      for (let i = 1; i <= n; i++) {
+        const d = new Date(viewYear, viewMonth, i), l = convertSolar2Lunar(i, viewMonth + 1, viewYear, 7), h = getHoliday(d, l);
+        if (h) out.push({ d, l, h });
+      }
+      document.getElementById("monthHolTitle").textContent = en ? `Holidays in ${MONTHS_EN[viewMonth]}` : `Ngày lễ trong tháng ${viewMonth + 1}`;
+      const box = document.getElementById("monthHolList");
+      box.innerHTML = out.length ? out.map(({ d, l, h }) => `<button type="button" class="upcoming-item" data-day="${d.getDate()}">
+          <span><span class="upcoming-name" style="display:block;">${esc(en ? h.en : h.vi)}</span><span class="upcoming-sub">${en ? `Lunar ${l.day}/${l.month}` : `Âm lịch ${l.day}/${l.month}`}${l.leap ? (en ? " (Leap)" : " nhuận") : ""}</span></span>
+          <span class="upcoming-when">${shortDate(d)}</span></button>`).join("")
+        : `<div class="upcoming-empty">${en ? "No holidays this month." : "Tháng này không có ngày lễ."}</div>`;
+      box.querySelectorAll("[data-day]").forEach(b => { b.onclick = () => { goToDate(new Date(viewYear, viewMonth, Number(b.dataset.day))); document.getElementById("calDay").scrollIntoView({ behavior: "smooth", block: "center" }); }; });
+    }
+
+    /* Chạm tên tháng: chọn nhanh tháng và năm */
+    function openMonthPicker() {
+      const en = prefs.lang === "en";
+      let y = viewYear;
+      openTool(en ? "Go to Month" : "Chọn tháng và năm", `
+        <div class="year-row"><button class="circle-arrow" type="button" id="mpPrev" aria-label="${en ? "Previous year" : "Năm trước"}">‹</button>
+          <input type="number" id="mpYear" min="1900" max="2100" inputmode="numeric" aria-label="${en ? "Year" : "Năm"}" />
+          <button class="circle-arrow" type="button" id="mpNext" aria-label="${en ? "Next year" : "Năm sau"}">›</button></div>
+        <div class="month-pick">${MONTHS_EN.map((m, i) => `<button class="seg-btn" type="button" data-m="${i}">${en ? m.slice(0, 3) : "Tháng " + (i + 1)}</button>`).join("")}</div>`);
+      const inp = document.getElementById("mpYear");
+      const show = () => { y = Math.min(2100, Math.max(1900, y || viewYear)); inp.value = y; toolBody.querySelectorAll("[data-m]").forEach(b => b.classList.toggle("active", y === viewYear && Number(b.dataset.m) === viewMonth)); };
+      document.getElementById("mpPrev").onclick = () => { y--; show(); };
+      document.getElementById("mpNext").onclick = () => { y++; show(); };
+      inp.onchange = () => { y = parseInt(inp.value, 10); show(); };
+      toolBody.querySelectorAll("[data-m]").forEach(b => { b.onclick = () => { y = parseInt(inp.value, 10); y = Math.min(2100, Math.max(1900, y || viewYear)); viewYear = y; viewMonth = Number(b.dataset.m); renderMonthCalendar(); closeToolModal(); }; });
+      show();
+    }
+
     function renderMonthCalendar() {
       const en = prefs.lang === "en";
       document.getElementById("calMonthTitle").textContent = en
@@ -1835,16 +1915,17 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
             <span class="star ${good ? "good" : "bad"}">★</span>
             <div class="cal-lunar ${isSpecial ? "special" : ""} ${lunar.day === 1 ? "first" : ""}">${lunarText}</div>
           `;
-          td.addEventListener("click", () => {
-            currentDate = new Date(cellDate.getFullYear(), cellDate.getMonth(), cellDate.getDate());
-            viewYear = currentDate.getFullYear();
-            viewMonth = currentDate.getMonth();
-            renderAll();
-          });
+          td.tabIndex = 0;
+          td.setAttribute("role", "button");
+          td.setAttribute("aria-label", en ? `${shortDate(cellDate)}, lunar ${lunar.day}/${lunar.month}` : `Ngày ${cellDate.getDate()} tháng ${cellDate.getMonth() + 1}, âm lịch ${lunar.day} tháng ${lunar.month}`);
+          td.addEventListener("click", () => goToDate(cellDate));
+          td.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goToDate(cellDate); } });
           tr.appendChild(td);
         }
         tbody.appendChild(tr);
       }
+      renderCalDay();
+      renderMonthHolidays();
     }
 
     function changeDay(delta, axis = "x") {
@@ -1926,13 +2007,15 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     document.getElementById("toolPrayers").addEventListener("click", () => {
       const en = prefs.lang === "en";
+      const td = nowTz(), tl = convertSolar2Lunar(td.getDate(), td.getMonth() + 1, td.getFullYear(), 7);
+      const fill = (x) => x.replace("ngày... tháng... năm...", `ngày ${tl.day} tháng ${tl.month}${tl.leap ? " nhuận" : ""} năm ${getCanChiYear(tl.year)}`);
       const html = PRAYERS.map((p, idx) => `
         <div class="tool-result">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
             <strong>${en ? p.title.en : p.title.vi}</strong>
             <button class="mini-btn" type="button" data-pray-idx="${idx}">🔊 ${en ? "Read" : "Đọc"}</button>
           </div>
-          <div>${en ? p.body.en : p.body.vi}</div>
+          <div>${fill(en ? p.body.en : p.body.vi)}</div>
         </div>
       `).join("");
       openTool(en ? "Traditional Prayers" : "Văn khấn cổ truyền", html);
@@ -1940,7 +2023,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         btn.onclick = () => {
           const idx = Number(btn.dataset.prayIdx);
           const p = PRAYERS[idx];
-          const txt = en ? p.body.en : p.body.vi;
+          const txt = fill(en ? p.body.en : p.body.vi);
           speakUnified(`prayer-${idx}`, txt, {
             onLoading: () => { btn.textContent = en ? "⏳ Loading…" : "⏳ Đang tải…"; },
             onPlaying: () => { btn.textContent = en ? "⏹ Stop" : "⏹ Dừng"; },
@@ -1950,39 +2033,74 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       });
     });
 
-    document.getElementById("toolConvert").addEventListener("click", () => {
-      const en = prefs.lang === "en";
-      const dStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, "0")}-${String(currentDate.getDate()).padStart(2, "0")}`;
+    /* Âm sang Dương: dò trong năm âm đó; trả về null nếu ngày không có */
+    function lunar2Solar(day, month, year, leap) {
+      for (let i = 0; i < 400; i++) {
+        const d = new Date(year, 0, 15 + i);
+        const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
+        if (l.year === year && l.month === month && Boolean(l.leap) === Boolean(leap)) {
+          if (day > l.len) return null;
+          return new Date(d.getFullYear(), d.getMonth(), d.getDate() + day - l.day);
+        }
+        if (l.year > year) return null;
+      }
+      return null;
+    }
+
+    let convMode = "s2l";
+    function renderConvert() {
+      const en = prefs.lang === "en", p2 = (n) => String(n).padStart(2, "0");
+      const dStr = `${currentDate.getFullYear()}-${p2(currentDate.getMonth() + 1)}-${p2(currentDate.getDate())}`;
+      const cur = convertSolar2Lunar(currentDate.getDate(), currentDate.getMonth() + 1, currentDate.getFullYear(), 7);
+      const s2l = convMode === "s2l";
       openTool(en ? "Solar ↔ Lunar Converter" : "Đổi ngày Dương ↔ Âm", `
-        <div class="opt-group">
-          <label class="opt-label">${en ? "Pick Solar Date (1900–2100)" : "Chọn ngày Dương lịch (1900–2100)"}</label>
-          <input type="date" id="convSolarInput" min="1900-01-01" max="2100-12-31" value="${dStr}" />
+        <div class="seg-row two" style="margin-bottom:14px;">
+          <button class="seg-btn ${s2l ? "active" : ""}" type="button" data-conv="s2l">${en ? "Solar → Lunar" : "Dương → Âm"}</button>
+          <button class="seg-btn ${s2l ? "" : "active"}" type="button" data-conv="l2s">${en ? "Lunar → Solar" : "Âm → Dương"}</button>
         </div>
-        <button class="pill-btn" id="btnConvGo" type="button" style="width:100%;">${en ? "Convert & Jump to Date" : "Đổi ngày & Xem tờ lịch"}</button>
+        ${s2l ? `<div class="opt-group"><label class="opt-label" for="convSolarInput">${en ? "Pick Solar Date (1900–2100)" : "Chọn ngày Dương lịch (1900–2100)"}</label>
+          <input type="date" id="convSolarInput" min="1900-01-01" max="2100-12-31" value="${dStr}" /></div>`
+        : `<span class="opt-label">${en ? "Lunar day, month, year" : "Ngày, tháng, năm Âm lịch"}</span>
+          <div class="conv-row">
+            <input type="number" id="cvD" min="1" max="30" inputmode="numeric" aria-label="${en ? "Day" : "Ngày"}" value="${cur.day}" />
+            <input type="number" id="cvM" min="1" max="12" inputmode="numeric" aria-label="${en ? "Month" : "Tháng"}" value="${cur.month}" />
+            <input type="number" id="cvY" min="1900" max="2100" inputmode="numeric" aria-label="${en ? "Year" : "Năm"}" value="${cur.year}" />
+          </div>
+          <label class="check-row"><input type="checkbox" id="cvL" ${cur.leap ? "checked" : ""} /> ${en ? "Leap month" : "Tháng nhuận"}</label>`}
         <div class="tool-result" id="convResult"></div>
-      `);
-      const showConv = () => {
-        const val = document.getElementById("convSolarInput").value;
-        if (!val) return;
-        const [y, m, d] = val.split("-").map(Number);
-        const l = convertSolar2Lunar(d, m, y, 7);
-        const dt = new Date(y, m - 1, d);
-        document.getElementById("convResult").innerHTML = en
-          ? `Solar: <strong>${WD_EN[dt.getDay()]}, ${MONTHS_EN[m - 1]} ${d}, ${y}</strong><br />Lunar: <strong>Day ${l.day}, Month ${l.month}${l.leap ? " (Leap)" : ""}, ${getCanChiYear(l.year)}</strong><br />Day Can-Chi: <strong>${getCanChiDay(l.jd)}</strong>`
-          : `Dương lịch: <strong>${WD_VI[dt.getDay()]}, ${d}/${m}/${y}</strong><br />Âm lịch: <strong>Ngày ${l.day} tháng ${l.month}${l.leap ? " (Nhuận)" : ""} năm ${getCanChiYear(l.year)}</strong><br />Ngày Can Chi: <strong>${getCanChiDay(l.jd)}</strong>`;
+        <button class="pill-btn" id="btnConvGo" type="button" style="width:100%;margin-top:12px;min-height:46px;">${en ? "Open this date" : "Xem tờ lịch ngày này"}</button>`);
+      let hit = null;
+      const res = document.getElementById("convResult"), go = document.getElementById("btnConvGo");
+      const show = () => {
+        hit = null;
+        let msg = en ? "Please check the date." : "Xin kiểm tra lại ngày tháng.";
+        if (s2l) {
+          const [y, m, d] = (document.getElementById("convSolarInput").value || "").split("-").map(Number);
+          if (y >= 1900 && y <= 2100) hit = new Date(y, m - 1, d);
+        } else {
+          const v = (id) => parseInt(document.getElementById(id).value, 10), d = v("cvD"), m = v("cvM"), y = v("cvY"), leap = document.getElementById("cvL").checked;
+          if (d >= 1 && d <= 30 && m >= 1 && m <= 12 && y >= 1900 && y <= 2100) {
+            hit = lunar2Solar(d, m, y, leap);
+            if (!hit) {
+              const hasLeap = leap && !lunar2Solar(1, m, y, true);
+              msg = hasLeap ? (en ? `Lunar year ${y} has no leap month ${m}.` : `Năm ${y} không có tháng ${m} nhuận.`) : (en ? `Lunar month ${m}/${y} has only 29 days.` : `Tháng ${m} năm ${y} chỉ có 29 ngày.`);
+            }
+          }
+        }
+        go.disabled = !hit;
+        go.style.opacity = hit ? "1" : "0.45";
+        if (!hit) { res.textContent = msg; return; }
+        const l = convertSolar2Lunar(hit.getDate(), hit.getMonth() + 1, hit.getFullYear(), 7);
+        const a = en ? `Solar: <strong>${WD_EN[hit.getDay()]}, ${MONTHS_EN[hit.getMonth()]} ${hit.getDate()}, ${hit.getFullYear()}</strong>` : `Dương lịch: <strong>${WD_VI[hit.getDay()]}, ${hit.getDate()}/${hit.getMonth() + 1}/${hit.getFullYear()}</strong>`;
+        const b = en ? `Lunar: <strong>Day ${l.day}, Month ${l.month}${l.leap ? " (Leap)" : ""}, ${getCanChiYear(l.year)}</strong>` : `Âm lịch: <strong>Ngày ${l.day} tháng ${l.month}${l.leap ? " (Nhuận)" : ""} năm ${getCanChiYear(l.year)}</strong>`;
+        res.innerHTML = `${s2l ? b + "<br />" + a : a + "<br />" + b}<br />${en ? "Day Can-Chi" : "Ngày Can Chi"}: <strong>${getCanChiDay(l.jd)}</strong>`;
       };
-      showConv();
-      document.getElementById("convSolarInput").onchange = showConv;
-      document.getElementById("btnConvGo").onclick = () => {
-        const val = document.getElementById("convSolarInput").value;
-        if (!val) return;
-        const [y, m, d] = val.split("-").map(Number);
-        currentDate = new Date(y, m - 1, d);
-        viewYear = y; viewMonth = m - 1;
-        renderAll();
-        closeToolModal();
-      };
-    });
+      toolBody.querySelectorAll("input").forEach(i => { i.oninput = show; i.onchange = show; });
+      toolBody.querySelectorAll("[data-conv]").forEach(b => { b.onclick = () => { convMode = b.dataset.conv; renderConvert(); }; });
+      go.onclick = () => { if (!hit) return; goToDate(hit); closeToolModal(); setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 120); };
+      show();
+    }
+    document.getElementById("toolConvert").addEventListener("click", renderConvert);
 
     function renderAnnivModal() {
       const en = prefs.lang === "en";
@@ -1996,7 +2114,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
             </div>
             <div style="display:flex;gap:6px;">
               <button class="mini-btn" type="button" data-ics-idx="${idx}">📅 .ics</button>
-              <button class="mini-btn" type="button" data-del-idx="${idx}">✕</button>
+              <button class="mini-btn" type="button" data-del-idx="${idx}" aria-label="${en ? "Delete" : "Xóa"}">✕</button>
             </div>
           </div>`).join("")
         : `<div style="color:var(--muted);text-align:center;">${en ? "No reminders yet." : "Chưa có ngày nhắc nào."}</div>`;
@@ -2040,11 +2158,17 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       };
       toolBody.querySelectorAll("[data-del-idx]").forEach(btn => {
         btn.onclick = () => {
-          const arr = loadAnnivs();
-          arr.splice(Number(btn.dataset.delIdx), 1);
+          const arr = loadAnnivs(), at = Number(btn.dataset.delIdx), gone = arr.splice(at, 1)[0];
           saveAnnivs(arr);
           renderAll();
           renderAnnivModal();
+          if (gone) showToast(en ? `Deleted: ${gone.name}` : `Đã xóa: ${gone.name}`, en ? "Undo" : "Hoàn tác", () => {
+            const back = loadAnnivs();
+            back.splice(Math.min(at, back.length), 0, gone);
+            saveAnnivs(back);
+            renderAll();
+            if (toolModal.classList.contains("open") && document.getElementById("annivName")) renderAnnivModal();
+          }, 9000);
         };
       });
       toolBody.querySelectorAll("[data-ics-idx]").forEach(btn => {
@@ -2194,13 +2318,13 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         <div class="tool-result" id="calcResult">${en ? "Enter days and tap Calculate." : "Chọn số ngày rồi bấm Tính ngày."}</div>
       `);
       document.getElementById("btnRunCalc").onclick = () => {
-        const n = parseInt(document.getElementById("calcDaysInput").value || "0", 10);
+        const n = Math.max(-40000, Math.min(40000, parseInt(document.getElementById("calcDaysInput").value || "0", 10) || 0));
         const d = new Date(currentDate);
         d.setDate(d.getDate() + n);
         const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
         document.getElementById("calcResult").innerHTML = en
-          ? `Result: <strong>${shortDate(d)}, ${d.getFullYear()}</strong><br />Lunar: <strong>day ${l.day}, month ${l.month}, ${l.year}</strong>`
-          : `Kết quả: <strong>${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}</strong><br />Âm lịch: <strong>${l.day}/${l.month}/${l.year}</strong>`;
+          ? `Result: <strong>${shortDate(d)}, ${d.getFullYear()}</strong><br />Lunar: <strong>day ${l.day}, month ${l.month}${l.leap ? " (Leap)" : ""}, ${l.year}</strong>`
+          : `Kết quả: <strong>${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}</strong><br />Âm lịch: <strong>${l.day}/${l.month}${l.leap ? " nhuận" : ""}/${l.year}</strong>`;
       };
     });
 
@@ -2250,6 +2374,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     }
     document.getElementById("btnPrevMonth").addEventListener("click", () => changeMonth(-1, "x"));
     document.getElementById("btnNextMonth").addEventListener("click", () => changeMonth(1, "x"));
+    document.getElementById("calMonthTitle").addEventListener("click", openMonthPicker);
 
     /* Lịch tháng: luôn vuốt 4 chiều mượt (trái/phải đổi tháng, lên/xuống đổi năm) */
     let calSX = null, calSY = null;
@@ -2287,8 +2412,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         ? "Swipe 4 ways to tear page ↑"
         : "Vuốt 4 chiều để xé từng tờ ↑";
       document.getElementById("calHintText").textContent = en
-        ? "← Swipe left / right: month →\n↑ Swipe up / down: year ↓"
-        : "← Vuốt trái / phải: đổi tháng →\n↑ Vuốt lên / xuống: đổi năm ↓";
+        ? "← Swipe left / right: month →\n↑ Swipe up / down: year ↓\nTap the month name to jump"
+        : "← Vuốt trái / phải: đổi tháng →\n↑ Vuốt lên / xuống: đổi năm ↓\nChạm tên tháng: chọn nhanh tháng, năm";
     }
     window.addEventListener("resize", updateSwipeMode);
 
@@ -2320,6 +2445,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     /* Máy tính: phím mũi tên hoặc kéo chuột để đổi ngày */
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { if (toolModal.classList.contains("open")) closeToolModal(); else if (settingsModal.classList.contains("open")) closeModalEl(settingsModal); return; }
       if (document.querySelector(".modal-backdrop.open") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
       if (e.key === "ArrowRight") changeDay(1); else if (e.key === "ArrowLeft") changeDay(-1);
     });

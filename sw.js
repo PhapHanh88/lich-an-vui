@@ -1,11 +1,12 @@
-const CACHE_NAME = 'lich-an-vui-v2026-12-27-v22';
+const CACHE_NAME = 'lich-an-vui-v2026-12-27-v23';
 const ASSETS = [
   './',
   './index.html',
   './proverbs.js',
   './manifest.json',
   './icon.png',
-  './icon-192.png'
+  './icon-192.png',
+  './icon-maskable.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -14,8 +15,12 @@ self.addEventListener('install', (event) => {
       .then((cache) => Promise.all(
         ASSETS.map((a) => cache.add(new Request(a, { cache: 'reload' })).catch(() => {}))
       ))
-      .then(() => self.skipWaiting())
   );
+});
+
+// Bản mới chờ người dùng bấm "Cập nhật" rồi mới thay, không tự tải lại trang lúc đang xem.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -43,25 +48,19 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (isNetworkFirst(request, url)) {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() =>
-          caches.match(request, { ignoreSearch: true }).then((cached) => {
-            if (cached) return cached;
-            if (request.mode === 'navigate') {
-              return caches.match('./index.html').then((p) => p || caches.match('./'));
-            }
-            return Response.error();
-          })
-        )
-    );
+    // Mạng trước; mạng chậm quá 3 giây hoặc mất mạng thì mở ngay bản đã lưu.
+    const saved = () => caches.match(request, { ignoreSearch: true })
+      .then((c) => c || (request.mode === 'navigate' ? caches.match('./index.html').then((p) => p || caches.match('./')) : undefined));
+    const net = fetch(request).then((res) => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {}));
+      }
+      return res;
+    });
+    const slow = new Promise((r) => setTimeout(r, 3000)).then(saved).then((c) => c || net);
+    event.respondWith(Promise.race([net.then((res) => (res.status >= 500 ? saved().then((c) => c || res) : res)), slow])
+      .catch(() => saved().then((c) => c || Response.error())));
     return;
   }
 
