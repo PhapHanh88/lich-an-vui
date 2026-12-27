@@ -2,9 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>LỊCH AN VUI</title>
   <meta name="theme-color" content="#8e1313" />
+  <meta name="description" content="Lịch âm dương, giờ hoàng đạo, văn khấn và nhắc ngày giỗ — dùng được khi không có mạng." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lịch An Vui" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -701,10 +706,130 @@
       }
       .col-right > .card:first-child { margin-top: 0; }
     }
+
+    /* =========================================
+       NÂNG CẤP: TRUY CẬP, PHẢN HỒI VÀ TRẠNG THÁI
+       ========================================= */
+
+    /* Viền tiêu điểm rõ ràng khi dùng bàn phím */
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    a:focus-visible,
+    td:focus-visible {
+      outline: 3px solid #1a73e8;
+      outline-offset: 2px;
+      border-radius: 10px;
+    }
+
+    /* Tôn trọng lựa chọn giảm chuyển động của người dùng */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+      #petal-container { display: none !important; }
+    }
+
+    /* Khoảng đệm an toàn cho máy có thanh cử chỉ */
+    .container { padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
+
+    /* Thông báo ngắn (toast) */
+    #toastHost {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: min(92vw, 420px);
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #2c1e18;
+      color: #fff8eb;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: calc(14px * var(--font-scale));
+      font-weight: 600;
+      line-height: 1.35;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      animation: toastIn 0.22s ease;
+    }
+
+    .toast.out { animation: toastOut 0.2s ease forwards; }
+
+    .toast-action {
+      flex: 0 0 auto;
+      background: var(--gold);
+      color: #2c1e18;
+      border: none;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: calc(13px * var(--font-scale));
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    @keyframes toastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes toastOut { to { opacity: 0; transform: translateY(12px); } }
+
+    /* Dải báo đang ngoại tuyến */
+    #offlineBar {
+      display: none;
+      background: #4a3531;
+      color: #ffe6c7;
+      text-align: center;
+      font-size: calc(13px * var(--font-scale));
+      font-weight: 700;
+      padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
+    }
+    #offlineBar.visible { display: block; }
+
+    /* Danh sách ngày giỗ / sinh nhật sắp tới */
+    .upcoming-list { display: flex; flex-direction: column; gap: 8px; }
+    .upcoming-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+    .upcoming-name { font-weight: 800; font-size: calc(14px * var(--font-scale)); }
+    .upcoming-sub { font-size: calc(12px * var(--font-scale)); color: var(--muted); margin-top: 2px; }
+    .upcoming-when {
+      flex: 0 0 auto;
+      font-weight: 900;
+      font-size: calc(13px * var(--font-scale));
+      color: var(--lotus-red);
+      text-align: right;
+      white-space: nowrap;
+    }
+    body.dark-mode .upcoming-when { color: #ff9ec0; }
+    .upcoming-empty { text-align: center; color: var(--muted); font-size: calc(13px * var(--font-scale)); padding: 4px 0; }
   </style>
 </head>
 <body>
   <div id="petal-container" aria-hidden="true"></div>
+  <div id="offlineBar" role="status">Đang ngoại tuyến — lịch vẫn dùng được bình thường</div>
 
   <header class="top-bar">
     <button class="pill-btn" id="btnToday" type="button">Hôm nay</button>
@@ -795,6 +920,12 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
             <div class="fb-sub" id="nextRamSub">—</div>
           </div>
         </div>
+      </section>
+
+      <!-- Ngày giỗ & sinh nhật sắp tới -->
+      <section class="card" id="upcomingCard">
+        <div class="fasting-title" id="upcomingTitle">Ngày giỗ &amp; sinh nhật sắp tới</div>
+        <div class="upcoming-list" id="upcomingList"></div>
       </section>
     </div>
 
@@ -922,6 +1053,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         </select>
       </div>
 
+      <div class="opt-group" id="installGroup" style="display:none;">
+        <span class="opt-label" id="optInstallLabel">Cài lên màn hình chính</span>
+        <button class="pill-btn" id="btnInstall" type="button" style="width:100%;">Cài ứng dụng</button>
+      </div>
+
       <div style="text-align:center; margin-top:16px;">
         <button class="pill-btn" id="btnCloseModal" type="button">Đóng</button>
       </div>
@@ -938,6 +1074,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       </div>
     </div>
   </div>
+
+  <div id="toastHost" aria-live="polite" aria-atomic="false"></div>
 
   <!-- ResponsiveVoice SDK -->
   <script src="https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js"></script>
@@ -1299,7 +1437,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     let speakTurn = 0;
     let activeSpeakKey = null;
     let activeSpeakReset = null;
-    if (AZURE_SERVER) fetch(AZURE_SERVER + "/healthz", { mode: "no-cors" }).catch(() => {});
+    if (AZURE_SERVER && typeof fetch === "function") fetch(AZURE_SERVER + "/healthz", { mode: "no-cors" }).catch(() => {});
 
     function stopSpeaking() {
       speakTurn++;
@@ -1356,8 +1494,9 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         }
       };
 
-      /* Máy chủ giọng Azure chỉ đọc câu ngày tháng; văn khấn đọc thẳng bằng giọng có sẵn, khỏi chờ */
-      if (!AZURE_SERVER || key !== "daily") {
+      /* Máy chủ giọng Azure chỉ đọc câu ngày tháng; văn khấn đọc thẳng bằng giọng có sẵn, khỏi chờ.
+         Khi máy đang ngoại tuyến thì bỏ qua máy chủ luôn để không phải chờ vô ích. */
+      if (!AZURE_SERVER || key !== "daily" || navigator.onLine === false) {
         runFallback();
         return;
       }
@@ -1368,7 +1507,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         settled = true;
         azureAudio.pause();
         runFallback();
-      }, 12000);
+      }, 5000);
 
       onLoading();
       azureAudio.onplaying = () => {
@@ -1396,15 +1535,93 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       });
     }
 
+    /* Chọn giọng có sẵn trên máy khớp ngôn ngữ và giới tính đang chọn */
+    function pickSystemVoice(lang) {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const base = lang.slice(0, 2).toLowerCase();
+      const same = voices.filter(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith(base));
+      if (!same.length) return null;
+      const wantFemale = prefs.voice !== "male";
+      const hint = wantFemale
+        ? /female|woman|nữ|ngọc|lan|linh|mai|thảo|hương/i
+        : /male|man|nam|hùng|minh|dũng|tuấn/i;
+      return same.find(v => hint.test(v.name)) || same.find(v => v.localService) || same[0];
+    }
+
+    /* Cắt văn bản dài thành đoạn ngắn để trình duyệt không đọc sót chữ */
+    function splitForSpeech(text, max = 180) {
+      const sentences = String(text).replace(/([.!?…])\s+/g, "$1\u0001").split("\u0001");
+      const parts = [];
+      sentences.forEach(sentence => {
+        let cur = "";
+        sentence.split(/\s+/).filter(Boolean).forEach(word => {
+          const next = cur ? cur + " " + word : word;
+          if (cur && next.length > max) { parts.push(cur); cur = word; } else { cur = next; }
+        });
+        if (cur.trim()) parts.push(cur.trim());
+      });
+      return parts.length ? parts : [String(text)];
+    }
+
     function speakWebSpeech(text, lang, onEnd) {
       if (!("speechSynthesis" in window)) { onEnd(); return; }
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = lang;
-      utter.rate = 0.92;
-      utter.onend = onEnd;
-      utter.onerror = onEnd;
-      window.speechSynthesis.speak(utter);
+      const voice = pickSystemVoice(lang);
+      const chunks = splitForSpeech(text);
+      let i = 0, finished = false;
+      const finish = () => { if (finished) return; finished = true; onEnd(); };
+      const next = () => {
+        if (i >= chunks.length) { finish(); return; }
+        const utter = new SpeechSynthesisUtterance(chunks[i++]);
+        utter.lang = lang;
+        utter.rate = 0.92;
+        if (voice) utter.voice = voice;
+        utter.onend = next;
+        utter.onerror = finish;
+        window.speechSynthesis.speak(utter);
+      };
+      next();
+    }
+
+    /* Tìm những ngày giỗ / sinh nhật gần nhất trong 400 ngày tới */
+    function getUpcomingAnnivs(limit = 3) {
+      const list = loadAnnivs();
+      if (!list.length) return [];
+      const out = [];
+      for (let i = 0; i <= 400; i++) {
+        const d = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + i);
+        const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
+        list.forEach(a => { if (annivMatches(a, d, l)) out.push({ a, date: d, diff: i }); });
+        if (out.length >= limit) break;
+      }
+      return out.slice(0, limit);
+    }
+
+    function renderUpcoming() {
+      const el = document.getElementById("upcomingList");
+      if (!el) return;
+      const en = prefs.lang === "en";
+      document.getElementById("upcomingTitle").textContent = en ? "Upcoming Memorials & Birthdays" : "Ngày giỗ & sinh nhật sắp tới";
+      const items = getUpcomingAnnivs(3);
+      if (!items.length) {
+        el.innerHTML = `<div class="upcoming-empty">${en ? "No reminders yet. Tap “Family Reminders” to add one." : "Chưa có ngày nhắc. Chạm “Ngày Giỗ & Sinh nhật” để thêm."}</div>`;
+        return;
+      }
+      el.innerHTML = items.map(({ a, date, diff }) => {
+        const when = diff === 0
+          ? (en ? "Today" : "Hôm nay")
+          : (en ? (diff === 1 ? "In 1 day" : `In ${diff} days`) : `Còn ${diff} ngày`);
+        const kind = a.type === "lunar" ? (en ? "Lunar" : "Âm lịch") : (en ? "Solar" : "Dương lịch");
+        return `<div class="upcoming-item">
+          <div>
+            <div class="upcoming-name">${esc(a.name)}</div>
+            <div class="upcoming-sub">${shortDate(date)} · ${a.day}/${a.month} ${kind}</div>
+          </div>
+          <div class="upcoming-when">${when}</div>
+        </div>`;
+      }).join("");
     }
 
     function renderAll() {
@@ -1469,6 +1686,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.querySelector('.seg-btn[data-theme="dark"]').textContent = en ? "Soft Dark" : "Tối dịu mắt";
       document.getElementById("optClockLabel").textContent = en ? "Clock Format" : "Chế độ giờ";
       document.getElementById("optTzLabel").textContent = en ? "Time Zone" : "Múi giờ hiển thị";
+      document.getElementById("optInstallLabel").textContent = en ? "Install to Home Screen" : "Cài lên màn hình chính";
+      document.getElementById("btnInstall").textContent = en ? "Install App" : "Cài ứng dụng";
       document.getElementById("btnCloseModal").textContent = en ? "Close" : "Đóng";
       document.getElementById("btnCloseTool").textContent = en ? "Close" : "Đóng";
 
@@ -1522,6 +1741,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
           ? (isViewingToday() ? (en ? "Today" : "Hôm nay") : (en ? "On this day" : "Đúng ngày này"))
           : (en ? (r15.diff === 1 ? "In 1 day" : `In ${r15.diff} days`) : `Còn ${r15.diff} ngày`);
       }
+
+      renderUpcoming();
 
       document.getElementById("calHead").innerHTML = en
         ? "<tr><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th><th>Su</th></tr>"
@@ -1656,6 +1877,24 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       }
     }
 
+    /* Nút Back trên Android: đóng hộp thoại trước, không rời trang */
+    function openModalEl(el) {
+      el.classList.add("open");
+      if (!history.state || !history.state.lavModal) {
+        try { history.pushState({ lavModal: true }, ""); } catch {}
+      }
+    }
+    function closeModalEl(el) {
+      el.classList.remove("open");
+      if (history.state && history.state.lavModal) {
+        try { history.back(); } catch {}
+      }
+    }
+    window.addEventListener("popstate", () => {
+      document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+      if (activeSpeakKey && activeSpeakKey.startsWith("prayer-")) stopSpeaking();
+    });
+
     /* Nút tiện ích */
     const toolModal = document.getElementById("toolModal");
     const toolTitle = document.getElementById("toolModalTitle");
@@ -1663,11 +1902,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     function openTool(title, html) {
       toolTitle.textContent = title;
       toolBody.innerHTML = html;
-      toolModal.classList.add("open");
+      openModalEl(toolModal);
     }
     function closeToolModal() {
       if (activeSpeakKey && activeSpeakKey.startsWith("prayer-")) stopSpeaking();
-      toolModal.classList.remove("open");
+      closeModalEl(toolModal);
     }
 
     document.getElementById("toolGoodDays").addEventListener("click", () => {
@@ -1777,6 +2016,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         <div id="annivMsg" role="alert" style="color:#b81d33;font-weight:700;text-align:center;"></div>
         <button class="pill-btn" id="btnAddAnniv" type="button" style="width:100%;">${en ? "+ Save Reminder" : "+ Lưu ngày nhắc"}</button>
         <div class="tool-result">${rows}</div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="mini-btn" id="btnExportAnniv" type="button" style="flex:1;">⬇️ ${en ? "Back up" : "Sao lưu"}</button>
+          <label class="mini-btn" for="annivImportInput" style="flex:1;text-align:center;">⬆️ ${en ? "Restore" : "Phục hồi"}</label>
+          <input type="file" id="annivImportInput" accept="application/json,.json" style="display:none;" />
+        </div>
       `);
       document.getElementById("btnAddAnniv").onclick = () => {
         const name = (document.getElementById("annivName").value || "").trim();
@@ -1839,6 +2083,43 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
           }
         };
       });
+      document.getElementById("btnExportAnniv").onclick = () => {
+        const data = JSON.stringify(loadAnnivs(), null, 2);
+        const file = new File([data], "lich-an-vui-ngay-gio.json", { type: "application/json" });
+        const url = URL.createObjectURL(file);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = file.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(en ? "Backup file saved." : "Đã lưu tệp sao lưu.");
+      };
+      document.getElementById("annivImportInput").onchange = (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!Array.isArray(parsed)) throw new Error("not-array");
+            const clean = parsed
+              .filter(x => x && typeof x.name === "string" && Number(x.day) >= 1 && Number(x.day) <= 31 && Number(x.month) >= 1 && Number(x.month) <= 12)
+              .map(x => ({ name: String(x.name).slice(0, 50), day: Number(x.day), month: Number(x.month), type: x.type === "solar" ? "solar" : "lunar" }));
+            if (!clean.length) throw new Error("empty");
+            const merged = loadAnnivs();
+            clean.forEach(x => {
+              if (!merged.some(m => m.name === x.name && m.day === x.day && m.month === x.month && m.type === x.type)) merged.push(x);
+            });
+            saveAnnivs(merged);
+            renderAll();
+            renderAnnivModal();
+            showToast(en ? "Restore finished." : "Đã phục hồi xong.");
+          } catch {
+            showToast(en ? "That file could not be read." : "Không đọc được tệp này.");
+          }
+        };
+        reader.readAsText(file);
+      };
     }
     document.getElementById("toolAnniv").addEventListener("click", renderAnnivModal);
 
@@ -2076,9 +2357,9 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     /* Modal tùy chọn */
     const settingsModal = document.getElementById("settingsModal");
-    document.getElementById("btnMore").addEventListener("click", () => settingsModal.classList.add("open"));
-    document.getElementById("btnCloseModal").addEventListener("click", () => settingsModal.classList.remove("open"));
-    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
+    document.getElementById("btnMore").addEventListener("click", () => openModalEl(settingsModal));
+    document.getElementById("btnCloseModal").addEventListener("click", () => closeModalEl(settingsModal));
+    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeModalEl(settingsModal); });
 
     document.querySelectorAll(".seg-btn[data-lang]").forEach(btn => btn.onclick = () => {
       stopSpeaking(); prefs.lang = btn.dataset.lang; localStorage.setItem("lav_lang", prefs.lang); applyPrefs(); renderAll();
@@ -2102,13 +2383,131 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       prefs.tz = e.target.value; localStorage.setItem("lav_tz", prefs.tz); checkNewDay(); updateClock();
     });
 
+    /* ===============================
+       THÔNG BÁO NGẮN, TRẠNG THÁI MẠNG, CÀI ĐẶT & CẬP NHẬT
+       =============================== */
+    function showToast(message, actionLabel, onAction, ms = 6000) {
+      const host = document.getElementById("toastHost");
+      if (!host) return null;
+      const el = document.createElement("div");
+      el.className = "toast";
+      const span = document.createElement("span");
+      span.textContent = message;
+      span.style.cursor = "pointer";
+      el.appendChild(span);
+      let timer = null;
+      const close = () => {
+        if (timer) clearTimeout(timer);
+        el.classList.add("out");
+        setTimeout(() => el.remove(), 220);
+      };
+      span.onclick = close;
+      if (actionLabel && onAction) {
+        const btn = document.createElement("button");
+        btn.className = "toast-action";
+        btn.type = "button";
+        btn.textContent = actionLabel;
+        btn.onclick = () => { close(); onAction(); };
+        el.appendChild(btn);
+      }
+      host.appendChild(el);
+      if (ms > 0) timer = setTimeout(close, ms);
+      return el;
+    }
+
+    function updateOnlineStatus() {
+      const bar = document.getElementById("offlineBar");
+      if (!bar) return;
+      bar.textContent = prefs.lang === "en"
+        ? "You are offline — the calendar still works"
+        : "Đang ngoại tuyến — lịch vẫn dùng được bình thường";
+      bar.classList.toggle("visible", navigator.onLine === false);
+    }
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+
+    /* Cài ứng dụng lên màn hình chính */
+    let installPrompt = null;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const mediaMatches = (q) => (typeof window.matchMedia === "function" ? window.matchMedia(q).matches : false);
+    const isStandalone = mediaMatches("(display-mode: standalone)") || navigator.standalone === true;
+    const installHint = () => {
+      const en = prefs.lang === "en";
+      if (isIOS) {
+        return en
+          ? "On iPhone: tap the Share button in Safari, then “Add to Home Screen”."
+          : "Trên iPhone: mở nút Chia sẻ của Safari rồi chọn “Thêm vào MH chính”.";
+      }
+      return en ? "Use your browser menu, then “Add to Home screen”." : "Mở menu trình duyệt rồi chọn “Thêm vào màn hình chính”.";
+    };
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      installPrompt = e;
+      const group = document.getElementById("installGroup");
+      if (group) group.style.display = "block";
+    });
+
+    /* iPhone không có sự kiện cài đặt, nên hiện hướng dẫn thay thế */
+    if (isIOS && !isStandalone) {
+      const group = document.getElementById("installGroup");
+      if (group) group.style.display = "block";
+    }
+
+    document.getElementById("btnInstall").addEventListener("click", async () => {
+      const en = prefs.lang === "en";
+      if (!installPrompt) {
+        showToast(installHint(), null, null, 8000);
+        return;
+      }
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice.catch(() => ({ outcome: "dismissed" }));
+      installPrompt = null;
+      const group = document.getElementById("installGroup");
+      if (group) group.style.display = "none";
+      if (choice.outcome === "accepted") {
+        showToast(en ? "Calendar added to your home screen." : "Đã thêm lịch ra màn hình chính.");
+      }
+    });
+
     initPetals();
     applyPrefs();
     renderAll();
+    updateOnlineStatus();
     setInterval(() => { checkNewDay(); updateClock(); }, 30000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkNewDay(); updateClock(); } });
 
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    /* Đăng ký service worker: khi có bản mới thì hỏi người dùng trước khi thay */
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").then((reg) => {
+          reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state !== "installed") return;
+              if (!navigator.serviceWorker.controller) return;
+              const en = prefs.lang === "en";
+              showToast(
+                en ? "A new version of the calendar is ready." : "Đã có bản mới của lịch.",
+                en ? "Update" : "Cập nhật",
+                () => newWorker.postMessage({ type: "SKIP_WAITING" }),
+                0
+              );
+            });
+          });
+        }).catch(() => {});
+      });
+
+      let refreshing = false;
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        /* Lần cài đặt đầu tiên không cần tải lại trang */
+        if (!hadController || refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+    }
   </script>
 </body>
 </html>
