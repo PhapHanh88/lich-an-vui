@@ -1348,7 +1348,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
           window.responsiveVoice.speak(text, rvVoice, {
             rate: 0.92,
             onend: done,
-            onerror: () => speakWebSpeech(text, fallbackLang, done)
+            onerror: () => { if (turn === speakTurn) speakWebSpeech(text, fallbackLang, done); }
           });
         } else {
           onPlaying();
@@ -1356,12 +1356,13 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         }
       };
 
-      if (!AZURE_SERVER) {
+      /* Máy chủ giọng Azure chỉ đọc câu ngày tháng; văn khấn đọc thẳng bằng giọng có sẵn, khỏi chờ */
+      if (!AZURE_SERVER || key !== "daily") {
         runFallback();
         return;
       }
 
-      let settled = false;
+      let settled = false, playing = false;
       const timer = setTimeout(() => {
         if (settled || turn !== speakTurn) return;
         settled = true;
@@ -1373,12 +1374,15 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       azureAudio.onplaying = () => {
         if (settled || turn !== speakTurn) return;
         settled = true;
+        playing = true;
         clearTimeout(timer);
         onPlaying();
       };
       azureAudio.onended = done;
       azureAudio.onerror = () => {
-        if (settled || turn !== speakTurn) return;
+        if (turn !== speakTurn) return;
+        if (playing) { done(); return; } /* đang đọc mà đứt mạng: trả nút về như cũ */
+        if (settled) return;
         settled = true;
         clearTimeout(timer);
         runFallback();
@@ -1969,6 +1973,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     /* Lịch tháng: vuốt trái / phải đổi tháng, vuốt lên / xuống đổi năm */
     let calSX = null, calSY = null;
     const calTableEl = document.getElementById("calTable");
+    const calTooTall = () => calTableEl.offsetHeight > window.innerHeight - 40;
     calTableEl.addEventListener("touchstart", (e) => {
       calSX = e.touches.length === 1 ? e.touches[0].clientX : null;
       calSY = e.touches.length === 1 ? e.touches[0].clientY : null;
@@ -1980,7 +1985,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const dy = e.changedTouches[0].clientY - calSY;
       calSX = null; calSY = null;
       if (Math.abs(dy) > 38 && Math.abs(dy) >= Math.abs(dx)) {
-        changeMonth(dy < 0 ? 12 : -12, "y");
+        if (!calTooTall()) changeMonth(dy < 0 ? 12 : -12, "y");
       } else if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
         changeMonth(dx < 0 ? 1 : -1, "x");
       }
@@ -1991,12 +1996,14 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     function updateSwipeMode() {
       const area = document.getElementById("tearArea"), en = prefs.lang === "en";
       area.style.touchAction = isTall(area) ? "pan-y" : "none";
+      /* Bảng tháng cao hơn cả màn hình (máy nhỏ, chữ rất lớn): kéo dọc để cuộn trang */
+      calTableEl.style.touchAction = calTooTall() ? "pan-y" : "none";
       document.getElementById("swipeHintText").textContent = isTall(area)
         ? (en ? "← Swipe left / right to change day →" : "← Vuốt trái / phải để xé từng tờ →")
         : (en ? "Swipe 4 ways to tear page ↑" : "Vuốt 4 chiều để xé từng tờ ↑");
       document.getElementById("calHintText").textContent = en
-        ? "← Swipe left / right: month →\n↑ Swipe up / down: year ↓"
-        : "← Vuốt trái / phải: đổi tháng →\n↑ Vuốt lên / xuống: đổi năm ↓";
+        ? "← Swipe left / right: month →" + (calTooTall() ? "" : "\n↑ Swipe up / down: year ↓")
+        : "← Vuốt trái / phải: đổi tháng →" + (calTooTall() ? "" : "\n↑ Vuốt lên / xuống: đổi năm ↓");
     }
     window.addEventListener("resize", updateSwipeMode);
 
@@ -2064,7 +2071,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
 
     document.querySelectorAll(".seg-btn[data-lang]").forEach(btn => btn.onclick = () => {
-      prefs.lang = btn.dataset.lang; localStorage.setItem("lav_lang", prefs.lang); applyPrefs(); renderAll();
+      stopSpeaking(); prefs.lang = btn.dataset.lang; localStorage.setItem("lav_lang", prefs.lang); applyPrefs(); renderAll();
     });
     document.querySelectorAll(".seg-btn[data-voice]").forEach(btn => btn.onclick = () => {
       prefs.voice = btn.dataset.voice; localStorage.setItem("lav_voice", prefs.voice); applyPrefs();
