@@ -871,6 +871,23 @@
     body.dark-mode :is(#viaList,#tradList) b,
     body.dark-mode #annivMsg,
     body.dark-mode .countdown-num{color:#ff6b8b!important}
+#plan29{margin-top:14px;border-top:1px solid #ba913d70;text-align:left;overflow-wrap:anywhere;line-height:1.5}
+#plan29 h3,#plan29 summary{margin:.8em 0 .25em;font-size:1.05em;color:var(--lotus-red);font-weight:800}
+#plan29 p{margin:.3em 0 .55em}
+#plan29 details{border:1px solid #bf9a52;border-radius:14px;padding:0 .8em .4em;margin:.9em 0}
+#plan29 summary{padding:.65em 0;margin:0;min-height:46px}
+#plan29 select{display:block;width:100%;min-width:0;max-width:100%;font:inherit;padding:8px;border:1px solid #b68c46;border-radius:10px;min-height:46px;background:#fffbef;color:#461918}
+#tasks29 label{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid #bb914335;cursor:pointer}
+#tasks29 input{width:24px;height:24px;accent-color:#941b2d}
+#tasks29 b,#plan29 small{display:block;margin:.6em 0;color:var(--muted)}
+#bellMsg:empty{display:none}
+#bellMsg:not(:empty){border-radius:12px;padding:.65em;background:#d9ac4422}
+.mini-btn,.seg-btn{min-height:46px;white-space:normal;overflow-wrap:anywhere}
+.anniv-item{flex-wrap:wrap;overflow-wrap:anywhere}
+.seg-row:has([data-scale]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg-btn[data-scale]{font-size:calc(15px * var(--font-scale));padding:6px 2px}
+@media(max-width:460px){.cal-solar{font-size:min(6.2vw,calc(22px * var(--font-scale)))}.cal-lunar,.cal-lunar.first{font-size:min(3.4vw,calc(14px * var(--font-scale)));right:2px}.bellRow{display:grid;grid-template-columns:1fr}.bellOpts label{overflow-wrap:anywhere}.bellOpts input{flex:none}}
+@media(prefers-reduced-motion:reduce){#petal-container{display:none!important}}
     </style>
 </head>
 <body>
@@ -973,13 +990,14 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       <section class="card" id="bell">
       <details><summary id="bellTitle" class="fasting-title"></summary>
       <div class="bellOpts">
-      <label><span id="leadText"></span> <select id="lead"><option value="1"></option><option value="3"></option><option value="7"></option></select></label>
+      <label><span id="leadText"></span> <select id="lead"><option value="1"></option><option value="2"></option><option value="3"></option><option value="5"></option><option value="7"></option><option value="10"></option></select></label>
       <label><input type="checkbox" id="g_via"> <span id="n_via"></span></label><label><input type="checkbox" id="g_tieu"> <span id="n_tieu"></span></label><label><input type="checkbox" id="g_viet"> <span id="n_viet"></span></label><label><input type="checkbox" id="g_fast"> <span id="n_fast"></span></label><label><input type="checkbox" id="g_family"> <span id="n_family"></span></label><label><input type="checkbox" id="g_us"> <span id="n_us"></span></label><label><input type="checkbox" id="g_other"> <span id="n_other"></span></label>
+      <label><input type="checkbox" id="names29" autocomplete="off"><span id="nameText29"></span></label>
       <div class="bellRow"><select id="bellYear" aria-label="Năm / Year"></select><button type="button" class="pill-btn" id="exportBell"></button></div>
       <div id="helpBell"></div>
       <button class="mini-btn" type="button" id="notifyBell"></button>
       </div></details>
-      <div id="bellMsg" aria-live="polite"></div></section>
+      <div id="bellMsg" aria-live="polite"></div><div id="plan29"></div><small id="tz29"></small></section>
       <!-- Ngày giỗ & sinh nhật sắp tới -->
       <section class="card" id="upcomingCard">
         <div class="fasting-title" id="upcomingTitle">Ngày giỗ &amp; sinh nhật sắp tới</div>
@@ -1078,7 +1096,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         <div class="seg-row">
           <button class="seg-btn" data-scale="1" type="button">Vừa 100%</button>
           <button class="seg-btn" data-scale="1.12" type="button">Lớn 112%</button>
-          <button class="seg-btn" data-scale="1.25" type="button">Rất lớn 125%</button>
+          <button class="seg-btn" data-scale="1.25" type="button">Rất lớn 125%</button><button class="seg-btn" data-scale="1.4" type="button">140%</button>
         </div>
       </div>
 
@@ -1141,7 +1159,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
   <div id="toastHost" aria-live="polite" aria-atomic="false"></div>
 
   <!-- ResponsiveVoice SDK -->
-  <script async src="https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js" onload="if (window.responsiveVoice) responsiveVoice.init({ apiKey: 'nKFQMJyQ' })" onerror="/* Fallback to system speech */"></script>
+
   <script src="proverbs.js"></script>
 
   <script>
@@ -1463,7 +1481,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       return month === dateObj.getMonth() + 1 && Math.min(day, new Date(y, month, 0).getDate()) === dateObj.getDate();
     }
     function saveAnnivs(arr) {
-      try { localStorage.setItem("lav_annivs", JSON.stringify(arr)); } catch {}
+      try { localStorage.setItem('lav_annivs',JSON.stringify(arr));return true }catch{showToast(prefs.lang==='en'?'Unable to save on this device.':'Không lưu được trên máy này.');return false}
     }
 
     /* Ngày Tý–Ngọ, Sửu–Mùi, Dần–Thân, Mão–Dậu, Thìn–Tuất, Tỵ–Hợi */
@@ -1614,7 +1632,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     let speakTurn = 0;
     let activeSpeakKey = null;
     let activeSpeakReset = null;
-    if (AZURE_SERVER && typeof fetch === "function") fetch(AZURE_SERVER + "/healthz", { mode: "no-cors" }).catch(() => {});
+
 
     function stopSpeaking() {
       speakTurn++;
@@ -1623,7 +1641,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       azureAudio.onplaying = null;
       azureAudio.onended = null;
       azureAudio.onerror = null;
-      if (window.responsiveVoice) window.responsiveVoice.cancel();
+
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       if (activeSpeakReset) {
         const fn = activeSpeakReset;
@@ -1643,8 +1661,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       activeSpeakReset = onIdle;
 
       const en = prefs.lang === "en";
-      const isMale = prefs.voice === "male";
-      const rvVoice = en ? (isMale ? "US English Male" : "US English Female") : (isMale ? "Vietnamese Male" : "Vietnamese Female");
+  
+      
       const fallbackLang = en ? "en-US" : "vi-VN";
       const turn = ++speakTurn;
 
@@ -1657,18 +1675,18 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
       const runFallback = () => {
         if (turn !== speakTurn) return;
-        if (window.responsiveVoice && typeof window.responsiveVoice.speak === "function") {
-          window.responsiveVoice.cancel();
-          onPlaying();
-          window.responsiveVoice.speak(text, rvVoice, {
-            rate: 0.92,
-            onend: done,
-            onerror: () => { if (turn === speakTurn) speakWebSpeech(text, fallbackLang, done); }
-          });
-        } else {
-          onPlaying();
-          speakWebSpeech(text, fallbackLang, done);
-        }
+        onPlaying();speakWebSpeech(text, fallbackLang, done);
+
+
+
+
+
+
+
+
+
+
+
       };
 
       /* Máy chủ giọng Azure chỉ đọc câu ngày tháng; văn khấn đọc thẳng bằng giọng có sẵn, khỏi chờ.
@@ -1801,9 +1819,45 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       }).join("");
     }
 
-    const leadInput=document.getElementById('lead');
+    function clean29(x){
+      if(!x||typeof x.name!=='string'||!['solar','lunar'].includes(x.type))return null;
+      const name=x.name.trim(),day=Number(x.day),month=Number(x.month),type=x.type;
+      if(!name||name.length>50||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(day)||day<1||day>(type==='lunar'?30:new Date(2024,month,0).getDate()))return null;
+      return {name,day,month,type};
+    }
+    function same29(a,b){return a.day==b.day&&a.month==b.month&&a.type===b.type&&a.name.trim().normalize().toLowerCase()===b.name.trim().normalize().toLowerCase()}
+    function names29On(){return document.getElementById('names29').checked}
+    function familyLabel29(lang){return lang==='en'?'Family date':'Ngày gia đình'}
+    function plan29(now,en){
+      const host=document.getElementById('plan29'),wasOpen=host.querySelector('details')?.open,prev=host.querySelector('select')?.value;
+      const y=now.getFullYear(),m=now.getMonth(),d=now.getDate(),key=dateKey(now);
+      const rows=events(new Date(y,m,d),new Date(y,m,d+31),selected(),prefs.lang);
+      const current=rows.find(r=>dateKey(r.date)===key),next=rows.filter(r=>dateKey(r.date)!==key);
+      const label=r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name;
+      const items=rows.length?rows:[{date:now,name:en?'Today':'Hôm nay'}];
+      const opts=items.map(r=>'<option value="'+dateKey(r.date)+'">'+esc(label(r))+'</option>').join('');
+      host.innerHTML='<h3>'+(en?'Today':'Hôm nay')+'</h3><p>'+esc(current?label(current):en?'No selected events today.':'Hôm nay không có lễ trong nhóm đã chọn.')+'</p><h3>'+(en?'Coming up · 30 days':'Sắp tới · 30 ngày')+'</h3>'+
+       (next.length?next.map(r=>'<p>'+esc(label(r))+'</p>').join(''):'<p>'+(en?'No upcoming events.':'Chưa có sự kiện sắp tới.')+'</p>')+
+       '<details><summary>'+(en?'Prepare offerings':'Cần chuẩn bị lễ vật')+'</summary><label>'+(en?'Date':'Chọn ngày')+'<select>'+opts+'</select></label><p id="occasion29"></p><div id="tasks29"></div><small>'+(en?'Suggestions only. Saved by date on this device.':'Gợi ý tùy nếp nhà. Dấu chọn lưu theo ngày trên máy này.')+'</small></details>';
+      const sel=host.querySelector('select');host.querySelector('details').open=!!wasOpen;
+      if(items.some(r=>dateKey(r.date)===prev))sel.value=prev;
+      const names=en?['Flowers','Fresh fruit','Water or tea','Incense and candles','Rice or a meal','Sweet soup or cakes']:['Hoa tươi','Trái cây','Nước hoặc trà','Nhang và đèn','Cơm hoặc món cúng','Chè hoặc bánh'];
+      function draw(){
+        const id='lav_prep_'+sel.value,box=document.getElementById('tasks29');
+        document.getElementById('occasion29').textContent=sel.selectedOptions[0].textContent;
+        let bits=0;try{bits=Number(localStorage.getItem(id))&63}catch{}
+        box.innerHTML='<b role="status"></b>'+names.map((n,i)=>'<label><input type="checkbox" '+(bits&(1<<i)?'checked':'')+'>'+n+'</label>').join('');
+        const count=()=>box.querySelector('b').textContent=(en?'Ready ':'Đã chuẩn bị ')+box.querySelectorAll('input:checked').length+'/'+names.length;
+        count();box.onchange=e=>{
+          const v=Array.from(box.querySelectorAll('input')).reduce((a,c,i)=>a|(Number(c.checked)<<i),0);
+          try{localStorage.setItem(id,String(v))}catch{e.target.checked=!e.target.checked;showToast(en?'Unable to save.':'Chưa lưu được.')}count();
+        };
+      }
+      sel.onchange=draw;draw();
+    }
+    const leadInput=document.getElementById('lead');document.getElementById('names29').checked=false;
     let lead=Number(localStorage.getItem('lav_lead'));
-    if(![1,3,7].includes(lead))lead=3;
+    if(![1,2,3,5,7,10].includes(lead))lead=3;
     leadInput.value=lead;
     const groups=['via','tieu','viet','fast','family','us','other'];
     const selected=()=>groups.filter(g=>document.getElementById('g_'+g).checked);
@@ -1813,14 +1867,14 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       el.onchange=()=>{localStorage.setItem('lav_'+g,Number(el.checked));renderBell()};
     }
     leadInput.onchange=()=>{lead=Number(leadInput.value);localStorage.setItem('lav_lead',lead);renderBell()};
-    function events(start,end,options,lang){
+    function events(start,end,options,lang,hideNames=false){
       const arr=[],family=options.includes('family')?loadAnnivs():[];
       for(let d=new Date(start);d<end;d.setDate(d.getDate()+1)){
         const l=convertSolar2Lunar(d.getDate(),d.getMonth()+1,d.getFullYear());
         const names=uniqueDates(specialDates(d,l).filter(a=>includeGroup(a.group,options))).map(a=>a[lang]);
         if(options.includes('fast')&&[1,15].includes(l.day))names.push(lang==='vi'?(l.day===1?'Mùng 1':'Rằm')+' tháng '+l.month+(l.leap?' nhuận':''):'Lunar '+l.month+'/'+l.day+(l.leap?' (leap)':''));
-        for(const a of family)if(annivMatches(a,d,l))names.push(a.name);
-        if(names.length)arr.push({date:new Date(d),name:names.join(' · ')});
+        for(const a of family)if(annivMatches(a,d,l))names.push(hideNames?familyLabel29(lang):a.name);
+        if(names.length)arr.push({date:new Date(d),name:[...new Set(names)].join(' · ')});
       }
       return arr;
     }
@@ -1834,7 +1888,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V24//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V29//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -1856,15 +1910,18 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const yr=document.getElementById('bellYear');
       if(!yr.options.length||Number(yr.options[0].value)!==y){const prev=yr.value;yr.innerHTML='';for(let i=y;i<=y+5;i++)yr.add(new Option(i,i,false,prev?Number(prev)===i:i===(m===11?y+1:y)));}
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
-      document.getElementById('helpBell').textContent=en?'Import the file once and enable calendar alerts. Events start at 9 AM local time. Replace the previous import if settings change. The app itself checks only while open.':'Nhập tệp vào một lịch riêng trên điện thoại và bật thông báo của Lịch. Sự kiện lúc 9 giờ sáng theo giờ máy. Khi đổi lựa chọn, thay lịch đã nhập để tránh trùng. Ứng dụng chỉ tự kiểm tra khi đang mở.';
+      document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
+      document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
+      document.getElementById('tz29').textContent='V29 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
-      document.getElementById('bellMsg').textContent=msg||(en?'No reminders due.':'Chưa đến hạn nhắc.');
+      document.getElementById('bellMsg').textContent=msg?(en?'Dates due within '+lead+' day(s) · '+rows.length:'Trong '+lead+' ngày tới có '+rows.length+' ngày cần nhớ'):'';
       const alertsOn=localStorage.getItem('lav_alert')==='1'&&window.Notification?.permission==='granted';
       document.getElementById('notifyBell').textContent=alertsOn?(en?'Turn off in-app alerts':'Tắt thông báo khi mở lịch'):en?'Enable alerts while open':'Bật thông báo khi mở lịch';
       document.getElementById('notifyBell').hidden=!('Notification' in window&&'serviceWorker' in navigator&&window.isSecureContext);
-      if(msg&&alertsOn&&navigator.serviceWorker&&localStorage.getItem('lav_sent')!==dateKey(now)+msg){
-        navigator.serviceWorker.ready.then(r=>r.showNotification('Lịch An Vui',{body:msg,tag:'lav-day',icon:'./icon-192.png'})).then(()=>localStorage.setItem('lav_sent',dateKey(now)+msg)).catch(()=>{});
+      if(msg&&alertsOn&&navigator.serviceWorker&&localStorage.getItem('lav_sent')!==dateKey(now)+'-'+rows.map(r=>dateKey(r.date)).join('-')){
+        navigator.serviceWorker.ready.then(r=>r.showNotification('Lịch An Vui',{body:en?'Open your calendar to see upcoming events.':'Mở lịch để xem các ngày cần nhớ.',tag:'lav-day',icon:'./icon-192.png'})).then(()=>localStorage.setItem('lav_sent',dateKey(now)+'-'+rows.map(r=>dateKey(r.date)).join('-'))).catch(()=>{});
       }
     }
     document.getElementById('notifyBell').onclick=async()=>{
@@ -1880,7 +1937,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     };
     document.getElementById('exportBell').onclick=()=>{
       const y=Number(document.getElementById('bellYear').value);
-      saveCalendar(events(new Date(y,0,1),new Date(y+1,0,1),selected(),prefs.lang),y);
+      saveCalendar(events(new Date(y,0,1),new Date(y+1,0,1),selected(),prefs.lang,!names29On()),y);
     };
 
     function viaFor(l){
@@ -1980,6 +2037,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.querySelector('.seg-btn[data-scale="1"]').textContent = en ? "Normal 100%" : "Vừa 100%";
       document.querySelector('.seg-btn[data-scale="1.12"]').textContent = en ? "Large 112%" : "Lớn 112%";
       document.querySelector('.seg-btn[data-scale="1.25"]').textContent = en ? "X-Large 125%" : "Rất lớn 125%";
+      document.querySelector('.seg-btn[data-scale="1.4"]').textContent=en?'Largest 140%':'Chữ to 140%';
       document.getElementById("optPetalLabel").textContent = en ? "Falling Lotus Effect" : "Hiệu ứng hoa sen rơi";
       document.querySelector('.seg-btn[data-petals="on"]').textContent = en ? "On" : "Bật";
       document.querySelector('.seg-btn[data-petals="off"]').textContent = en ? "Off" : "Tắt";
@@ -2409,7 +2467,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         </div>
         <div id="annivMsg" role="alert" style="color:#b81d33;font-weight:700;text-align:center;"></div>
         <button class="pill-btn" id="btnAddAnniv" type="button" style="width:100%;">${en ? "+ Save Reminder" : "+ Lưu ngày nhắc"}</button>
-        <div class="tool-result">${rows}</div>
+        <div class="tool-result">${rows}</div><p>${en?'Backup files contain names in plain text. Keep them private. Calendar exports hide names unless enabled under Reminders.':'Tệp sao lưu có tên riêng, chưa mã hóa. Hãy giữ kín. Tệp lịch ẩn tên trừ khi bật trong mục Nhắc ngày lễ.'}</p>
         <div style="display:flex;gap:8px;margin-top:10px;">
           <button class="mini-btn" id="btnExportAnniv" type="button" style="flex:1;">⬇️ ${en ? "Back up" : "Sao lưu"}</button>
           <label class="mini-btn" for="annivImportInput" style="flex:1;text-align:center;">⬆️ ${en ? "Restore" : "Phục hồi"}</label>
@@ -2418,8 +2476,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       `);
       document.getElementById("btnAddAnniv").onclick = () => {
         const name = (document.getElementById("annivName").value || "").trim();
-        const day = parseInt(document.getElementById("annivDay").value, 10);
-        const month = parseInt(document.getElementById("annivMonth").value, 10);
+        const day = Number(document.getElementById("annivDay").value);
+        const month = Number(document.getElementById("annivMonth").value);
         const type = document.getElementById("annivType").value;
         const maxDay = type === "lunar" ? 30 : (month >= 1 && month <= 12 ? new Date(2024, month, 0).getDate() : 31);
         if (!name || !(day >= 1 && day <= maxDay) || !(month >= 1 && month <= 12)) {
@@ -2427,21 +2485,21 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
           return;
         }
         const arr = loadAnnivs();
-        arr.push({ name, day, month, type });
-        saveAnnivs(arr);
+        const x=clean29({name,day,month,type});if(!x||arr.some(v=>same29(v,x)))return showToast(en?'Duplicate or invalid date.':'Ngày đã có hoặc không hợp lệ.');arr.push(x);
+        if(!saveAnnivs(arr))return;
         renderAll();
         renderAnnivModal();
       };
       toolBody.querySelectorAll("[data-del-idx]").forEach(btn => {
         btn.onclick = () => {
           const arr = loadAnnivs(), at = Number(btn.dataset.delIdx), gone = arr.splice(at, 1)[0];
-          saveAnnivs(arr);
+        if(!saveAnnivs(arr))return;
           renderAll();
           renderAnnivModal();
           if (gone) showToast(en ? `Deleted: ${gone.name}` : `Đã xóa: ${gone.name}`, en ? "Undo" : "Hoàn tác", () => {
             const back = loadAnnivs();
             back.splice(Math.min(at, back.length), 0, gone);
-            saveAnnivs(back);
+        if(!saveAnnivs(back))return;
             renderAll();
             if (toolModal.classList.contains("open") && document.getElementById("annivName")) renderAnnivModal();
           }, 9000);
@@ -2461,11 +2519,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
             if (annivMatches(a, d, l)) hits.push(d);
           }
           if (!hits.length) return;
-          saveCalendar(hits.map(date=>({date,name:a.name})),ymd(hits[0]));
+          saveCalendar(hits.map(date=>({date,name:names29On()?a.name:familyLabel29(prefs.lang)})),ymd(hits[0]));
         };
       });
       document.getElementById("btnExportAnniv").onclick = () => {
-        const data = JSON.stringify(loadAnnivs(), null, 2);
+        const data = JSON.stringify({version:29,dates:loadAnnivs(),prep:Object.fromEntries(Object.keys(localStorage).filter(k=>/^lav_prep_\d{8}$/.test(k)).map(k=>[k,Number(localStorage.getItem(k))]))}, null, 2);
         const file = new File([data], "lich-an-vui-ngay-gio.json", { type: "application/json" });
         const url = URL.createObjectURL(file);
         const a = document.createElement("a");
@@ -2473,7 +2531,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         a.download = file.name;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(en ? "Backup file saved." : "Đã lưu tệp sao lưu.");
+        showToast(en?'Check Downloads for your backup.':'Hãy kiểm tra tệp trong mục Tải về.');
       };
       document.getElementById("annivImportInput").onchange = (ev) => {
         const file = ev.target.files && ev.target.files[0];
@@ -2482,16 +2540,15 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result));
-            if (!Array.isArray(parsed)) throw new Error("not-array");
-            const clean = parsed
-              .filter(x => x && typeof x.name === "string" && Number(x.day) >= 1 && Number(x.day) <= 31 && Number(x.month) >= 1 && Number(x.month) <= 12)
-              .map(x => ({ name: String(x.name).slice(0, 50), day: Number(x.day), month: Number(x.month), type: x.type === "solar" ? "solar" : "lunar" }));
-            if (!clean.length) throw new Error("empty");
-            const merged = loadAnnivs();
-            clean.forEach(x => {
-              if (!merged.some(m => m.name === x.name && m.day === x.day && m.month === x.month && m.type === x.type)) merged.push(x);
-            });
-            saveAnnivs(merged);
+            const list=Array.isArray(parsed)?parsed:parsed?.version===29?parsed.dates:null;
+            if(!Array.isArray(list))throw Error();
+            const clean=list.map(clean29).filter(Boolean),merged=loadAnnivs(),before=merged.length;
+            clean.forEach(x=>{if(!merged.some(v=>same29(v,x)))merged.push(x)});
+            const prep=Object.entries(parsed?.prep||{}).filter(([k,v])=>/^lav_prep_\d{8}$/.test(k)&&Number.isInteger(v)&&v>=0&&v<=63&&localStorage.getItem(k)===null);
+            const info=en?'New dates / invalid / new checklists':'Ngày mới / không hợp lệ / danh sách lễ vật mới';
+            if(!confirm(info+' · '+[merged.length-before,list.length-clean.length,prep.length].join(' / ')+'\n'+(en?'Keep existing data and add new entries?':'Giữ dữ liệu cũ và thêm mục mới?')))return;
+            if(!saveAnnivs(merged))return;
+            for(const [k,v] of prep)localStorage.setItem(k,String(v));
             renderAll();
             renderAnnivModal();
             showToast(en ? "Restore finished." : "Đã phục hồi xong.");
@@ -2719,7 +2776,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const en = prefs.lang === "en";
       const dd = currentDate.getDate(), mm = currentDate.getMonth() + 1, yy = currentDate.getFullYear();
       const lunar = convertSolar2Lunar(dd, mm, yy, 7);
-      const h = getHoliday(currentDate, lunar);
+      const h = getHoliday(currentDate, lunar, true);
       const cleanHol = h ? (en ? h.en : h.vi).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s*•\s*/g, ", ").replace(/\s+/g, " ").trim() : "";
       let text;
       if (en) {
