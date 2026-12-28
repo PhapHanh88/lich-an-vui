@@ -826,7 +826,7 @@
     body.dark-mode .upcoming-when { color: #ff9ec0; }
     .upcoming-empty { text-align: center; color: var(--muted); font-size: calc(13px * var(--font-scale)); padding: 4px 0; }
 
-    /* v24 */
+    /* v26 */
     body.dark-mode .cal-table td.selected .cal-solar, body.dark-mode .cal-table td.selected .cal-lunar { color: #fff !important; }
     button.month-title { background: none; border: none; font-family: inherit; cursor: pointer; padding: 6px 8px; min-height: 44px; border-bottom: 2px dotted var(--gold); }
     .cal-day { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--cream); border: 1.5px solid var(--gold); text-align: center; font-size: calc(15px * var(--font-scale)); line-height: 1.5; }
@@ -857,6 +857,12 @@
     .bellOpts button{min-height:44px;white-space:normal;flex:1;font-size:inherit}
     #notifyBell[hidden]{display:none}
     #helpBell{line-height:1.5;font-size:.93em;margin:6px 0}
+    :is(#viaTitle,#tradTitle){cursor:pointer;font-size:calc(16px * var(--font-scale));line-height:1.5;margin:0}
+    :is(#viaList,#tradList) button{width:100%;display:block;padding:12px 4px;min-height:48px;border:0;border-bottom:1px solid #d9b07475;background:transparent;color:var(--text);text-align:left;line-height:1.5;font:inherit;cursor:pointer}
+    :is(#viaList,#tradList) b{display:block;color:var(--lotus-red);margin-bottom:5px}
+    :is(#viaList,#tradList) small{font-size:.9em;color:var(--muted)}
+    :is(#viaList,#tradList) p{line-height:1.45;font-size:.92em}
+    #holidayBadge{border-radius:15px;line-height:1.4}
     </style>
 </head>
 <body>
@@ -954,11 +960,13 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         </div>
       </section>
 
+      <section class="card"><details id="viaPanel"><summary class="fasting-title" id="viaTitle"></summary><div id="viaList"></div></details></section>
+      <section class="card"><details id="tradPanel"><summary class="fasting-title" id="tradTitle"></summary><div id="tradList"></div></details></section>
       <section class="card" id="bell">
       <details><summary id="bellTitle" class="fasting-title"></summary>
       <div class="bellOpts">
       <label><span id="leadText"></span> <select id="lead"><option value="1"></option><option value="3"></option><option value="7"></option></select></label>
-      <label><input type="checkbox" id="g_rite"> <span id="n_rite"></span></label><label><input type="checkbox" id="g_fast"> <span id="n_fast"></span></label><label><input type="checkbox" id="g_family"> <span id="n_family"></span></label><label><input type="checkbox" id="g_us"> <span id="n_us"></span></label><label><input type="checkbox" id="g_other"> <span id="n_other"></span></label>
+      <label><input type="checkbox" id="g_via"> <span id="n_via"></span></label><label><input type="checkbox" id="g_tieu"> <span id="n_tieu"></span></label><label><input type="checkbox" id="g_viet"> <span id="n_viet"></span></label><label><input type="checkbox" id="g_fast"> <span id="n_fast"></span></label><label><input type="checkbox" id="g_family"> <span id="n_family"></span></label><label><input type="checkbox" id="g_us"> <span id="n_us"></span></label><label><input type="checkbox" id="g_other"> <span id="n_other"></span></label>
       <div class="bellRow"><select id="bellYear" aria-label="Năm / Year"></select><button type="button" class="pill-btn" id="exportBell"></button></div>
       <div id="helpBell"></div>
       <button class="mini-btn" type="button" id="notifyBell"></button>
@@ -1240,26 +1248,96 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       "24-12": { vi: "Đêm Giáng sinh", en: "Christmas Eve" },
     };
 
+    const VIA={
+  "1-1": [
+    "Vía Đức Phật Di Lặc",
+    "Maitreya Buddha"
+  ],
+  "15-1": [
+    "Lễ Thượng Nguyên",
+    "Upper Yuan Festival"
+  ],
+  "8-2": [
+    "Đức Phật Thích Ca xuất gia",
+    "Shakyamuni’s renunciation"
+  ],
+  "15-2": [
+    "Đức Phật Thích Ca nhập Niết-bàn",
+    "Shakyamuni’s Parinirvana"
+  ],
+  "19-2": [
+    "Vía Quán Thế Âm Bồ Tát đản sinh",
+    "Avalokiteshvara’s birth"
+  ],
+  "21-2": [
+    "Vía Phổ Hiền Bồ Tát",
+    "Samantabhadra Bodhisattva"
+  ],
+  "16-3": [
+    "Vía Chuẩn Đề Bồ Tát",
+    "Cundi Bodhisattva"
+  ],
+  "4-4": [
+    "Vía Văn Thù Bồ Tát",
+    "Manjushri Bodhisattva"
+  ],
+  "8-4": [
+    "Lễ Phật Đản (mùng 8 theo lịch chùa)",
+    "Buddha’s Birthday (temple calendar)"
+  ],
+  "15-4": [
+    "Lễ Phật Đản (Rằm tháng Tư)",
+    "Vesak (fourth full moon)"
+  ],
+  "19-6": [
+    "Vía Quán Thế Âm Bồ Tát thành đạo",
+    "Avalokiteshvara’s awakening"
+  ],
+  "13-7": [
+    "Vía Đại Thế Chí Bồ Tát",
+    "Mahasthamaprapta Bodhisattva"
+  ],
+  "15-7": [
+    "Đại lễ Vu Lan",
+    "Vu Lan"
+  ],
+  "30-7": [
+    "Vía Địa Tạng Bồ Tát",
+    "Kshitigarbha Bodhisattva"
+  ],
+  "19-9": [
+    "Vía Quán Thế Âm Bồ Tát xuất gia",
+    "Avalokiteshvara’s renunciation"
+  ],
+  "30-9": [
+    "Vía Đức Phật Dược Sư",
+    "Medicine Buddha"
+  ],
+  "15-10": [
+    "Lễ Hạ Nguyên",
+    "Lower Yuan Festival"
+  ],
+  "17-11": [
+    "Vía Đức Phật A Di Đà",
+    "Amitabha Buddha"
+  ],
+  "8-12": [
+    "Đức Phật Thích Ca thành đạo",
+    "Shakyamuni’s awakening"
+  ]
+};
     const LUNAR_HOLIDAYS = {
       "1-1": { vi: "Mùng 1 Tết Nguyên đán", en: "Lunar New Year Day 1" },
       "2-1": { vi: "Mùng 2 Tết Nguyên đán", en: "Lunar New Year Day 2" },
       "3-1": { vi: "Mùng 3 Tết Nguyên đán", en: "Lunar New Year Day 3" },
       "4-1": { vi: "Mùng 4 Tết", en: "Lunar New Year Day 4" },
-      "9-1": { vi: "Vía Trời (Cúng Ngọc Hoàng / người Tiều)", en: "Jade Emperor Birthday" },
-      "15-1": { vi: "Rằm tháng Giêng (Tết Nguyên Tiêu)", en: "Lantern Festival" },
-      "19-2": { vi: "Vía Quán Thế Âm (19/2)", en: "Avalokitesvara Birthday" },
+      "9-1": { vi: "Vía Trời (cúng Ngọc Hoàng)", en: "Jade Emperor Birthday" },
       "3-3": { vi: "Tết Hàn Thực", en: "Cold Food Festival" },
       "23-3": { vi: "Vía Thiên Hậu Thánh Mẫu", en: "Mazu Festival" },
-      "15-4": { vi: "Lễ Phật Đản", en: "Vesak (Buddha's Birthday)" },
       "5-5": { vi: "Tết Đoan Ngọ", en: "Dragon Boat Festival" },
-      "19-6": { vi: "Vía Quán Thế Âm (19/6)", en: "Avalokitesvara Enlightenment" },
       "7-7": { vi: "Tết Thất Tịch", en: "Qixi Festival" },
-      "15-7": { vi: "Rằm tháng Bảy (Lễ Vu Lan)", en: "Vu Lan / Ghost Festival" },
       "15-8": { vi: "Tết Trung Thu", en: "Mid-Autumn Festival" },
       "9-9": { vi: "Tết Trùng Cửu", en: "Double Ninth Festival" },
-      "19-9": { vi: "Vía Quán Thế Âm (19/9)", en: "Avalokitesvara Renunciation" },
-      "15-10": { vi: "Rằm tháng Mười (Hạ Nguyên)", en: "Lower Yuan Festival" },
-      "17-11": {vi:"Vía Phật A Di Đà",en:"Amitabha Buddha’s Birthday"},
       "23-12": { vi: "Đưa Ông Táo chầu trời", en: "Kitchen Gods Day" },
       "30-12": { vi: "Tất niên (Giao thừa)", en: "Lunar New Year's Eve" }
     };
@@ -1399,14 +1477,39 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     // Astronomy Engine, solar longitudes 15° and 270°, UTC+7, 1900–2100
     const terms = [[5,22],[5,22],[6,23],[6,23],[5,22],[5,22],[6,23],[6,23],[5,22],[5,22],[5,23],[6,23],[5,22],[5,22],[5,22],[6,23],[5,22],[5,22],[5,22],[6,23],[5,22],[5,22],[5,22],[6,23],[5,22],[5,22],[5,22],[6,23],[5,22],[5,22],[5,22],[6,23],[5,22],[5,22],[5,22],[6,23],[5,22],[5,22],[5,22],[5,23],[5,22],[5,22],[5,22],[5,23],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[4,22],[5,22],[5,22],[5,22],[4,22],[5,22],[5,22],[5,22],[4,21],[5,22],[5,22],[5,22],[4,21],[5,22],[5,22],[5,22],[4,21],[5,22],[5,22],[5,22],[4,21],[5,22],[5,22],[5,22],[4,21],[5,22],[5,22],[5,22],[4,21],[5,22],[5,22],[5,22],[4,21],[4,22],[5,22],[5,22],[4,21],[4,22],[5,22],[5,22],[4,21],[4,22],[5,22],[5,22],[4,21],[4,21],[5,22],[5,22],[4,21],[4,21],[5,22],[5,22],[4,21],[4,21],[5,22],[5,22],[4,21],[4,21],[5,22],[5,22],[4,21],[4,21],[5,22],[5,22],[4,21],[4,21],[4,22],[5,22],[4,21],[4,21],[4,22],[5,22],[4,21],[4,21],[4,22],[5,22],[4,21],[4,21],[4,21],[5,22],[4,21],[4,21],[4,21],[5,22],[4,21],[4,21],[4,21],[5,22],[4,21],[4,21],[4,21],[5,22],[4,21],[4,21],[4,21],[4,22],[4,21],[4,21],[4,21],[4,22],[4,21],[4,21],[4,21],[4,22],[4,21],[4,21],[4,21],[4,22],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,22]];
+    const customs={
+      '3-1':[['Tiễn ông bà (tùy nhà)','Farewell to ancestors','viet']],
+      '4-1':[['Đón chư thần','Welcoming the deities','tieu']],
+      '7-1':[['Tết Nhân Nhật · Canh bảy loại rau','Renri · Seven-vegetable soup','tieu'],['Tết Khai hạ · Hạ nêu','Khai Ha · Taking down the Tết pole','viet']],
+      '10-1':[['Vía Thần Tài','God of Wealth Day','viet']],
+      '15-1':[['Tết Nguyên Tiêu','Lantern Festival','rite']],
+      '2-2':[['Vía Thổ Địa (Phước Đức Chính Thần)','Earth God Festival','tieu']],
+      '10-3':[['Giỗ Tổ Hùng Vương','Hùng Kings Commemoration','viet']],
+      '24-6':[['Vía Quan Thánh Đế Quân','Guan Di Festival','tieu']],
+      '7-7':[['Lễ trưởng thành “Ra vườn” (出花园, tùy nhà)','Coming of age (Chu Hua Yuan, family custom)','tieu']],
+      '15-7':[['Tết Trung Nguyên · Cúng gia tiên','Ghost Festival · Ancestor offerings','rite']],
+      '15-10':[['Lễ Hạ Nguyên','Lower Yuan Festival','rite']],
+      '24-12':[['Tiễn chư thần (tục Tiều, tùy nhà)','Sending off the deities (Teochew family custom)','tieu']]
+    };
+    const isTrad=g=>['rite','tieu','viet'].includes(g);
+    function includeGroup(group,options){
+      return options.includes(group)||(group==='rite'&&options.some(g=>g==='tieu'||g==='viet'));
+    }
+    function uniqueDates(items){
+      return items.filter((a,i)=>!items.slice(0,i).some(b=>a.vi===b.vi));
+    }
     function specialDates(date,l){
       const d=date.getDate(),m=date.getMonth()+1,y=date.getFullYear(), out=[];
       const add=(vi,en,group='rite')=>out.push({vi,en,group});
       const t=terms[y-1900];
       if(t && m===4 && d===t[0]) add("Thanh Minh · Tảo mộ","Qingming Festival");
-      if(t && m===12 && d===t[1]) add("Đông Chí","Dongzhi Festival");
+      if(t && m===12 && d===t[1]) add("Đông Chí · Cúng chè trôi nước","Dongzhi Festival · Tangyuan","tieu");
       const lun=!l.leap && LUNAR_HOLIDAYS[l.month===12 && l.day===l.len?'30-12':l.day+'-'+l.month];
-      if(lun)add(lun.vi,lun.en);
+      const k=l.day+'-'+l.month;
+      if(lun)add(lun.vi,lun.en,['9-1','23-3','7-7','9-9'].includes(k)?'tieu':['3-3','23-12'].includes(k)?'viet':'rite');
+      if(!l.leap)for(const row of customs[k]||[])add(...row);
+      const via=viaFor(l);
+      if(via)add(via[0],via[1],'via');
       const solar=SOLAR_HOLIDAYS[d+'-'+m];
       if(solar)add(solar.vi,solar.en,'other');
       const us=(vi,en)=>add(vi,en,'us');
@@ -1434,7 +1537,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       return out;
     }
     function getHoliday(dateObj,lunar,publicOnly=false){
-      const items=specialDates(dateObj,lunar);
+      const items=uniqueDates(specialDates(dateObj,lunar));
       if(!publicOnly)for(const a of loadAnnivs())if(annivMatches(a,dateObj,lunar))items.push({vi:'🕯️ '+a.name,en:'🕯️ '+a.name});
       return items.length?{vi:items.map(a=>a.vi).join(' • '),en:items.map(a=>a.en).join(' • ')}:null;
     }
@@ -1694,11 +1797,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     let lead=Number(localStorage.getItem('lav_lead'));
     if(![1,3,7].includes(lead))lead=3;
     leadInput.value=lead;
-    const groups=['rite','fast','family','us','other'];
+    const groups=['via','tieu','viet','fast','family','us','other'];
     const selected=()=>groups.filter(g=>document.getElementById('g_'+g).checked);
     for(const g of groups){
       const el=document.getElementById('g_'+g);
-      el.checked=(localStorage.getItem('lav_'+g)??(['other','us'].includes(g)?'0':'1'))==='1';
+      el.checked=(localStorage.getItem('lav_'+g)??(['tieu','viet'].includes(g)?localStorage.getItem('lav_rite'):null)??(['other','us'].includes(g)?'0':'1'))==='1';
       el.onchange=()=>{localStorage.setItem('lav_'+g,Number(el.checked));renderBell()};
     }
     leadInput.onchange=()=>{lead=Number(leadInput.value);localStorage.setItem('lav_lead',lead);renderBell()};
@@ -1706,7 +1809,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const arr=[],family=options.includes('family')?loadAnnivs():[];
       for(let d=new Date(start);d<end;d.setDate(d.getDate()+1)){
         const l=convertSolar2Lunar(d.getDate(),d.getMonth()+1,d.getFullYear());
-        const names=specialDates(d,l).filter(a=>options.includes(a.group)).map(a=>a[lang]);
+        const names=uniqueDates(specialDates(d,l).filter(a=>includeGroup(a.group,options))).map(a=>a[lang]);
         if(options.includes('fast')&&[1,15].includes(l.day))names.push(lang==='vi'?(l.day===1?'Mùng 1':'Rằm')+' tháng '+l.month+(l.leap?' nhuận':''):'Lunar '+l.month+'/'+l.day+(l.leap?' (leap)':''));
         for(const a of family)if(annivMatches(a,d,l))names.push(a.name);
         if(names.length)arr.push({date:new Date(d),name:names.join(' · ')});
@@ -1737,7 +1840,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     }
     function renderBell(){
       const en=prefs.lang==='en',now=nowTz(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
-      const labels=en?['Festivals & Buddhist days','Lunar 1st and 15th','Family dates','US federal holidays','Other observances']:['Lễ truyền thống và ngày vía','Mùng 1 và Rằm','Ngày giỗ và sinh nhật','Lễ liên bang Mỹ và ngày nghỉ bù','Các ngày kỷ niệm khác'];
+      const labels=en?['Buddhist observances','Teochew Chinese traditions','Vietnamese traditions','Lunar 1st and 15th','Family dates','US federal holidays','Other observances']:['Ngày lễ và vía Phật, Bồ Tát','Lễ truyền thống người Hoa Tiều','Lễ truyền thống người Việt','Mùng 1 và Rằm','Ngày giỗ và sinh nhật','Lễ liên bang Mỹ và ngày nghỉ bù','Các ngày kỷ niệm khác'];
       groups.forEach((g,i)=>document.getElementById('n_'+g).textContent=labels[i]);
       document.getElementById('bellTitle').textContent=en?'🔔 Reminders':'🔔 Nhắc ngày lễ và ngày cúng';
       document.getElementById('leadText').textContent=en?'Remind me':'Nhắc trước';
@@ -1772,7 +1875,49 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       saveCalendar(events(new Date(y,0,1),new Date(y+1,0,1),selected(),prefs.lang),y);
     };
 
+    function viaFor(l){
+      if(l.leap)return null;
+      const end=l.day===l.len && [7,9].includes(l.month);
+      const v=VIA[(end?30:l.day)+'-'+l.month];
+      if(!v)return null;
+      return end&&l.len===29?[v[0]+' (29, tháng thiếu)',v[1]+' (short month, day 29)']:v;
+    }
+    function renderVia(){
+      const y=currentDate.getFullYear(),en=prefs.lang==='en',box=document.getElementById('viaList');
+      document.getElementById('viaTitle').textContent=(en?'🪷 Buddhist observances · ':'🪷 Các ngày lễ vía trong năm ')+y;
+      if(!box.parentNode.open||box.dataset.key===y+prefs.lang)return;
+      box.dataset.key=y+prefs.lang;
+      box.innerHTML='<p>'+(en?'Tap a date to open it. In a short month, observances on the 30th move to the 29th.':'Chạm vào một lễ để xem tờ lịch. Nếu tháng âm chỉ có 29 ngày, lịch nhắc lễ ngày 30 vào ngày 29.')+'</p>';
+      for(let d=new Date(y,0,1);d.getFullYear()===y;d.setDate(d.getDate()+1)){
+        const l=convertSolar2Lunar(d.getDate(),d.getMonth()+1,y),v=viaFor(l);
+        if(!v)continue;
+        const day=new Date(d),btn=document.createElement('button');btn.type='button';
+        btn.innerHTML='<b>'+v[+en]+'</b><small>'+(en?'Lunar ':'Âm ')+l.day+'/'+l.month+' · '+(en?'Solar ':'Dương ')+d.getDate()+'/'+(d.getMonth()+1)+'/'+y+'</small>';
+        btn.onclick=()=>{goToDate(day);window.scrollTo(0,0)};
+        box.append(btn);
+      }
+    }
+    document.getElementById('viaPanel').ontoggle=renderVia;
+    function renderTrad(){
+      const y=currentDate.getFullYear(),en=prefs.lang==='en',box=document.getElementById('tradList');
+      document.getElementById('tradTitle').textContent=(en?'🏮 Teochew & Vietnamese festivals · ':'🏮 Lễ Hoa Tiều và Việt Nam · ')+y;
+      if(!box.parentNode.open||box.dataset.key===y+prefs.lang)return;
+      box.dataset.key=y+prefs.lang;
+      const labels=en?{tieu:'Teochew',viet:'Vietnamese',rite:'Shared'}:{tieu:'Hoa Tiều',viet:'Việt Nam',rite:'Lễ chung'};
+      box.innerHTML='<p>'+(en?'Family customs vary. Dates follow the Vietnamese lunar calendar. Select a festival to open the day.':'Phong tục có thể khác nhau tùy nhà. Các ngày âm theo lịch Việt Nam. Chạm vào lễ để xem tờ lịch.')+'</p>';
+      for(let d=new Date(y,0,1);d.getFullYear()===y;d.setDate(d.getDate()+1)){
+        const l=convertSolar2Lunar(d.getDate(),d.getMonth()+1,y);
+        for(const item of specialDates(d,l).filter(a=>isTrad(a.group))){
+          const day=new Date(d),btn=document.createElement('button');btn.type='button';
+          btn.innerHTML='<b>'+item[prefs.lang]+'</b><small>'+labels[item.group]+' · '+(en?'Lunar ':'Âm ')+l.day+'/'+l.month+(l.leap?(en?' leap':' nhuận'):'')+' · '+(en?'Solar ':'Dương ')+d.getDate()+'/'+(d.getMonth()+1)+'</small>';
+          btn.onclick=()=>{goToDate(day);window.scrollTo(0,0)};box.append(btn);
+        }
+      }
+    }
+    document.getElementById('tradPanel').ontoggle=renderTrad;
     function renderAll() {
+      renderTrad();
+      renderVia();
       renderBell();
       const en = prefs.lang === "en";
       const dd = currentDate.getDate();
