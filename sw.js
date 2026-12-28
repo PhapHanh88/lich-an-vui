@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-an-vui-v2026-12-28-v27';
+const CACHE_NAME = 'lich-an-vui-v2026-12-28-v28';
 const ASSETS = [
   './',
   './index.html',
@@ -76,5 +76,13 @@ self.addEventListener('fetch', (event) => {
         return res;
       });
     })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      .then((list) => (list.length ? list[0].focus() : self.clients.openWindow('./')))
   );
 });

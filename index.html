@@ -62,6 +62,7 @@
       background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
       color: var(--text);
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
       font-size: calc(16px * var(--font-scale));
     }
@@ -864,6 +865,12 @@
     :is(#viaList,#tradList) small{font-size:.9em;color:var(--muted)}
     :is(#viaList,#tradList) p{line-height:1.45;font-size:.92em}
     #holidayBadge{border-radius:15px;line-height:1.4}
+
+    .bellOpts select{background:var(--card-bg);color:var(--text);border:1.5px solid var(--border)}
+    body.dark-mode .fasting-box .fb-date,
+    body.dark-mode :is(#viaList,#tradList) b,
+    body.dark-mode #annivMsg,
+    body.dark-mode .countdown-num{color:#ff6b8b!important}
     </style>
 </head>
 <body>
@@ -2591,7 +2598,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const p2 = (n) => String(n).padStart(2, "0");
       openTool(en ? `Lunar New Year ${y} Countdown` : `Chào Xuân ${name} ${y}`, `
         <div class="tool-result" style="text-align:center;">
-          <div style="font-size:36px; font-weight:900; color:#b81d33;">${daysLeft} ${en ? (daysLeft === 1 ? "day" : "days") : "ngày"}</div>
+          <div class="countdown-num" style="font-size:36px; font-weight:900; color:#b81d33;">${daysLeft} ${en ? (daysLeft === 1 ? "day" : "days") : "ngày"}</div>
           <div>${en ? `until Lunar New Year ${y}<br />(${shortDate(tet)}, ${y})` : `đến Mùng 1 Tết ${name} ${y}<br />(${p2(tet.getDate())}/${p2(tet.getMonth() + 1)}/${y} Dương lịch)`}</div>
         </div>
       `);
@@ -2738,7 +2745,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeModalEl(settingsModal); });
 
     document.querySelectorAll(".seg-btn[data-lang]").forEach(btn => btn.onclick = () => {
-      stopSpeaking(); prefs.lang = btn.dataset.lang; localStorage.setItem("lav_lang", prefs.lang); applyPrefs(); renderAll();
+      stopSpeaking(); prefs.lang = btn.dataset.lang; localStorage.setItem("lav_lang", prefs.lang); applyPrefs(); renderAll(); updateOnlineStatus();
     });
     document.querySelectorAll(".seg-btn[data-voice]").forEach(btn => btn.onclick = () => {
       prefs.voice = btn.dataset.voice; localStorage.setItem("lav_voice", prefs.voice); applyPrefs();
