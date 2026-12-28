@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-an-vui-v2026-12-27-v23';
+const CACHE_NAME = 'lich-an-vui-v2026-12-27-v24';
 const ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => Promise.all(
-        ASSETS.map((a) => cache.add(new Request(a, { cache: 'reload' })).catch(() => {}))
+        ASSETS.map((a) => cache.add(new Request(a, { cache: 'reload' })))
       ))
   );
 });
@@ -26,7 +26,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('lich-an-vui-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

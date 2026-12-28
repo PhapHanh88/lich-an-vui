@@ -826,7 +826,7 @@
     body.dark-mode .upcoming-when { color: #ff9ec0; }
     .upcoming-empty { text-align: center; color: var(--muted); font-size: calc(13px * var(--font-scale)); padding: 4px 0; }
 
-    /* v23 */
+    /* v24 */
     body.dark-mode .cal-table td.selected .cal-solar, body.dark-mode .cal-table td.selected .cal-lunar { color: #fff !important; }
     button.month-title { background: none; border: none; font-family: inherit; cursor: pointer; padding: 6px 8px; min-height: 44px; border-bottom: 2px dotted var(--gold); }
     .cal-day { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--cream); border: 1.5px solid var(--gold); text-align: center; font-size: calc(15px * var(--font-scale)); line-height: 1.5; }
@@ -847,7 +847,17 @@
     .modal .check-row input { width: 22px; height: 22px; }
     .mini-btn { min-height: 38px; }
     .seg-btn { min-height: 44px; }
-  </style>
+  
+    #bell summary{cursor:pointer;line-height:1.5;font-size:calc(16px * var(--font-scale));margin:0}
+    #bellMsg{white-space:pre-line;text-align:center;font-weight:650;margin-top:8px;overflow-wrap:anywhere;line-height:1.5}
+    .bellOpts{display:grid;gap:6px;margin:12px auto;max-width:480px;font-size:calc(16px * var(--font-scale))}
+    .bellOpts label,.bellRow{display:flex;align-items:center;gap:10px;min-height:44px;flex-wrap:wrap}
+    .bellOpts input{width:22px;height:22px;accent-color:#971828}
+    .bellOpts select{width:auto;min-height:44px;font:inherit;border-radius:12px;padding:6px 10px}
+    .bellOpts button{min-height:44px;white-space:normal;flex:1;font-size:inherit}
+    #notifyBell[hidden]{display:none}
+    #helpBell{line-height:1.5;font-size:.93em;margin:6px 0}
+    </style>
 </head>
 <body>
   <div id="petal-container" aria-hidden="true"></div>
@@ -944,6 +954,16 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         </div>
       </section>
 
+      <section class="card" id="bell">
+      <details><summary id="bellTitle" class="fasting-title"></summary>
+      <div class="bellOpts">
+      <label><span id="leadText"></span> <select id="lead"><option value="1"></option><option value="3"></option><option value="7"></option></select></label>
+      <label><input type="checkbox" id="g_rite"> <span id="n_rite"></span></label><label><input type="checkbox" id="g_fast"> <span id="n_fast"></span></label><label><input type="checkbox" id="g_family"> <span id="n_family"></span></label><label><input type="checkbox" id="g_us"> <span id="n_us"></span></label><label><input type="checkbox" id="g_other"> <span id="n_other"></span></label>
+      <div class="bellRow"><select id="bellYear" aria-label="Năm / Year"></select><button type="button" class="pill-btn" id="exportBell"></button></div>
+      <div id="helpBell"></div>
+      <button class="mini-btn" type="button" id="notifyBell"></button>
+      </div></details>
+      <div id="bellMsg" aria-live="polite"></div></section>
       <!-- Ngày giỗ & sinh nhật sắp tới -->
       <section class="card" id="upcomingCard">
         <div class="fasting-title" id="upcomingTitle">Ngày giỗ &amp; sinh nhật sắp tới</div>
@@ -1211,19 +1231,13 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     ];
 
     const SOLAR_HOLIDAYS = {
-      "1-1": { vi: "Tết Dương lịch", en: "New Year's Day" },
       "14-2": { vi: "Lễ Tình nhân", en: "Valentine's Day" },
       "8-3": { vi: "Quốc tế Phụ nữ", en: "International Women's Day" },
       "22-4": { vi: "Ngày Trái Đất", en: "Earth Day" },
-      "30-4": { vi: "Ngày Giải phóng miền Nam", en: "Reunification Day" },
       "1-5": { vi: "Quốc tế Lao động", en: "International Workers' Day" },
       "1-6": { vi: "Quốc tế Thiếu nhi", en: "Children's Day" },
-      "2-9": { vi: "Quốc khánh Việt Nam", en: "Vietnam National Day" },
-      "20-10": { vi: "Phụ nữ Việt Nam", en: "Vietnamese Women's Day" },
-      "20-11": { vi: "Nhà giáo Việt Nam", en: "Teachers' Day" },
       "1-12": { vi: "Ngày Thế giới phòng chống AIDS", en: "World AIDS Day" },
       "24-12": { vi: "Đêm Giáng sinh", en: "Christmas Eve" },
-      "25-12": { vi: "Lễ Giáng sinh", en: "Christmas Day" }
     };
 
     const LUNAR_HOLIDAYS = {
@@ -1235,7 +1249,6 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       "15-1": { vi: "Rằm tháng Giêng (Tết Nguyên Tiêu)", en: "Lantern Festival" },
       "19-2": { vi: "Vía Quán Thế Âm (19/2)", en: "Avalokitesvara Birthday" },
       "3-3": { vi: "Tết Hàn Thực", en: "Cold Food Festival" },
-      "10-3": { vi: "Giỗ Tổ Hùng Vương", en: "Hung Kings Commemoration" },
       "23-3": { vi: "Vía Thiên Hậu Thánh Mẫu", en: "Mazu Festival" },
       "15-4": { vi: "Lễ Phật Đản", en: "Vesak (Buddha's Birthday)" },
       "5-5": { vi: "Tết Đoan Ngọ", en: "Dragon Boat Festival" },
@@ -1246,6 +1259,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       "9-9": { vi: "Tết Trùng Cửu", en: "Double Ninth Festival" },
       "19-9": { vi: "Vía Quán Thế Âm (19/9)", en: "Avalokitesvara Renunciation" },
       "15-10": { vi: "Rằm tháng Mười (Hạ Nguyên)", en: "Lower Yuan Festival" },
+      "17-11": {vi:"Vía Phật A Di Đà",en:"Amitabha Buddha’s Birthday"},
       "23-12": { vi: "Đưa Ông Táo chầu trời", en: "Kitchen Gods Day" },
       "30-12": { vi: "Tất niên (Giao thừa)", en: "Lunar New Year's Eve" }
     };
@@ -1280,7 +1294,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         }
       },
       {
-        title: { vi: "Văn khấn Giao thừa (Đêm 30 Tết)", en: "Lunar New Year's Eve Prayer" },
+        title: { vi: "Văn khấn Giao thừa (Đêm cuối năm)", en: "Lunar New Year's Eve Prayer" },
         body: {
           vi: "Nam mô A Di Đà Phật! (3 lần). Kính lạy Đức Đương Lai Hạ Sinh Di Lặc Tôn Phật, kính lạy các vị Tôn thần cai quản năm cũ và năm mới. Phút giao thừa thiêng liêng, tín chủ con thành tâm dâng hương tiễn năm cũ, đón năm mới, cầu gia đạo bình an, sức khỏe dồi dào, vạn sự như ý.",
           en: "Namo Amitabha Buddha! (3x). On this sacred New Year's Eve, we sincerely offer incense to bid farewell to the old year and welcome the new, praying for peace, health, and happiness for all."
@@ -1302,7 +1316,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       }
     ];
 
-    /* Múi giờ mặc định: Tự động theo vị trí người dùng đang ở */
+    /* Múi giờ mặc định: New York */
     const DEVICE_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
 
     let prefs = {
@@ -1312,7 +1326,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       petals: localStorage.getItem("lav_petals") || "on",
       theme: localStorage.getItem("lav_theme") || "light",
       clock: localStorage.getItem("lav_clock") || "12",
-      tz: localStorage.getItem("lav_tz") || "auto"
+      tz: localStorage.getItem("lav_tz") || "America/New_York"
     };
 
     function getActiveTz() {
@@ -1383,21 +1397,47 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       return idxs.map(i => `<span style="white-space:nowrap">${names[i]} (${HOUR_RANGES[i]})</span>`).join(", ");
     }
 
-    function getHoliday(dateObj, lunar, publicOnly = false) {
-      const solar = SOLAR_HOLIDAYS[`${dateObj.getDate()}-${dateObj.getMonth() + 1}`];
-      let lun = null;
-      if (!lunar.leap) {
-        lun = lunar.month === 12 && lunar.day === lunar.len ? LUNAR_HOLIDAYS["30-12"] : LUNAR_HOLIDAYS[`${lunar.day}-${lunar.month}`];
+    // Astronomy Engine, solar longitudes 15° and 270°, UTC+7, 1900–2100
+    const terms = [[5,22],[5,22],[6,23],[6,23],[5,22],[5,22],[6,23],[6,23],[5,22],[5,22],[5,23],[6,23],[5,22],[5,22],[5,22],[6,23],[5,22],[5,22],[5,22],[6,23],[5,22],[5,22],[5,22],[6,23],[5,22],[5,22],[5,22],[6,23],[5,22],[5,22],[5,22],[6,23],[5,22],[5,22],[5,22],[6,23],[5,22],[5,22],[5,22],[5,23],[5,22],[5,22],[5,22],[5,23],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[5,22],[4,22],[5,22],[5,22],[5,22],[4,22],[5,22],[5,22],[5,22],[4,21],[5,22],[5,22],[5,22],[4,21],[5,22],[5,22],[5,22],[4,21],[5,22],[5,22],[5,22],[4,21],[5,22],[5,22],[5,22],[4,21],[5,22],[5,22],[5,22],[4,21],[5,22],[5,22],[5,22],[4,21],[4,22],[5,22],[5,22],[4,21],[4,22],[5,22],[5,22],[4,21],[4,22],[5,22],[5,22],[4,21],[4,21],[5,22],[5,22],[4,21],[4,21],[5,22],[5,22],[4,21],[4,21],[5,22],[5,22],[4,21],[4,21],[5,22],[5,22],[4,21],[4,21],[5,22],[5,22],[4,21],[4,21],[4,22],[5,22],[4,21],[4,21],[4,22],[5,22],[4,21],[4,21],[4,22],[5,22],[4,21],[4,21],[4,21],[5,22],[4,21],[4,21],[4,21],[5,22],[4,21],[4,21],[4,21],[5,22],[4,21],[4,21],[4,21],[5,22],[4,21],[4,21],[4,21],[4,22],[4,21],[4,21],[4,21],[4,22],[4,21],[4,21],[4,21],[4,22],[4,21],[4,21],[4,21],[4,22],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,21],[4,22]];
+    function specialDates(date,l){
+      const d=date.getDate(),m=date.getMonth()+1,y=date.getFullYear(), out=[];
+      const add=(vi,en,group='rite')=>out.push({vi,en,group});
+      const t=terms[y-1900];
+      if(t && m===4 && d===t[0]) add("Thanh Minh · Tảo mộ","Qingming Festival");
+      if(t && m===12 && d===t[1]) add("Đông Chí","Dongzhi Festival");
+      const lun=!l.leap && LUNAR_HOLIDAYS[l.month===12 && l.day===l.len?'30-12':l.day+'-'+l.month];
+      if(lun)add(lun.vi,lun.en);
+      const solar=SOLAR_HOLIDAYS[d+'-'+m];
+      if(solar)add(solar.vi,solar.en,'other');
+      const us=(vi,en)=>add(vi,en,'us');
+      for(const [mm,dd,vi,en,first] of [[1,1,'Tết Dương lịch',"New Year’s Day",1870],[6,19,'Ngày Juneteenth','Juneteenth',2021],[7,4,'Quốc khánh Mỹ','Independence Day',1870],[11,11,'Lễ Cựu chiến binh','Veterans Day',1938],[12,25,'Lễ Giáng sinh','Christmas Day',1870]]){
+        const yr=y+Number(mm===1 && m===12);
+        if(yr<first)continue;
+        const x=new Date(yr,mm-1,dd);
+        if(mm===m&&dd===d)us(vi,en);
+        if([6,0].includes(x.getDay())){
+          x.setDate(dd+(x.getDay()===6?-1:1));
+          if(x.getFullYear()===y&&x.getMonth()+1===m&&x.getDate()===d)us('Nghỉ bù Mỹ · '+vi,en+' (observed)');
+        }
       }
-      const annivs = loadAnnivs().filter(a => annivMatches(a, dateObj, lunar));
-      const partsVi = [], partsEn = [];
-      if (solar) { partsVi.push(solar.vi); partsEn.push(solar.en); }
-      if (lun) { partsVi.push(lun.vi); partsEn.push(lun.en); }
-      if (!publicOnly) annivs.forEach(a => { partsVi.push(`🕯️ ${a.name}`); partsEn.push(`🕯️ ${a.name}`); });
-      if (!partsVi.length) return null;
-      return { vi: partsVi.join(" • "), en: partsEn.join(" • ") };
+      const w=date.getDay(),n=Math.ceil(d/7);
+      if(w===1){
+        if(m===1&&n===3&&y>=1986)us('Ngày Martin Luther King Jr.','Martin Luther King Jr. Day');
+        if(m===2&&n===3)us('Sinh nhật Washington','Washington’s Birthday');
+        if(m===5&&d>=25)us('Lễ Chiến sĩ trận vong','Memorial Day');
+        if(m===9&&n===1)us('Lễ Lao động Mỹ','Labor Day');
+        if(m===10&&n===2)us('Ngày Columbus','Columbus Day');
+      }
+      if(m===11&&w===4&&n===4)us('Lễ Tạ Ơn','Thanksgiving');
+      if(m===5&&w===0&&n===2)add('Ngày của Mẹ','Mother’s Day','other');
+      if(m===6&&w===0&&n===3)add('Ngày của Cha','Father’s Day','other');
+      return out;
     }
-
+    function getHoliday(dateObj,lunar,publicOnly=false){
+      const items=specialDates(dateObj,lunar);
+      if(!publicOnly)for(const a of loadAnnivs())if(annivMatches(a,dateObj,lunar))items.push({vi:'🕯️ '+a.name,en:'🕯️ '+a.name});
+      return items.length?{vi:items.map(a=>a.vi).join(' • '),en:items.map(a=>a.en).join(' • ')}:null;
+    }
     function isLotusRedDay(dateObj, lunar) {
       const dow = dateObj.getDay();
       if (dow === 0 || dow === 6) return true;
@@ -1650,7 +1690,90 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       }).join("");
     }
 
+    const leadInput=document.getElementById('lead');
+    let lead=Number(localStorage.getItem('lav_lead'));
+    if(![1,3,7].includes(lead))lead=3;
+    leadInput.value=lead;
+    const groups=['rite','fast','family','us','other'];
+    const selected=()=>groups.filter(g=>document.getElementById('g_'+g).checked);
+    for(const g of groups){
+      const el=document.getElementById('g_'+g);
+      el.checked=(localStorage.getItem('lav_'+g)??(['other','us'].includes(g)?'0':'1'))==='1';
+      el.onchange=()=>{localStorage.setItem('lav_'+g,Number(el.checked));renderBell()};
+    }
+    leadInput.onchange=()=>{lead=Number(leadInput.value);localStorage.setItem('lav_lead',lead);renderBell()};
+    function events(start,end,options,lang){
+      const arr=[],family=options.includes('family')?loadAnnivs():[];
+      for(let d=new Date(start);d<end;d.setDate(d.getDate()+1)){
+        const l=convertSolar2Lunar(d.getDate(),d.getMonth()+1,d.getFullYear());
+        const names=specialDates(d,l).filter(a=>options.includes(a.group)).map(a=>a[lang]);
+        if(options.includes('fast')&&[1,15].includes(l.day))names.push(lang==='vi'?(l.day===1?'Mùng 1':'Rằm')+' tháng '+l.month+(l.leap?' nhuận':''):'Lunar '+l.month+'/'+l.day+(l.leap?' (leap)':''));
+        for(const a of family)if(annivMatches(a,d,l))names.push(a.name);
+        if(names.length)arr.push({date:new Date(d),name:names.join(' · ')});
+      }
+      return arr;
+    }
+    const dateKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('');
+    function calendarFile(rows,days){
+      const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+      const quote=s=>String(s).replace(/[\\,;]/g,c=>'\\'+c).replace(/\r\n?|\n/g,'\\n');
+      const enc=new TextEncoder();
+      function fold(line){
+        let out='',len=0;
+        for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
+        return out;
+      }
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V24//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      for(const {date,name} of rows){
+        const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
+        lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
+      }
+      return [...lines,'END:VCALENDAR',''].map(fold).join('\r\n');
+    }
+    function saveCalendar(rows,label){
+      if(!rows.length)return showToast(prefs.lang==='vi'?'Hãy chọn ít nhất một nhóm có sự kiện.':'Choose a group with events.');
+      const url=URL.createObjectURL(new Blob([calendarFile(rows,lead)],{type:'text/calendar;charset=utf-8'}));
+      const a=document.createElement('a');a.href=url;a.download='Lich-An-Vui-'+label+'-'+lead+'d.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+    function renderBell(){
+      const en=prefs.lang==='en',now=nowTz(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
+      const labels=en?['Festivals & Buddhist days','Lunar 1st and 15th','Family dates','US federal holidays','Other observances']:['Lễ truyền thống và ngày vía','Mùng 1 và Rằm','Ngày giỗ và sinh nhật','Lễ liên bang Mỹ và ngày nghỉ bù','Các ngày kỷ niệm khác'];
+      groups.forEach((g,i)=>document.getElementById('n_'+g).textContent=labels[i]);
+      document.getElementById('bellTitle').textContent=en?'🔔 Reminders':'🔔 Nhắc ngày lễ và ngày cúng';
+      document.getElementById('leadText').textContent=en?'Remind me':'Nhắc trước';
+      for(const o of leadInput.options)o.textContent=o.value+(en?(o.value==='1'?' day before':' days before'):' ngày');
+      const yr=document.getElementById('bellYear');
+      if(!yr.options.length)for(let i=y;i<=y+5;i++)yr.add(new Option(i,i,false,i===(m===11?y+1:y)));
+      document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
+      document.getElementById('helpBell').textContent=en?'Import the file once and enable calendar alerts. Events start at 9 AM local time. Replace the previous import if settings change. The app itself checks only while open.':'Nhập tệp vào một lịch riêng trên điện thoại và bật thông báo của Lịch. Sự kiện lúc 9 giờ sáng theo giờ máy. Khi đổi lựa chọn, thay lịch đã nhập để tránh trùng. Ứng dụng chỉ tự kiểm tra khi đang mở.';
+      const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
+      const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
+      document.getElementById('bellMsg').textContent=msg||(en?'No reminders due.':'Chưa đến hạn nhắc.');
+      const alertsOn=localStorage.getItem('lav_alert')==='1'&&window.Notification?.permission==='granted';
+      document.getElementById('notifyBell').textContent=alertsOn?(en?'Turn off in-app alerts':'Tắt thông báo khi mở lịch'):en?'Enable alerts while open':'Bật thông báo khi mở lịch';
+      document.getElementById('notifyBell').hidden=!('Notification' in window&&'serviceWorker' in navigator&&window.isSecureContext);
+      if(msg&&alertsOn&&navigator.serviceWorker&&localStorage.getItem('lav_sent')!==dateKey(now)+msg){
+        navigator.serviceWorker.ready.then(r=>r.showNotification('Lịch An Vui',{body:msg,tag:'lav-day',icon:'./icon-192.png'})).then(()=>localStorage.setItem('lav_sent',dateKey(now)+msg)).catch(()=>{});
+      }
+    }
+    document.getElementById('notifyBell').onclick=async()=>{
+      const en=prefs.lang==='en';
+      try{
+        if(localStorage.getItem('lav_alert')==='1'&&Notification.permission==='granted'){
+          localStorage.setItem('lav_alert','0');renderBell();return;
+        }
+        if(await Notification.requestPermission()!=='granted')throw Error();
+        localStorage.setItem('lav_alert','1');renderBell();
+        showToast(en?'Alerts enabled while open.':'Đã bật nhắc khi mở lịch.');
+      }catch{showToast(en?'Use the calendar file instead.':'Hãy dùng tệp lịch để nhận nhắc.')}
+    };
+    document.getElementById('exportBell').onclick=()=>{
+      const y=Number(document.getElementById('bellYear').value);
+      saveCalendar(events(new Date(y,0,1),new Date(y+1,0,1),selected(),prefs.lang),y);
+    };
+
     function renderAll() {
+      renderBell();
       const en = prefs.lang === "en";
       const dd = currentDate.getDate();
       const mm = currentDate.getMonth() + 1;
@@ -2113,7 +2236,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
               <small style="color:var(--muted);">${a.day}/${a.month} (${a.type === "lunar" ? (en ? "Lunar" : "Âm lịch") : (en ? "Solar" : "Dương lịch")})</small>
             </div>
             <div style="display:flex;gap:6px;">
-              <button class="mini-btn" type="button" data-ics-idx="${idx}">📅 .ics</button>
+              <button class="mini-btn" type="button" data-ics-idx="${idx}">📅 .ics · ${lead} ${en?"d":"ngày"}</button>
               <button class="mini-btn" type="button" data-del-idx="${idx}" aria-label="${en ? "Delete" : "Xóa"}">✕</button>
             </div>
           </div>`).join("")
@@ -2175,7 +2298,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         btn.onclick = () => {
           const a = loadAnnivs()[Number(btn.dataset.icsIdx)];
           if (!a) return;
-          /* Tạo sẵn 5 năm tới, nhắc trước 1 ngày */
+          /* Tạo sẵn 5 năm tới, theo tùy chọn */
           const now = nowTz(), hits = [], p2 = (n) => String(n).padStart(2, "0");
           const ymd = (d) => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`;
           for (let i = 0; i <= 1900 && hits.length < 5; i++) {
@@ -2185,26 +2308,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
             if (annivMatches(a, d, l)) hits.push(d);
           }
           if (!hits.length) return;
-          const t = (x) => String(x).replace(/([\\,;])/g, "\\$1");
-          const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-          const kind = a.type === "lunar" ? (en ? "Lunar" : "Âm lịch") : (en ? "Solar" : "Dương lịch");
-          const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//LichAnVui//VN", ...hits.flatMap((d) => [
-            "BEGIN:VEVENT", `UID:${ymd(d)}-${encodeURIComponent(a.name).replace(/%/g, "").slice(0, 40)}@lich-an-vui`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(d)}`,
-            `SUMMARY:${t(a.name)}`, `DESCRIPTION:${t(`${a.day}/${a.month} ${kind}`)}`, "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P1D", `DESCRIPTION:${t(a.name)}`, "END:VALARM", "END:VEVENT"]), "END:VCALENDAR", ""].join("\r\n");
-          const file = new File([ics], `lich-an-vui-${ymd(hits[0])}.ics`, { type: "text/calendar" });
-          const url = URL.createObjectURL(file);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = file.name;
-          const save = () => { link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            navigator.share({ files: [file] }).then(() => URL.revokeObjectURL(url)).catch((e) => {
-              if (e.name !== "AbortError") save();
-              else URL.revokeObjectURL(url);
-            });
-          } else {
-            save();
-          }
+          saveCalendar(hits.map(date=>({date,name:a.name})),ymd(hits[0]));
         };
       });
       document.getElementById("btnExportAnniv").onclick = () => {
