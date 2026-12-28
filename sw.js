@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-an-vui-v2026-12-27-v26';
+const CACHE_NAME = 'lich-an-vui-v2026-12-28-v27';
 const ASSETS = [
   './',
   './index.html',
@@ -58,6 +58,7 @@ self.addEventListener('fetch', (event) => {
       }
       return res;
     });
+    net.catch(() => {});
     const slow = new Promise((r) => setTimeout(r, 3000)).then(saved).then((c) => c || net);
     event.respondWith(Promise.race([net.then((res) => (res.status >= 500 ? saved().then((c) => c || res) : res)), slow])
       .catch(() => saved().then((c) => c || Response.error())));

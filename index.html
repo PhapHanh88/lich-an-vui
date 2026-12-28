@@ -118,6 +118,7 @@
       border: 1.5px solid var(--gold);
       border-radius: 14px;
       padding: 7px 14px;
+      min-height: 40px;
       font-weight: 800;
       font-size: calc(14px * var(--font-scale));
       cursor: pointer;
@@ -1133,7 +1134,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
   <div id="toastHost" aria-live="polite" aria-atomic="false"></div>
 
   <!-- ResponsiveVoice SDK -->
-  <script async src="https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js" onload="if (window.responsiveVoice) responsiveVoice.init({ apiKey: 'nKFQMJyQ' })"></script>
+  <script async src="https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js" onload="if (window.responsiveVoice) responsiveVoice.init({ apiKey: 'nKFQMJyQ' })" onerror="/* Fallback to system speech */"></script>
   <script src="proverbs.js"></script>
 
   <script>
@@ -1846,7 +1847,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('leadText').textContent=en?'Remind me':'Nhắc trước';
       for(const o of leadInput.options)o.textContent=o.value+(en?(o.value==='1'?' day before':' days before'):' ngày');
       const yr=document.getElementById('bellYear');
-      if(!yr.options.length)for(let i=y;i<=y+5;i++)yr.add(new Option(i,i,false,i===(m===11?y+1:y)));
+      if(!yr.options.length||Number(yr.options[0].value)!==y){const prev=yr.value;yr.innerHTML='';for(let i=y;i<=y+5;i++)yr.add(new Option(i,i,false,prev?Number(prev)===i:i===(m===11?y+1:y)));}
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Import the file once and enable calendar alerts. Events start at 9 AM local time. Replace the previous import if settings change. The app itself checks only while open.':'Nhập tệp vào một lịch riêng trên điện thoại và bật thông báo của Lịch. Sự kiện lúc 9 giờ sáng theo giờ máy. Khi đổi lựa chọn, thay lịch đã nhập để tránh trùng. Ứng dụng chỉ tự kiểm tra khi đang mở.';
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
