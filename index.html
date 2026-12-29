@@ -542,13 +542,13 @@
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
       align-items: end;
-      height: 120px;
+      height: 126px;
       padding-top: 18px;
     }
     .bar-item { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-    .bar-pct { font-size: 11px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .bar-pct { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
     .bar-fill { width: 72%; border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg, #f3a629 0%, #9e1626 100%); }
-    .bar-label { margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .bar-label { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 
     /* Lịch tháng đầy đủ */
     .month-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 0 2px; }
@@ -888,6 +888,14 @@
 .seg-btn[data-scale]{font-size:calc(15px * var(--font-scale));padding:6px 2px}
 @media(max-width:460px){.cal-solar{font-size:min(6.2vw,calc(22px * var(--font-scale)))}.cal-lunar,.cal-lunar.first{font-size:min(3.4vw,calc(14px * var(--font-scale)));right:2px}.bellRow{display:grid;grid-template-columns:1fr}.bellOpts label{overflow-wrap:anywhere}.bellOpts input{flex:none}}
 @media(prefers-reduced-motion:reduce){#petal-container{display:none!important}}
+/* v30 */
+.bellOpts label:has(input[type=checkbox]){flex-wrap:nowrap}
+.bellOpts label input[type=checkbox]{flex:none}
+.bellOpts label input+span{flex:1;min-width:0}
+body.dark-mode #calLegend span:last-of-type{color:#a8958c!important}
+body.dark-mode :is(#plan29 h3,#plan29 summary){color:#ff8fa8}
+body.dark-mode .star.bad{color:#a8958c}
+@media(min-width:820px){.cal-solar{font-size:min(28px,calc(22px * var(--font-scale)))}}
     </style>
 </head>
 <body>
@@ -1512,7 +1520,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       '2-2':[['Vía Thổ Địa (Phước Đức Chính Thần)','Earth God Festival','tieu']],
       '10-3':[['Giỗ Tổ Hùng Vương','Hùng Kings Commemoration','viet']],
       '24-6':[['Vía Quan Thánh Đế Quân','Guan Di Festival','tieu']],
-      '7-7':[['Lễ trưởng thành “Ra vườn” (出花园, tùy nhà)','Coming of age (Chu Hua Yuan, family custom)','tieu']],
+      '7-7':[['Lễ trưởng thành “Ra vườn” (tùy nhà)','Coming of age (Chu Hua Yuan, family custom)','tieu']],
       '15-7':[['Tết Trung Nguyên · Cúng gia tiên','Ghost Festival · Ancestor offerings','rite']],
       '15-10':[['Lễ Hạ Nguyên','Lower Yuan Festival','rite']],
       '24-12':[['Tiễn chư thần (tục Tiều, tùy nhà)','Sending off the deities (Teochew family custom)','tieu']]
@@ -1912,7 +1920,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V29 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V30 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -2780,10 +2788,10 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const cleanHol = h ? (en ? h.en : h.vi).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s*•\s*/g, ", ").replace(/\s+/g, " ").trim() : "";
       let text;
       if (en) {
-        text = `${isViewingToday() ? "Today is " : ""}${WD_EN[currentDate.getDay()][0] + WD_EN[currentDate.getDay()].slice(1).toLowerCase()}, ${MONTHS_EN[mm - 1]} ${dd}, ${yy}. Lunar date is day ${lunar.day} of month ${lunar.month}. ${h ? "Holiday: " + cleanHol + ". " : ""}${getProverb(lunar.jd)}`;
+        text = `${isViewingToday() ? "Today is " : ""}${WD_EN[currentDate.getDay()][0] + WD_EN[currentDate.getDay()].slice(1).toLowerCase()}, ${MONTHS_EN[mm - 1]} ${dd}, ${yy}. Lunar date is day ${lunar.day} of ${lunar.leap ? "leap " : ""}month ${lunar.month}. ${h ? "Holiday: " + cleanHol + ". " : ""}${getProverb(lunar.jd)}`;
       } else {
         const wd = WD_VI[currentDate.getDay()];
-        text = `${isViewingToday() ? "Hôm nay là " + wd.toLowerCase() : wd[0] + wd.slice(1).toLowerCase()}, ngày ${dd} tháng ${mm} năm ${yy}. ${h ? "Ngày lễ: " + cleanHol + ". " : ""}Âm lịch ngày ${lunar.day} tháng ${lunar.month}, năm ${getCanChiYear(lunar.year)}. ${getProverb(lunar.jd)}`;
+        text = `${isViewingToday() ? "Hôm nay là " + wd.toLowerCase() : wd[0] + wd.slice(1).toLowerCase()}, ngày ${dd} tháng ${mm} năm ${yy}. ${h ? "Ngày lễ: " + cleanHol + ". " : ""}Âm lịch ngày ${lunar.day} tháng ${lunar.month}${lunar.leap ? " nhuận" : ""}, năm ${getCanChiYear(lunar.year)}. ${getProverb(lunar.jd)}`;
       }
 
       const icon = document.getElementById("speakIcon");
@@ -2921,19 +2929,22 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").then((reg) => {
+          const ask = (worker) => {
+            const en = prefs.lang === "en";
+            showToast(
+              en ? "A new version of the calendar is ready." : "Đã có bản mới của lịch.",
+              en ? "Update" : "Cập nhật",
+              () => worker.postMessage({ type: "SKIP_WAITING" }),
+              0
+            );
+          };
+          /* Bản mới đã tải từ lần trước mà chưa bấm Cập nhật: hỏi lại */
+          if (reg.waiting && navigator.serviceWorker.controller) ask(reg.waiting);
           reg.addEventListener("updatefound", () => {
             const newWorker = reg.installing;
             if (!newWorker) return;
             newWorker.addEventListener("statechange", () => {
-              if (newWorker.state !== "installed") return;
-              if (!navigator.serviceWorker.controller) return;
-              const en = prefs.lang === "en";
-              showToast(
-                en ? "A new version of the calendar is ready." : "Đã có bản mới của lịch.",
-                en ? "Update" : "Cập nhật",
-                () => newWorker.postMessage({ type: "SKIP_WAITING" }),
-                0
-              );
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) ask(newWorker);
             });
           });
         }).catch(() => {});
