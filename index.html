@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Lịch An Vui" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.jpeg" />
   <style>
     :root {
       --red-dark: #7d1122;
@@ -34,7 +34,7 @@
     }
 
     body.season-spring { --bg-top: #fdf2f4; --bg-bot: #f5e1e6; }
-    body.season-summer { --bg-top: #f2f8f4; --bg-bot: #e6f0ea; }
+    body.season-summer { --bg-top: #fff6eb; --bg-bot: #f8e4da; }
     body.season-autumn { --bg-top: #fdf8ee; --bg-bot: #f4ead6; }
     body.season-winter { --bg-top: #fceee9; --bg-bot: #f4e2dc; }
 
@@ -170,7 +170,7 @@
       box-shadow: 0 12px 28px rgba(125, 16, 32, 0.28);
       border: 2px solid #b52a3c;
       position: relative;
-      touch-action: none;
+      touch-action: pan-y pinch-zoom;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -570,7 +570,7 @@
       justify-content: center;
     }
 
-    .cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
     .cal-table th { background: var(--red); color: #fff; padding: 11px 2px; font-size: calc(16px * var(--font-scale)); font-weight: 800; }
     .cal-table th:first-child { border-radius: 10px 0 0 0; }
     .cal-table th:last-child { border-radius: 0 10px 0 0; }
@@ -888,7 +888,7 @@
 .seg-btn[data-scale]{font-size:calc(15px * var(--font-scale));padding:6px 2px}
 @media(max-width:460px){.cal-solar{font-size:min(6.2vw,calc(22px * var(--font-scale)))}.cal-lunar,.cal-lunar.first{font-size:min(3.4vw,calc(14px * var(--font-scale)));right:2px}.bellRow{display:grid;grid-template-columns:1fr}.bellOpts label{overflow-wrap:anywhere}.bellOpts input{flex:none}}
 @media(prefers-reduced-motion:reduce){#petal-container{display:none!important}}
-/* v31 */
+/* v32 */
 .bellOpts label:has(input[type=checkbox]){flex-wrap:nowrap}
 .bellOpts label input[type=checkbox]{flex:none}
 .bellOpts label input+span{flex:1;min-width:0}
@@ -896,7 +896,39 @@ body.dark-mode #calLegend span:last-of-type{color:#a8958c!important}
 body.dark-mode :is(#plan29 h3,#plan29 summary){color:#ff8fa8}
 body.dark-mode .star.bad{color:#a8958c}
 @media(min-width:820px){.cal-solar{font-size:min(28px,calc(22px * var(--font-scale)))}}
-    </style>
+    .short32{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.short32 button,#finder32 button,#finder32 input,#finder32 select,.day32{min-height:46px;border:1px solid var(--border);border-radius:14px;background:var(--cream);color:var(--text);font:inherit;font-size:calc(16px * var(--font-scale));padding:9px;cursor:pointer}
+.short32 button{font-weight:bold;box-shadow:0 2px 4px #41120b12}
+#finder32 input,#finder32 select{width:100%;margin-bottom:9px;cursor:auto}
+#finder32 label{display:block;margin-bottom:5px;font-weight:700}
+#rows32,.day32{display:grid;gap:8px}.day32{margin:6px 0;text-align:left;width:100%;overflow-wrap:anywhere}
+#rows32 button{width:100%;text-align:left;overflow-wrap:anywhere;line-height:1.5}
+#rows32 b,.day32 b{display:block;color:var(--red-dark)}
+#rows32 small{display:block;color:var(--muted);font-size:.95em}
+body.dark-mode :is(#rows32 b,.day32 b){color:var(--gold-light)}
+#count32{margin:6px 0 12px;color:var(--muted)}
+#finder32 .bar32{position:sticky;top:-18px;background:var(--card-bg);z-index:2;padding:9px 0}
+#rows32 button:focus-visible,.day32:focus-visible,button:focus-visible{outline:3px solid var(--gold)}
+#bell{scroll-margin-top:90px}
+@media(max-width:360px){.short32{gap:6px}.short32 button{padding:6px}}
+     .quick-actions,.short32{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+.speak-btn{white-space:normal;min-width:0;min-height:48px;overflow-wrap:anywhere}
+#brandTitle{white-space:nowrap}
+@media(max-width:560px){
+ .top-bar{padding-inline:9px;gap:4px}
+ .top-bar button{padding-inline:8px;min-height:44px;font-size:min(4.25vw,calc(15px * var(--font-scale)))}
+ .top-bar .brand,html[lang=en] .top-bar .brand{font-size:min(4.7vw,calc(18px * var(--font-scale)));letter-spacing:0}
+ .tear-sheet-top{font-size:min(6.6vw,calc(22px * var(--font-scale)))}
+ .lunar-day-center{padding:0 3vw;font-size:min(14vw,calc(44px * var(--font-scale)))}
+ .lunar-col-val{font-size:min(5.7vw,calc(20px * var(--font-scale)))}
+ .lunar-col-title{font-size:min(4.4vw,calc(14px * var(--font-scale)))}
+ .speak-btn{padding:8px 4px}
+}
+@media(max-width:360px){.speak-btn{flex-direction:column;gap:3px}}
+#finder32 .bar32{background:var(--cream);padding-inline:5px}
+#finder32 input,#finder32 select{min-width:0}
+#finder32{min-width:0}
+</style>
 </head>
 <body>
   <div id="petal-container" aria-hidden="true"></div>
@@ -905,7 +937,7 @@ body.dark-mode .star.bad{color:#a8958c}
   <header class="top-bar">
     <button class="pill-btn" id="btnToday" type="button">Hôm nay</button>
     <div class="brand">
-      <img class="brand-icon" id="brandIcon" src="icon-192.png" alt="Lịch An Vui" onerror="this.style.display='none'" />
+      <img class="brand-icon" id="brandIcon" src="icon-192.jpeg" alt="Lịch An Vui" onerror="this.style.display='none'" />
       <span id="brandTitle">LỊCH AN VUI</span>
     </div>
     <button class="pill-btn" id="btnMore" type="button">Khác</button>
@@ -913,7 +945,7 @@ body.dark-mode .star.bad{color:#a8958c}
 
   <main class="container">
     <div class="col-left">
-      <!-- Tờ lịch xé cổ điển (Vuốt 4 chiều) -->
+      <!-- Tờ lịch xé cổ điển -->
       <section class="tear-card-wrap" id="tearArea">
         <div class="tear-header">
           <span class="pin" aria-hidden="true"></span>
@@ -959,7 +991,7 @@ body.dark-mode .star.bad{color:#a8958c}
             <div class="proverb" id="proverbText">Muốn sang thì bắc cầu kiều,
 Muốn con hay chữ thì yêu lấy thầy.</div>
 
-            <div class="swipe-hint" id="swipeHintText">Vuốt 4 chiều để xé từng tờ ↑</div>
+            <div class="swipe-hint" id="swipeHintText">Vuốt ngang để đổi ngày</div>
           </article>
         </div>
       </section>
@@ -976,6 +1008,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         </button>
       </div>
 
+      <div class="short32"><button type="button" id="find32">Tìm ngày lễ</button><button type="button" id="rem32">Nhắc trước</button></div>
       <!-- Khung MÙNG 1 & RẰM · NGÀY ĂN CHAY KẾ TIẾP -->
       <section class="card">
         <div class="fasting-title" id="fastingTitle">Mùng 1 &amp; Rằm · Ngày ăn chay kế tiếp</div>
@@ -1441,6 +1474,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       tz: localStorage.getItem("lav_tz") || "America/New_York"
     };
 
+    if(prefs.tz!=="auto"){try{new Intl.DateTimeFormat("en",{timeZone:prefs.tz})}catch{prefs.tz="America/New_York"}}
     function getActiveTz() {
       return prefs.tz === "auto" ? DEVICE_TZ : prefs.tz;
     }
@@ -1478,7 +1512,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     }
 
     function loadAnnivs() {
-      try { return JSON.parse(localStorage.getItem("lav_annivs") || "[]"); } catch { return []; }
+      try {const a=JSON.parse(localStorage.getItem("lav_annivs") || "[]");return Array.isArray(a)?a.map(clean29).filter(Boolean):[]}  catch { return []; }
     }
     const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     /* Giỗ ngày 30 mà tháng thiếu thì nhắc ngày 29; sinh nhật 29/2 năm thường thì nhắc 28/2 */
@@ -1845,8 +1879,9 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const items=rows.length?rows:[{date:now,name:en?'Today':'Hôm nay'}];
       const opts=items.map(r=>'<option value="'+dateKey(r.date)+'">'+esc(label(r))+'</option>').join('');
       host.innerHTML='<h3>'+(en?'Today':'Hôm nay')+'</h3><p>'+esc(current?label(current):en?'No selected events today.':'Hôm nay không có lễ trong nhóm đã chọn.')+'</p><h3>'+(en?'Coming up · 30 days':'Sắp tới · 30 ngày')+'</h3>'+
-       (next.length?next.map(r=>'<p>'+esc(label(r))+'</p>').join(''):'<p>'+(en?'No upcoming events.':'Chưa có sự kiện sắp tới.')+'</p>')+
+       (next.length?next.map((r,i)=>'<button class="day32" type="button" data-day32="'+i+'"><b>'+esc(r.date.toLocaleDateString(en?'en-US':'vi-VN',{weekday:'short',day:'numeric',month:'short'}))+'</b>'+esc(r.name)+'</button>').join(''):'<p>'+(en?'No upcoming events.':'Chưa có sự kiện sắp tới.')+'</p>')+
        '<details><summary>'+(en?'Prepare offerings':'Cần chuẩn bị lễ vật')+'</summary><label>'+(en?'Date':'Chọn ngày')+'<select>'+opts+'</select></label><p id="occasion29"></p><div id="tasks29"></div><small>'+(en?'Suggestions only. Saved by date on this device.':'Gợi ý tùy nếp nhà. Dấu chọn lưu theo ngày trên máy này.')+'</small></details>';
+      host.querySelectorAll('[data-day32]').forEach(b=>b.onclick=()=>openDate32(next[+b.dataset.day32].date));
       const sel=host.querySelector('select');host.querySelector('details').open=!!wasOpen;
       if(items.some(r=>dateKey(r.date)===prev))sel.value=prev;
       const names=en?['Flowers','Fresh fruit','Water or tea','Incense and candles','Rice or a meal','Sweet soup or cakes']:['Hoa tươi','Trái cây','Nước hoặc trà','Nhang và đèn','Cơm hoặc món cúng','Chè hoặc bánh'];
@@ -1896,7 +1931,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V29//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V32//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -1920,7 +1955,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V31 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V32 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -1929,7 +1964,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('notifyBell').textContent=alertsOn?(en?'Turn off in-app alerts':'Tắt thông báo khi mở lịch'):en?'Enable alerts while open':'Bật thông báo khi mở lịch';
       document.getElementById('notifyBell').hidden=!('Notification' in window&&'serviceWorker' in navigator&&window.isSecureContext);
       if(msg&&alertsOn&&navigator.serviceWorker&&localStorage.getItem('lav_sent')!==dateKey(now)+'-'+rows.map(r=>dateKey(r.date)).join('-')){
-        navigator.serviceWorker.ready.then(r=>r.showNotification('Lịch An Vui',{body:en?'Open your calendar to see upcoming events.':'Mở lịch để xem các ngày cần nhớ.',tag:'lav-day',icon:'./icon-192.png'})).then(()=>localStorage.setItem('lav_sent',dateKey(now)+'-'+rows.map(r=>dateKey(r.date)).join('-'))).catch(()=>{});
+        navigator.serviceWorker.ready.then(r=>r.showNotification('Lịch An Vui',{body:en?'Open your calendar to see upcoming events.':'Mở lịch để xem các ngày cần nhớ.',tag:'lav-day',icon:'./icon-192.jpeg'})).then(()=>localStorage.setItem('lav_sent',dateKey(now)+'-'+rows.map(r=>dateKey(r.date)).join('-'))).catch(()=>{});
       }
     }
     document.getElementById('notifyBell').onclick=async()=>{
@@ -2016,6 +2051,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         tzSel.options[2].textContent = en ? "US – West Coast (PST/PDT)" : "Mỹ – Bờ Tây (PST/PDT)";
         tzSel.options[3].textContent = en ? "Vietnam (ICT – UTC+7)" : "Việt Nam (ICT – UTC+7)";
       }
+      document.getElementById("find32").textContent=en?'Find events':'Tìm ngày lễ';
+      document.getElementById("rem32").textContent=en?'Reminders':'Nhắc trước';
       document.getElementById("btnToday").textContent = en ? "Today" : "Hôm nay";
       document.getElementById("btnMore").textContent = en ? "More" : "Khác";
       document.getElementById("tearMotto").textContent = en ? "PEACE & PROSPERITY" : "VẠN SỰ NHƯ Ý";
@@ -2024,7 +2061,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         document.getElementById("speakIcon").textContent = "🔊";
         document.getElementById("speakLabel").textContent = speakLabelText();
       }
-      document.getElementById("swipeHintText").textContent = en ? "Swipe 4 ways to tear page ↑" : "Vuốt 4 chiều để xé từng tờ ↑";
+      document.getElementById("swipeHintText").textContent = en ? "Swipe left or right to change day" : "Vuốt ngang để đổi ngày";
       document.getElementById("fastingTitle").textContent = en ? "Next 1st & 15th Lunar Fasting Days" : "Mùng 1 & Rằm · Ngày ăn chay kế tiếp";
       document.getElementById("nextMung1Label").textContent = en ? "Next 1st Lunar" : "Mùng 1 kế tiếp";
       document.getElementById("nextRamLabel").textContent = en ? "Next 15th (Full Moon)" : "Rằm kế tiếp";
@@ -2135,9 +2172,9 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         timeZone: tz,
         hour: "numeric",
         minute: "2-digit",
-        hour12: prefs.clock === "12"
+        hourCycle: prefs.clock === "12" ? "h12" : "h23"
       });
-      const hour24 = Number(now.toLocaleString("en-US", { timeZone: tz, hour: "2-digit", hour12: false, hourCycle: "h23" }));
+      const hour24 = Number(now.toLocaleString("en-US", { timeZone: tz, hour: "2-digit", hourCycle: "h23" }));
       const en = prefs.lang === "en";
       const chiIdx = Math.floor(((hour24 + 1) % 24) / 2);
       const chiHour = en ? CHI_EN[chiIdx] : CHI[chiIdx];
@@ -2166,7 +2203,12 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     }
 
     const sameDay = (a, b) => a.toDateString() === b.toDateString();
+    function valid32(d){
+      if(d.getFullYear()>=1900&&d.getFullYear()<=2100)return true;
+      showToast(prefs.lang==='en'?'Choose a date in 1900–2100.':'Hãy chọn ngày trong khoảng 1900–2100.');return false
+    }
     function goToDate(d) {
+      if(!valid32(d))return;
       currentDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
       viewYear = currentDate.getFullYear();
       viewMonth = currentDate.getMonth();
@@ -2271,6 +2313,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     }
 
     function changeDay(delta, axis = "x") {
+      if(!valid32(new Date(currentDate.getFullYear(),currentDate.getMonth(),currentDate.getDate()+delta)))return;
       currentDate.setDate(currentDate.getDate() + delta);
       viewYear = currentDate.getFullYear();
       viewMonth = currentDate.getMonth();
@@ -2302,6 +2345,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     /* Nút Back trên Android: đóng hộp thoại trước, không rời trang */
     function openModalEl(el) {
+      el.querySelector(".modal").scrollTop=0;
+      try{history.scrollRestoration="manual"}catch{}
       el.classList.add("open");
       if (!history.state || !history.state.lavModal) {
         try { history.pushState({ lavModal: true }, ""); } catch {}
@@ -2323,10 +2368,60 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     const toolTitle = document.getElementById("toolModalTitle");
     const toolBody = document.getElementById("toolModalBody");
     function openTool(title, html) {
+      toolBody.closest('.modal').scrollTop=0;
       toolTitle.textContent = title;
       toolBody.innerHTML = html;
       openModalEl(toolModal);
     }
+    const id32=id=>document.getElementById(id)
+    function openDate32(d){
+      stopSpeaking();goToDate(d);
+      requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}))
+    }
+    id32('rem32').onclick=()=>{
+      const panel=id32('bell');panel.querySelector('details').open=true;
+      panel.scrollIntoView({block:'start'});id32('lead').focus({preventScroll:true});
+    }
+    id32('find32').onclick=()=>{
+      const en=prefs.lang==='en',t=(vi,eng)=>en?eng:vi;
+      openTool(t('Tìm ngày lễ và ngày gia đình','Find events and family dates'),
+        '<div id="finder32"><div class="bar32"><label for="q32">'+t('Tên ngày lễ hoặc người thân','Event or family name')+'</label><input id="q32" type="search" autocomplete="off" placeholder="'+t('Tết, Di Đà, Ông Táo…','New Year, Amitabha…')+'"><select id="year32" aria-label="'+t('Chọn năm','Choose year')+'"><option value="">'+t('12 tháng tới','Next 12 months')+'</option></select><div role="status" id="count32"></div></div><div id="rows32"></div></div>');
+      const year=id32('year32'),q=id32('q32'),rows=id32('rows32');
+      for(let y=1900;y<=2100;y++)year.add(new Option(String(y),String(y)));
+      const norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+      let data=[];
+      function draw(){
+        const words=norm(q.value).split(' ').filter(Boolean);
+        const exact=data.filter(r=>words.every(w=>(r.key+' ').includes(' '+w+' ')));
+        const hits=exact.length?exact:data.filter(r=>words.every(w=>r.key.includes(' '+w)));
+        id32('count32').textContent=hits.length?hits.length+t(' ngày · Chạm để xem',' dates · Tap to view'):t('Chưa thấy. Thử đổi năm hoặc từ khóa.','No results. Try another year or name.');
+        rows.replaceChildren();
+        for(const r of hits){
+          const b=document.createElement('button');b.type='button';
+          b.innerHTML='<b>'+esc(r.title)+'</b>'+esc(r.name)+'<small>'+esc(r.lunar)+'</small>';
+          b.onclick=()=>{closeToolModal();openDate32(r.date)};rows.append(b)
+        }
+        toolBody.closest('.modal').scrollTop=0;
+      }
+      function index(){
+        const now=nowTz(),y=+year.value;
+        const start=y?new Date(y,0,1):new Date(now.getFullYear(),now.getMonth(),now.getDate());
+        const end=y?new Date(y+1,0,1):new Date(start.getFullYear()+1,start.getMonth(),start.getDate());
+        const family=loadAnnivs();data=[];
+        for(let d=start;d<end;d.setDate(d.getDate()+1)){
+          const l=convertSolar2Lunar(d.getDate(),d.getMonth()+1,d.getFullYear());
+          const items=uniqueDates(specialDates(d,l));
+          if([1,15].includes(l.day)&&!(l.day===1&&l.month===1&&!l.leap))items.push(l.day===1?{vi:'Mùng 1',en:'New moon'}:{vi:'Rằm',en:'Full moon'});
+          for(const a of family)if(annivMatches(a,d,l))items.push({vi:a.name,en:a.name});
+          if(!items.length)continue;
+          const title=en?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):WD_VI[d.getDay()]+' · '+shortDate(d)+'/'+d.getFullYear();
+          const lunar=t('Âm lịch ','Lunar ')+l.day+'/'+l.month+(l.leap?t(' nhuận',' (leap)'):'');
+          data.push({date:new Date(d),title,lunar,name:items.map(a=>a[prefs.lang]).join(' · '),key:' '+norm(items.map(a=>a.vi+' '+a.en).join(' '))})
+        }
+        draw()
+      }
+      year.onchange=index;q.oninput=draw;index();
+    };
     function closeToolModal() {
       if (activeSpeakKey && activeSpeakKey.startsWith("prayer-")) stopSpeaking();
       closeModalEl(toolModal);
@@ -2420,7 +2515,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
           const [y, m, d] = (document.getElementById("convSolarInput").value || "").split("-").map(Number);
           if (y >= 1900 && y <= 2100) hit = new Date(y, m - 1, d);
         } else {
-          const v = (id) => parseInt(document.getElementById(id).value, 10), d = v("cvD"), m = v("cvM"), y = v("cvY"), leap = document.getElementById("cvL").checked;
+          const v = (id) => {const n=Number(document.getElementById(id).value);return Number.isInteger(n)?n:NaN}, d = v("cvD"), m = v("cvM"), y = v("cvY"), leap = document.getElementById("cvL").checked;
           if (d >= 1 && d <= 30 && m >= 1 && m <= 12 && y >= 1900 && y <= 2100) {
             hit = lunar2Solar(d, m, y, leap);
             if (!hit) {
@@ -2682,6 +2777,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     });
 
     function changeMonth(delta, axis = "x") {
+      if(!valid32(new Date(viewYear,viewMonth+delta,1)))return;
       viewMonth += delta;
       viewYear += Math.floor(viewMonth / 12);
       viewMonth = ((viewMonth % 12) + 12) % 12;
@@ -2698,7 +2794,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     document.getElementById("btnNextMonth").addEventListener("click", () => changeMonth(1, "x"));
     document.getElementById("calMonthTitle").addEventListener("click", openMonthPicker);
 
-    /* Lịch tháng: luôn vuốt 4 chiều mượt (trái/phải đổi tháng, lên/xuống đổi năm) */
+    /* Vuốt ngang đổi tháng. Cuộn dọc và phóng to theo trình duyệt. */
     let calSX = null, calSY = null;
     const calTableEl = document.getElementById("calTable");
     calTableEl.addEventListener("touchstart", (e) => {
@@ -2710,7 +2806,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       if (calSX === null || calSY === null || e.touches.length !== 1) return;
       const dx = e.touches[0].clientX - calSX;
       const dy = e.touches[0].clientY - calSY;
-      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) e.preventDefault();
+      if (Math.abs(dx)>10 && Math.abs(dx)>Math.abs(dy) && e.cancelable) e.preventDefault();
     }, { passive: false });
     calTableEl.addEventListener("touchcancel", () => { calSX = null; calSY = null; }, { passive: true });
     calTableEl.addEventListener("touchend", (e) => {
@@ -2718,24 +2814,22 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const dx = e.changedTouches[0].clientX - calSX;
       const dy = e.changedTouches[0].clientY - calSY;
       calSX = null; calSY = null;
-      if (Math.abs(dy) > 28 && Math.abs(dy) >= Math.abs(dx)) {
-        changeMonth(dy < 0 ? 12 : -12, "y");
-      } else if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
+      if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
         changeMonth(dx < 0 ? 1 : -1, "x");
       }
     }, { passive: true });
 
-    /* Vuốt 4 chiều luôn bật trên Tờ lịch xé (Lên / Xuống / Trái / Phải), không bị khóa khi chữ lớn */
+    /* Vuốt ngang đổi ngày. */
     function updateSwipeMode() {
       const area = document.getElementById("tearArea"), en = prefs.lang === "en";
-      area.style.touchAction = "none";
-      calTableEl.style.touchAction = "none";
+      area.style.touchAction = "pan-y pinch-zoom";
+      calTableEl.style.touchAction = "pan-y pinch-zoom";
       document.getElementById("swipeHintText").textContent = en
-        ? "Swipe 4 ways to tear page ↑"
-        : "Vuốt 4 chiều để xé từng tờ ↑";
+        ? "Swipe left or right to change day"
+        : "Vuốt ngang để đổi ngày";
       document.getElementById("calHintText").textContent = en
-        ? "← Swipe left / right: month →\n↑ Swipe up / down: year ↓\nTap the month name to jump"
-        : "← Vuốt trái / phải: đổi tháng →\n↑ Vuốt lên / xuống: đổi năm ↓\nChạm tên tháng: chọn nhanh tháng, năm";
+        ? "← Swipe left / right: month →\nTap the month name to jump"
+        : "← Vuốt trái / phải: đổi tháng →\nChạm tên tháng: chọn nhanh tháng, năm";
     }
     window.addEventListener("resize", updateSwipeMode);
 
@@ -2750,7 +2844,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       if (startX === null || startY === null || e.touches.length !== 1) return;
       const dx = e.touches[0].clientX - startX;
       const dy = e.touches[0].clientY - startY;
-      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) e.preventDefault();
+      if (Math.abs(dx)>10 && Math.abs(dx)>Math.abs(dy) && e.cancelable) e.preventDefault();
     }, { passive: false });
     tearArea.addEventListener("touchcancel", () => { startX = null; startY = null; }, { passive: true });
     tearArea.addEventListener("touchend", (e) => {
@@ -2758,9 +2852,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;
       startX = null; startY = null;
-      if (Math.abs(dy) > 28 && Math.abs(dy) >= Math.abs(dx)) {
-        changeDay(dy < 0 ? 1 : -1, "y");
-      } else if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
+      if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
         changeDay(dx < 0 ? 1 : -1, "x");
       }
     }, { passive: true });
@@ -2828,7 +2920,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       prefs.clock = btn.dataset.clock; localStorage.setItem("lav_clock", prefs.clock); updateClock(); applyPrefs();
     });
     document.getElementById("tzSelect").addEventListener("change", (e) => {
-      prefs.tz = e.target.value; localStorage.setItem("lav_tz", prefs.tz); checkNewDay(); updateClock();
+      prefs.tz = e.target.value; localStorage.setItem("lav_tz", prefs.tz); checkNewDay(); renderAll();
     });
 
     /* ===============================
@@ -2928,6 +3020,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     /* Đăng ký service worker: khi có bản mới thì hỏi người dùng trước khi thay */
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
+        navigator.serviceWorker.addEventListener("message",e=>{if(e.data==="reminders32")id32("rem32").click()});
+        if(new URLSearchParams(location.search).has("reminders")){id32("rem32").click();history.replaceState(null,"",location.pathname)}
         navigator.serviceWorker.register("sw.js").then((reg) => {
           const ask = (worker) => {
             const en = prefs.lang === "en";
