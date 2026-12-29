@@ -888,7 +888,7 @@
 .seg-btn[data-scale]{font-size:calc(15px * var(--font-scale));padding:6px 2px}
 @media(max-width:460px){.cal-solar{font-size:min(6.2vw,calc(22px * var(--font-scale)))}.cal-lunar,.cal-lunar.first{font-size:min(3.4vw,calc(14px * var(--font-scale)));right:2px}.bellRow{display:grid;grid-template-columns:1fr}.bellOpts label{overflow-wrap:anywhere}.bellOpts input{flex:none}}
 @media(prefers-reduced-motion:reduce){#petal-container{display:none!important}}
-/* v30 */
+/* v31 */
 .bellOpts label:has(input[type=checkbox]){flex-wrap:nowrap}
 .bellOpts label input[type=checkbox]{flex:none}
 .bellOpts label input+span{flex:1;min-width:0}
@@ -1920,7 +1920,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V30 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V31 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');

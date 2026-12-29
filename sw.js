@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-an-vui-v2026-12-28-v30';
+const CACHE_NAME = 'lich-an-vui-v2026-12-29-v31';
 const ASSETS = [
   './',
   './index.html',
@@ -11,14 +11,17 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => Promise.all(
-        ASSETS.map((a) => cache.add(new Request(a, { cache: 'reload' })))
-      ))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const asset of ASSETS) {
+        try {
+          const res = await fetch(new Request(asset, { cache: 'reload' }));
+          if (res && res.ok) await cache.put(asset, res);
+        } catch {}
+      }
+    })
   );
 });
 
-// Bản mới chờ người dùng bấm "Cập nhật" rồi mới thay, không tự tải lại trang lúc đang xem.
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
@@ -26,7 +29,9 @@ self.addEventListener('message', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('lich-an-vui-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys.filter((k) => k.startsWith('lich-an-vui-') && k !== CACHE_NAME).map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -41,6 +46,28 @@ function isNetworkFirst(request, url) {
   );
 }
 
+async function networkFirst(request, event) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await caches.match(request, { ignoreSearch: true })
+    || (request.mode === 'navigate' ? (await caches.match('./index.html') || await caches.match('./')) : null);
+
+  const fetchPromise = fetch(request).then((res) => {
+    if (res && res.ok) {
+      event.waitUntil(cache.put(request, res.clone()).catch(() => {}));
+    }
+    return res;
+  }).catch(() => null);
+
+  const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(null), 3000));
+  const netRes = await Promise.race([fetchPromise, timeoutPromise]);
+
+  if (netRes && netRes.ok) return netRes;
+  if (cached) return cached;
+
+  const fallbackNet = await fetchPromise;
+  return fallbackNet || cached || Response.error();
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -48,33 +75,23 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (isNetworkFirst(request, url)) {
-    // Mạng trước; mạng chậm quá 3 giây hoặc mất mạng thì mở ngay bản đã lưu.
-    const saved = () => caches.match(request, { ignoreSearch: true })
-      .then((c) => c || (request.mode === 'navigate' ? caches.match('./index.html').then((p) => p || caches.match('./')) : undefined));
-    const net = fetch(request).then((res) => {
-      if (res && res.ok) {
-        const copy = res.clone();
-        event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {}));
-      }
-      return res;
-    });
-    net.catch(() => {});
-    const slow = new Promise((r) => setTimeout(r, 3000)).then(saved).then((c) => c || net);
-    event.respondWith(Promise.race([net.then((res) => (res.status >= 500 ? saved().then((c) => c || res) : res)), slow])
-      .catch(() => saved().then((c) => c || Response.error())));
+    event.respondWith(networkFirst(request, event));
     return;
   }
 
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((cached) => {
+    caches.match(request, { ignoreSearch: true }).then(async (cached) => {
       if (cached) return cached;
-      return fetch(request).then((res) => {
+      try {
+        const res = await fetch(request);
         if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+          const cache = await caches.open(CACHE_NAME);
+          event.waitUntil(cache.put(request, res.clone()).catch(() => {}));
         }
         return res;
-      });
+      } catch {
+        return Response.error();
+      }
     })
   );
 });
