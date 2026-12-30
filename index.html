@@ -1975,7 +1975,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V33//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V34//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -1999,7 +1999,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V33 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V34 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -2648,7 +2648,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         <div class="tool-result">${rows}</div><p>${en?'Backup files contain names in plain text. Keep them private. Calendar exports hide names unless enabled under Reminders.':'Tệp sao lưu có tên riêng, chưa mã hóa. Hãy giữ kín. Tệp lịch ẩn tên trừ khi bật trong mục Nhắc ngày lễ.'}</p>
         <div style="display:flex;gap:8px;margin-top:10px;">
           <button class="mini-btn" id="btnExportAnniv" type="button" style="flex:1;">⬇️ ${en ? "Back up" : "Sao lưu"}</button>
-          <label class="mini-btn" for="annivImportInput" style="flex:1;text-align:center;">⬆️ ${en ? "Restore" : "Phục hồi"}</label>
+          <label class="mini-btn" for="annivImportInput" style="flex:1;display:flex;align-items:center;justify-content:center;">⬆️ ${en ? "Restore" : "Phục hồi"}</label>
           <input type="file" id="annivImportInput" accept="application/json,.json" style="display:none;" />
         </div>
       `);
@@ -2788,7 +2788,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         if (!blob) return;
         const file = new File([blob], `lich-an-vui-${dd}-${mm}-${yy}.png`, { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ files: [file], title: "Lịch An Vui" }); return; } catch {}
+          try { await navigator.share({ files: [file], title: "Lịch An Vui" }); return; } catch (err) { if (err && err.name === "AbortError") return; } /* người dùng hủy thì thôi, không tự tải về */
         }
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
