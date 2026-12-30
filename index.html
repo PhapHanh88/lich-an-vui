@@ -929,6 +929,36 @@ body.dark-mode :is(#rows32 b,.day32 b){color:var(--gold-light)}
 #finder32 input,#finder32 select{min-width:0}
 #finder32{min-width:0}
 </style>
+<style>
+@media screen{
+.steps33{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 8px 0}
+.steps33 .swipe-hint{margin:0;line-height:1.35}
+.steps33 button{flex:none;width:44px;height:44px;font:700 30px/1 Georgia;color:#841627;background:linear-gradient(#fffdf2,#fae3bc);border:1px solid #d6ab61;border-radius:50%;box-shadow:0 2px 0 #b38645;cursor:pointer}
+.steps33 button:active{box-shadow:inset 0 2px 4px #53112255}
+#tearArea{background:linear-gradient(100deg,#681020,#ad2032 18%,#821025 54%,#ac2334 85%,#651021);box-shadow:inset 0 2px 2px #ffad8b99,inset 0 -3px 4px #42010f77,0 4px 0 #58091a,0 13px 22px -5px #51051666;border-color:#8a1626;padding-bottom:14px}
+.tear-header{color:#ffeba7;text-shadow:0 2px 2px #430512;padding-bottom:16px}
+.pin{flex:none;box-shadow:0 0 0 2px #6a1520,0 0 0 3px #ecbe69,0 4px 5px #440515}
+.tear-paper-stack{isolation:isolate;box-shadow:0 2px 0 #baa08b,0 4px 0 #fff7e4,0 6px 0 #b69781,0 8px 0 #f7edda,0 10px 5px #39081277}
+.tear-sheet{background-image:linear-gradient(90deg,#9e653212,transparent 8%,transparent 94%,#a9793720),linear-gradient(#98603a26,transparent 30px);box-shadow:0 2px 5px #4e311f26}
+.tear-header{position:relative;z-index:3}
+.tear-header:before,.tear-header:after{content:"";position:absolute;bottom:-13px;width:8px;height:24px;border-radius:8px;background:linear-gradient(90deg,#6a3914,#d89639 20%,#fff9c8 43%,#efb94c 65%,#673708);box-shadow:inset 0 2px 2px #fff6c099,1px 2px 2px #34091288,0 1px 0 2px #512b1f;pointer-events:none}
+.tear-header:before{left:19%}.tear-header:after{right:19%}
+.big-day-number{text-shadow:0 1px 0 currentColor,0 3px 0 #572c222c,0 6px 9px #572c2230}
+.lotus-emblem{filter:drop-shadow(0 3px 2px #69152744)}
+.card{box-shadow:inset 0 1px 0 #fff5,0 2px 0 #99642640,0 7px 14px #5e212110}
+:is(.pill-btn,.speak-btn,.short32 button,.mini-btn){box-shadow:inset 0 1px 2px #fff8,0 3px 0 #7f4426,0 5px 8px #48121033}
+.cal-table td.selected{box-shadow:inset 0 2px 3px #40081170}
+.lift33{position:absolute!important;margin:0!important;pointer-events:none;z-index:2;backface-visibility:hidden;transform-origin:center top}
+.lift33:after{content:"";position:absolute;inset:0;background:linear-gradient(#45231844,transparent 38%,#fbd68a33 72%,#fff6 92%,#82502833)}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+.depth33 #tearArea{transform:perspective(1200px) rotateX(var(--pitch33,0deg)) rotateY(var(--yaw33,0deg));transition:transform .24s ease-out}
+.depth33 #tearArea.track33{transition:transform .09s linear}
+.depth33 .tear-paper-stack:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at var(--shine33,50%) 30%,#ffde8c29,transparent 60%);opacity:0;transition:opacity .2s}
+.depth33 .track33 .tear-paper-stack:before{opacity:1}
+.depth33 :is(.pill-btn,.speak-btn,.short32 button,.mini-btn):active{transform:perspective(400px) rotateX(-5deg) translateY(3px);box-shadow:inset 0 2px 4px #54192855}
+}
+</style>
 </head>
 <body>
   <div id="petal-container" aria-hidden="true"></div>
@@ -991,7 +1021,7 @@ body.dark-mode :is(#rows32 b,.day32 b){color:var(--gold-light)}
             <div class="proverb" id="proverbText">Muốn sang thì bắc cầu kiều,
 Muốn con hay chữ thì yêu lấy thầy.</div>
 
-            <div class="swipe-hint" id="swipeHintText">Vuốt ngang để đổi ngày</div>
+            <div class="steps33"><button type="button" id="back33" aria-label="Ngày trước">‹</button><div class="swipe-hint" id="swipeHintText">Vuốt ngang để đổi ngày</div><button type="button" id="next33" aria-label="Ngày sau">›</button></div>
           </article>
         </div>
       </section>
@@ -1138,6 +1168,14 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
           <button class="seg-btn" data-scale="1" type="button">Vừa 100%</button>
           <button class="seg-btn" data-scale="1.12" type="button">Lớn 112%</button>
           <button class="seg-btn" data-scale="1.25" type="button">Rất lớn 125%</button><button class="seg-btn" data-scale="1.4" type="button">140%</button>
+        </div>
+      </div>
+
+      <div class="opt-group">
+        <span class="opt-label" id="optDepthLabel">Chuyển động 3D</span>
+        <div class="seg-row two">
+          <button class="seg-btn" data-depth="on" type="button">Bật</button>
+          <button class="seg-btn" data-depth="off" type="button">Tắt</button>
         </div>
       </div>
 
@@ -1468,6 +1506,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       lang: localStorage.getItem("lav_lang") === "en" ? "en" : "vi",
       voice: localStorage.getItem("lav_voice") || "male",
       scale: localStorage.getItem("lav_scale") || "1",
+      depth: localStorage.getItem("lav_depth") || "on",
       petals: localStorage.getItem("lav_petals") || "on",
       theme: localStorage.getItem("lav_theme") || "light",
       clock: localStorage.getItem("lav_clock") || "12",
@@ -1486,6 +1525,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     }
 
     function applyPrefs() {
+      document.body.classList.toggle("depth33",prefs.depth==="on");
+      document.querySelectorAll("[data-depth]").forEach(b=>{
+        b.classList.toggle("active",b.dataset.depth===prefs.depth);
+        b.setAttribute("aria-pressed",String(b.dataset.depth===prefs.depth));
+      });
       document.documentElement.lang = prefs.lang === "en" ? "en" : "vi";
       document.documentElement.style.setProperty("--font-scale", prefs.scale);
       document.body.classList.toggle("dark-mode", prefs.theme === "dark");
@@ -1931,7 +1975,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V32//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V33//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -1955,7 +1999,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V32 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V33 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -2083,6 +2127,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.querySelector('.seg-btn[data-scale="1.12"]').textContent = en ? "Large 112%" : "Lớn 112%";
       document.querySelector('.seg-btn[data-scale="1.25"]').textContent = en ? "X-Large 125%" : "Rất lớn 125%";
       document.querySelector('.seg-btn[data-scale="1.4"]').textContent=en?'Largest 140%':'Chữ to 140%';
+      document.getElementById("back33").ariaLabel=en?"Previous day":"Ngày trước";
+      document.getElementById("next33").ariaLabel=en?"Next day":"Ngày sau";
+      document.getElementById("optDepthLabel").textContent = en ? "3D motion" : "Chuyển động 3D";
+      document.querySelector('.seg-btn[data-depth="on"]').textContent = en ? "On" : "Bật";
+      document.querySelector('.seg-btn[data-depth="off"]').textContent = en ? "Off" : "Tắt";
       document.getElementById("optPetalLabel").textContent = en ? "Falling Lotus Effect" : "Hiệu ứng hoa sen rơi";
       document.querySelector('.seg-btn[data-petals="on"]').textContent = en ? "On" : "Bật";
       document.querySelector('.seg-btn[data-petals="off"]').textContent = en ? "Off" : "Tắt";
@@ -2312,19 +2361,45 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       renderMonthHolidays();
     }
 
+    const reduced33=matchMedia('(prefers-reduced-motion: reduce)');
+    const moving33=()=>prefs.depth==='on'&&!reduced33.matches;
+    let old33,anim33;
+    function stop33(){
+      if(anim33)anim33.cancel();
+      if(old33)old33.remove();
+      anim33=old33=null;
+    }
+    function capture33(){
+      stop33();
+      const sheet=document.getElementById('tearSheet');
+      if(!moving33()||!sheet.animate||sheet.getBoundingClientRect().bottom<0)return;
+      old33=sheet.cloneNode(true);
+      old33.removeAttribute('id');
+      old33.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+      old33.setAttribute('aria-hidden','true');old33.inert=true;
+      old33.className='tear-sheet lift33';
+      Object.assign(old33.style,{width:sheet.offsetWidth+'px',height:sheet.offsetHeight+'px',left:sheet.offsetLeft+'px',top:sheet.offsetTop+'px'});
+    }
+    function turn33(forward){
+      if(!old33)return;
+      const sheet=document.getElementById('tearSheet');
+      sheet.parentNode.append(old33);
+      const flat={transformOrigin:'center top',transform:'perspective(1400px) rotateX(0deg)',opacity:1};
+      const up={transformOrigin:'center top',transform:'perspective(1400px) rotateX(-89deg)',opacity:1};
+      const mid={transformOrigin:'center top',transform:'perspective(1400px) rotateX(-38deg)',opacity:1};
+      const target=forward?old33:sheet;
+      if(!forward)old33.style.zIndex='-1';
+      anim33=target.animate(forward?[flat,mid,up]:[up,mid,flat],{duration:380,easing:'cubic-bezier(.22,.54,.36,1)'});
+      anim33.onfinish=stop33;
+    }
     function changeDay(delta, axis = "x") {
       if(!valid32(new Date(currentDate.getFullYear(),currentDate.getMonth(),currentDate.getDate()+delta)))return;
+      capture33();
       currentDate.setDate(currentDate.getDate() + delta);
       viewYear = currentDate.getFullYear();
       viewMonth = currentDate.getMonth();
       renderAll();
-      const sheet = document.getElementById("tearSheet");
-      if (sheet) {
-        sheet.classList.remove("flip-next", "flip-prev", "flip-up", "flip-down");
-        void sheet.offsetWidth;
-        if (axis === "y") sheet.classList.add(delta >= 0 ? "flip-up" : "flip-down");
-        else sheet.classList.add(delta >= 0 ? "flip-next" : "flip-prev");
-      }
+      turn33(delta>0);
     }
 
     function initPetals() {
@@ -2769,6 +2844,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     /* Điều hướng ngày & tháng */
     document.getElementById("btnToday").addEventListener("click", () => {
+      stop33();
       const now = nowTz();
       currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       viewYear = currentDate.getFullYear();
@@ -2835,13 +2911,38 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     let startX = null, startY = null;
     const tearArea = document.getElementById("tearArea");
+    let origin33=null, raf33=0;
+    function rest33(){
+      origin33=null;cancelAnimationFrame(raf33);
+      tearArea.classList.remove('track33');
+      for(const key of ['--yaw33','--pitch33','--shine33'])tearArea.style.removeProperty(key);
+    }
+    function tilt33(e){
+      if(!moving33()||!e.isPrimary||e.target.closest("button"))return;
+      if(e.type==='pointerdown')origin33=[e.clientX,e.clientY];
+      if(e.pointerType!=='mouse'&&!origin33)return;
+      if(origin33&&Math.abs(e.clientY-origin33[1])>Math.abs(e.clientX-origin33[0])+7)return rest33();
+      cancelAnimationFrame(raf33);
+      raf33=requestAnimationFrame(()=>{
+        const r=tearArea.getBoundingClientRect();
+        const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+        tearArea.classList.add('track33');
+        tearArea.style.setProperty('--yaw33',(x-.5)*5+'deg');
+        tearArea.style.setProperty('--pitch33',(.5-y)*3+'deg');
+        tearArea.style.setProperty('--shine33',x*100+'%');
+      });
+    }
+    for(const type of ['pointermove','pointerdown'])tearArea.addEventListener(type,tilt33,{passive:true});
+    for(const type of ['pointerleave','pointerup','pointercancel'])tearArea.addEventListener(type,rest33,{passive:true});
+    window.addEventListener('scroll',rest33,{passive:true});
+    reduced33.addEventListener('change',()=>{rest33();stop33()});
     tearArea.addEventListener("touchstart", (e) => {
       if (e.target.closest("button") || e.touches.length !== 1) { startX = null; startY = null; return; }
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
     }, { passive: true });
     tearArea.addEventListener("touchmove", (e) => {
-      if (startX === null || startY === null || e.touches.length !== 1) return;
+      if(e.touches.length!==1){startX=startY=null;return} if(startX===null||startY===null)return;
       const dx = e.touches[0].clientX - startX;
       const dy = e.touches[0].clientY - startY;
       if (Math.abs(dx)>10 && Math.abs(dx)>Math.abs(dy) && e.cancelable) e.preventDefault();
@@ -2863,8 +2964,10 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       if (document.querySelector(".modal-backdrop.open") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
       if (e.key === "ArrowRight") changeDay(1); else if (e.key === "ArrowLeft") changeDay(-1);
     });
+    document.getElementById('back33').onclick=()=>changeDay(-1);
+    document.getElementById('next33').onclick=()=>changeDay(1);
     let mouseX = null;
-    tearArea.addEventListener("pointerdown", (e) => { mouseX = e.pointerType === "mouse" ? e.clientX : null; });
+    tearArea.addEventListener("pointerdown", (e) => { mouseX = !e.target.closest("button") && e.pointerType === "mouse" ? e.clientX : null; });
     window.addEventListener("pointerup", (e) => {
       if (mouseX === null) return;
       const dx = e.clientX - mouseX; mouseX = null;
@@ -2909,6 +3012,9 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     });
     document.querySelectorAll(".seg-btn[data-scale]").forEach(btn => btn.onclick = () => {
       prefs.scale = btn.dataset.scale; localStorage.setItem("lav_scale", prefs.scale); applyPrefs(); updateSwipeMode();
+    });
+    document.querySelectorAll(".seg-btn[data-depth]").forEach(btn => btn.onclick = () => {
+      prefs.depth = btn.dataset.depth; localStorage.setItem("lav_depth", prefs.depth); rest33(); stop33(); applyPrefs();
     });
     document.querySelectorAll(".seg-btn[data-petals]").forEach(btn => btn.onclick = () => {
       prefs.petals = btn.dataset.petals; localStorage.setItem("lav_petals", prefs.petals); applyPrefs();
