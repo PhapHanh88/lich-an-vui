@@ -7,7 +7,10 @@ const colors=[
  ['Biển xanh','Ocean','205d94','163753','f2f8ff','d2e4f8'],
  ['Trăng tím','Violet','65468d','382956','faf5ff','e6dbf4'],
  ['Mực tàu','Ink','3a414d','171c29','faf8ef','e4dfd3'],
- ['Nắng thu','Amber','8d5117','532f12','fff9e5','f6e2b7']]
+ ['Nắng thu','Amber','8d5117','532f12','fff9e5','f6e2b7'],['Con giáp','Zodiac','bd101a','800518','fffdf4','ffd779'],...[
+ ['Phúc','Blessings','phuc'],['Lộc','Prosperity','loc'],['Tài','Wealth','tai'],
+ ['Phúc Lộc Tài','Blessings, Prosperity & Wealth','trio'],['Phúc vàng','Golden Blessings','gold'],['Thuyền vàng','Golden Ship','ship']
+].map(([vi,en,key])=>[vi,en,'bd101a','800518','fffdf4','ffd779',key+'.webp'])]
 const names=[['Sen','Lotus'],['Mai','Apricot'],['Trúc','Bamboo'],['Sơn thủy','Peaks'],['Trăng','Moon'],['Én','Swallow']]
 const shapes=[
  '<path d="M24 35Q9 24 24 6Q39 24 24 35ZM24 36Q5 35 5 15Q21 18 24 36Q43 35 43 15Q27 18 24 36ZM3 29Q9 46 24 38Q39 46 45 29"/>',
@@ -23,9 +26,33 @@ function put(k,v){
  try{localStorage.setItem('av39.'+k,JSON.stringify(v));$('err39').textContent='';return true}
  catch{$('err39').textContent=t('Không lưu được. Kiểm tra dung lượng và quyền lưu trên thiết bị.','Could not save. Check device storage and permissions.');return false}
 }
-let [c,s]=get('design',[0,0]),now=nowTz(),year=now.getFullYear(),month=now.getMonth()
+let [c,s]=get('design',[6,0]),now=nowTz(),year=now.getFullYear(),month=now.getMonth()
+window.caption46=()=>{
+ const label=t('Đổi mẫu','Designs')
+ $('tearMotto').textContent=t('VẠN SỰ NHƯ Ý',c>=7?colors[c][1]:'PEACE & PROSPERITY')
+ $('choose46').querySelector('.chooseLabel46').textContent=label+' ▾'
+ $('choose46').setAttribute('aria-label',label+' · '+t(...colors[c]))
+}
+function gallery46(){
+ return '<div class="gallery46">'+colors.slice(7).map(([vi,en,,,,,src],i)=>
+ '<button type="button" data-c="'+(7+i)+'" aria-pressed="'+(c===7+i)+'"><img alt="" src="'+src+'"><span>'+t(vi,en)+'</span></button>').join('')+
+ '<button type="button" data-c="6" aria-pressed="'+(c===6)+'">'+t('Con giáp 4D theo năm âm lịch','4D lunar zodiac')+'</button></div>'
+}
+$('choose46').onclick=()=>{
+ openTool(t('Chọn mẫu lịch','Choose a design'),gallery46())
+ toolBody.querySelectorAll('[data-c]').forEach(btn=>btn.onclick=()=>{
+  c=+btn.dataset.c;paint();put('design',[c,s]);closeToolModal()
+ })
+}
 function paint(){
  const b=document.body
+ b.classList.toggle('festive45',c>=6);b.classList.toggle('blessing45',c>=7)
+ window.caption46()
+ if(c>=7){
+   const img=$('design46')
+   img.alt=t(...colors[c])
+   if(img.getAttribute('src')!==colors[c][6])img.src=colors[c][6]
+ }
  b.classList.toggle('ink39',c!==0)
  ;['ink','deep','paper','wash'].forEach((k,j)=>b.style.setProperty('--'+k+'39','#'+colors[c][2+j]))
  document.querySelector('#tearSheet .lotus-emblem').innerHTML=icon(s)
@@ -104,9 +131,9 @@ function board(){
 }
 function init(){
  const opened=[...root.querySelectorAll('details')].map(x=>x.open)
- root.innerHTML='<details><summary>'+svg('<circle cx="24" cy="24" r="17"/><path d="M24 7V41M7 24H41M12 12L36 36M12 36L36 12"/><circle cx="24" cy="24" r="8"/>')+t('Màu sắc và họa tiết','Colors and motifs')+'</summary><div class="panel39"><div class="preview39" id="preview39"></div><h3>'+t('Màu tờ lịch','Calendar colors')+'</h3><div class="grid39">'+colors.map(([a,b,p,q,r],j)=>'<button data-c="'+j+'"><span class="sw39" style="background:linear-gradient(120deg,#'+q+',#'+p+' 60%,#'+r+' 61%)"></span>'+t(a,b)+'</button>').join('')+'</div><h3>'+t('Họa tiết','Motifs')+'</h3><div class="grid39">'+names.map((x,j)=>'<button data-s="'+j+'">'+icon(j)+t(...x)+'</button>').join('')+'</div></div></details><details><summary>'+icon(3)+t('Ước nguyện và thói quen','Vision board and habits')+'</summary><div class="panel39" id="board39"></div></details><div role="alert" id="err39"></div>'
+ root.innerHTML='<details><summary>'+svg('<circle cx="24" cy="24" r="17"/><path d="M24 7V41M7 24H41M12 12L36 36M12 36L36 12"/><circle cx="24" cy="24" r="8"/>')+t('Màu sắc và họa tiết','Colors and motifs')+'</summary><div class="panel39">'+gallery46()+'<div class="preview39" id="preview39"></div><h3>'+t('Màu tờ lịch','Calendar colors')+'</h3><div class="grid39">'+colors.slice(0,6).map(([a,b,p,q,r],j)=>'<button data-c="'+j+'"><span class="sw39" style="background:linear-gradient(120deg,#'+q+',#'+p+' 60%,#'+r+' 61%)"></span>'+t(a,b)+'</button>').join('')+'</div><h3>'+t('Họa tiết','Motifs')+'</h3><div class="grid39">'+names.map((x,j)=>'<button data-s="'+j+'">'+icon(j)+t(...x)+'</button>').join('')+'</div></div></details><details><summary>'+icon(3)+t('Ước nguyện và thói quen','Vision board and habits')+'</summary><div class="panel39" id="board39"></div></details><div role="alert" id="err39"></div>'
  root.querySelectorAll('details').forEach((x,i)=>x.open=!!opened[i])
- root.querySelectorAll('[data-c],[data-s]').forEach(b=>b.onclick=()=>{c=+(b.dataset.c??c);s=+(b.dataset.s??s);paint();put('design',[c,s])})
+ root.querySelectorAll('[data-c],[data-s]').forEach(b=>b.onclick=()=>{c=+(b.dataset.c??c);s=+(b.dataset.s??s);paint();put('design',[c,s]);if(c>=6&&b.dataset.c)$('tearArea').scrollIntoView({block:'center'})})
  paint();board()
 }
 init()
@@ -139,7 +166,7 @@ window.vision44={
    if(!key44.test(k))continue
    const old=get(k,null)
    if(k==='design'){
-    if(!old&&Array.isArray(v)&&v.length===2&&v.every(n=>Number.isInteger(n)&&n>=0&&n<6))list.push([k,v])
+    if(!old&&Array.isArray(v)&&v.length===2&&v.every((n,i)=>Number.isInteger(n)&&n>=0&&n<(i?names:colors).length))list.push([k,v])
    }else if(k.includes('.photo')){
     if(!old&&typeof v==='string'&&v.length<600000&&/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v))list.push([k,v])
    }else{
@@ -157,7 +184,7 @@ window.vision44={
  restore(list){
   let ok=true
   for(const [k,v] of list)if(!put(k,v)){ok=false;break}
-  ;[c,s]=get('design',[0,0]);paint();board()
+  ;[c,s]=get('design',[6,0]);paint();board()
   return ok
  }
 }

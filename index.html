@@ -1007,9 +1007,10 @@ td.selected .heart40{color:#fff}
     <div class="col-left">
       <!-- Tờ lịch xé cổ điển -->
       <section class="tear-card-wrap" id="tearArea">
+        <div class="phuc45"><img id="design46" alt=""><canvas id="zodiac45" role="img" width="1200" height="400"></canvas><div class="relief45" aria-hidden="true"><div><canvas width="496" height="380" id="coin45"></canvas></div></div></div>
         <div class="tear-header">
           <span class="pin" aria-hidden="true"></span>
-          <span id="tearMotto">VẠN SỰ NHƯ Ý</span>
+          <button type="button" id="choose46" aria-haspopup="dialog"><span id="tearMotto">VẠN SỰ NHƯ Ý</span><span class="chooseLabel46"></span></button>
           <span class="pin" aria-hidden="true"></span>
         </div>
 
@@ -1374,7 +1375,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     const CAN = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
     const CHI = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
     const CAN_EN = ["Jia", "Yi", "Bing", "Ding", "Wu", "Ji", "Geng", "Xin", "Ren", "Gui"];
-    const CHI_EN = ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"];
+    const CHI_EN = ["Rat", "Ox", "Tiger", "Cat", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"];
     const WD_VI = ["CHỦ NHẬT", "THỨ HAI", "THỨ BA", "THỨ TƯ", "THỨ NĂM", "THỨ SÁU", "THỨ BẢY"];
     const WD_EN = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
     const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -1717,7 +1718,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       trad('7-1',[-2,-1,0,1,2].map(j=>turn(22*j,oval(24,16,5,10,j%2?l:g),24,25)).join('')+bowl(u));
       trad('7-1',path('M16 42V6M16 8Q35 4 39 14M31 12V26',n,t,3)+path('M17 13H31L25 18L31 23H17Z',r)+dot(32,27,5,a),1);
       trad('10-1',path('M5 17Q24 32 43 17L35 36H13Z',a)+oval(24,20,11,8,q)+path('M18 28H30',n,o,2));
-      trad('15-1',oval(24,22,17,14,r)+oval(24,22,9,14,o)+oval(24,22,4,14,a)+box(16,5,16,5,t)+box(16,34,16,4,t)+path('M21 38V43M24 38V44M27 38V43',n,r,2));
+      trad('15-1',oval(24,22,17,14,r)+oval(24,22,9,14,o)+oval(24,22,4,14,a)+box(16,5,16,5,t)+box(16,34,16,4,t)+path('M21 38V43M24 38V46M27 38V43',n,r,2));
       trad('2-2',path('M4 36L16 14L27 27L34 19L44 36Z',g)+dot(29,11,6,a)+path('M8 37H40M14 41H34',n,t,3));
       trad('10-3',gate);
       trad('24-6',path('M10 41L30 10',n,t,4)+path('M21 19L30 6Q32 13 40 9Q40 26 25 29Z',g)+path('M15 19L26 26M18 23L9 29',n,r,3));
@@ -2153,7 +2154,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V44//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V46//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -2177,7 +2178,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V44 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V46 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -2245,6 +2246,38 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       }
     }
     document.getElementById('tradPanel').ontoggle=renderTrad;
+    const banner45=document.getElementById('zodiac45');
+    const art45=['phuc.webp','animals.webp'].map(src=>{
+      const img=new Image();
+      img.onload=()=>paint45(Number(banner45.dataset.year));
+      img.src=src;
+      return img;
+    });
+    function paint45(year){
+      if(!Number.isInteger(year))return;
+      const i=(year+8)%12;
+      banner45.dataset.year=year;
+      banner45.setAttribute('aria-label',getCanChiYear(year));
+      if(!art45.every(img=>img.naturalWidth))return;
+      const ctx=banner45.getContext('2d'),[frame,animals]=art45;
+      ctx.drawImage(frame,0,0,1200,400);
+      const gold=ctx.createLinearGradient(0,0,0,400);
+      ['#fff79f','#dc8210','#ffed74','#fffad7','#d98a24','#fff595'].forEach((v,j)=>gold.addColorStop(j/5,v));
+      ctx.save();
+      ctx.beginPath();
+      for(const [x,y] of [[449,10],[751,10],[848,110],[848,290],[751,390],[449,390],[352,290],[352,110]])ctx.lineTo(x,y);
+      ctx.closePath();
+      ctx.fillStyle='#740006';ctx.fill();
+      ctx.clip();
+      const w=animals.naturalWidth/4,h=animals.naturalHeight/3;
+      const row=Math.floor(i/4), y=[0,141,289,440];
+      ctx.drawImage(animals,(i%4)*w,y[row]*h/150,w,(y[row+1]-y[row])*h/150,389,27,422,346);
+      ctx.strokeStyle=gold;ctx.lineWidth=24;ctx.stroke();
+      ctx.strokeStyle='#712609';ctx.lineWidth=10;ctx.stroke();
+      ctx.strokeStyle='#ffda67';ctx.lineWidth=5;ctx.stroke();
+      ctx.restore();
+      document.getElementById("coin45").getContext("2d").drawImage(banner45,352,10,496,380,0,0,496,380);
+    }
     function renderAll() {
       const saved=pinned(currentDate),eng=prefs.lang==='en';
       document.getElementById('pin40').textContent=saved?(eng?'♥ Edit date':'♥ Sửa ghi chú'):(eng?'♡ Save date':'♡ Đánh dấu');
@@ -2306,7 +2339,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById("rem32").textContent=en?'Reminders':'Nhắc trước';
       document.getElementById("btnToday").textContent = en ? "Today" : "Hôm nay";
       document.getElementById("btnMore").textContent = en ? "More" : "Khác";
-      document.getElementById("tearMotto").textContent = en ? "PEACE & PROSPERITY" : "VẠN SỰ NHƯ Ý";
+      if(window.caption46)window.caption46();else document.getElementById("tearMotto").textContent = en ? "PEACE & PROSPERITY" : "VẠN SỰ NHƯ Ý";
       document.getElementById("lunarLabel").textContent = en ? "Lunar" : "Âm lịch";
       if (activeSpeakKey !== "daily") {
         document.getElementById("speakIcon").textContent = "🔊";
@@ -2370,6 +2403,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         hBadge.classList.remove("visible");
       }
 
+      paint45(lunar.year);
       document.getElementById("lunarYearCanChi").textContent = getCanChiYear(lunar.year);
       document.getElementById("lunarDay").textContent = lunar.day;
       document.getElementById("lunarMonthText").textContent = en
@@ -3001,18 +3035,30 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const lunar = convertSolar2Lunar(dd, mm, yy, 7);
       const redDay = isLotusRedDay(currentDate, lunar);
       const canvas = document.createElement("canvas");
-      canvas.width = 720; canvas.height = 960;
+      const custom46=document.body.classList.contains('blessing45');
+      const full45=document.body.classList.contains('festive45');
+      const chosen46=custom46?document.getElementById('design46'):banner45;
+      if(full45 && (custom46?!chosen46.naturalWidth:!art45.every(img=>img.naturalWidth))){
+        showToast(en?'Image loading. Please try again.':'Đang tải hình, vui lòng thử lại.');return;
+      }
+      canvas.width = 720; canvas.height = full45?1200:960;
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#7d1122"; ctx.fillRect(0, 0, 720, 960);
+      if(full45){
+        ctx.drawImage(chosen46,0,0,720,240);
+        ctx.translate(0,240);
+      }
+      ctx.fillStyle = full45?"#b70811":"#7d1122"; ctx.fillRect(0, 0, 720, 960);
+      if(full45){ctx.strokeStyle='#ffc638';ctx.lineWidth=8;ctx.strokeRect(4,-236,712,1192)}
       ctx.fillStyle = "#fffdf6"; ctx.fillRect(28, 92, 664, 840);
       ctx.strokeStyle = "#b85d63"; ctx.lineWidth = 4; ctx.strokeRect(36, 100, 648, 824);
       ctx.fillStyle = "#fff3da"; ctx.textAlign = "center";
       ctx.font = `bold ${en ? 25 : 30}px Georgia, serif`;
-      ctx.fillText(en ? "AN VUI CALENDAR • PEACE & PROSPERITY" : "LỊCH AN VUI • VẠN SỰ NHƯ Ý", 360, 58);
+      ctx.fillText(en ? "AN VUI CALENDAR • "+document.getElementById("tearMotto").textContent : "LỊCH AN VUI • VẠN SỰ NHƯ Ý", 360, 58,680);
       ctx.fillStyle = "#7d1122"; ctx.font = "bold 34px Georgia, serif";
       ctx.fillText(en ? `${MONTHS_EN[mm - 1]} ${yy}` : `Tháng ${mm} năm ${yy}`, 360, 160);
-      ctx.fillStyle = redDay ? "#b81d33" : "#1b7a3d"; ctx.font = "900 230px Georgia, serif";
+      ctx.fillStyle = full45 ? "#ce0816" : redDay ? "#b81d33" : "#1b7a3d"; ctx.font = "900 230px Georgia, serif";
       ctx.fillText(String(dd), 360, 400);
+      if(full45)ctx.fillStyle="#006451";
       ctx.font = "bold 40px Georgia, serif";
       ctx.fillText(en ? WD_EN[currentDate.getDay()] : WD_VI[currentDate.getDay()], 360, 470);
       ctx.fillStyle = "#2c1e18"; ctx.font = "bold 30px Georgia, serif";
