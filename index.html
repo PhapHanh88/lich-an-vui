@@ -2134,7 +2134,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V41.2//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V42//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -2158,7 +2158,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V41.2 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V42 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -2575,10 +2575,10 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       sheet.parentNode.append(old33);
       const flat={transformOrigin:'center top',transform:'perspective(1400px) rotateX(0deg)',opacity:1};
       const up={transformOrigin:'center top',transform:'perspective(1400px) rotateX(-89deg)',opacity:1};
-      const mid={transformOrigin:'center top',transform:'perspective(1400px) rotateX(-38deg)',opacity:1};
+      const mid={transformOrigin:'center top',transform:'perspective(1400px) rotateX(-38deg) rotateZ(-1deg)',opacity:1};
       const target=forward?old33:sheet;
       if(!forward)old33.style.zIndex='-1';
-      anim33=target.animate(forward?[flat,mid,up]:[up,mid,flat],{duration:380,easing:'cubic-bezier(.22,.54,.36,1)'});
+      anim33=target.animate(forward?[flat,mid,up]:[up,mid,flat],{duration:420,easing:'cubic-bezier(.22,.54,.36,1)'});
       anim33.onfinish=stop33;
     }
     function changeDay(delta, axis = "x") {

@@ -29,6 +29,7 @@ function paint(){
  b.classList.toggle('ink39',c!==0)
  ;['ink','deep','paper','wash'].forEach((k,j)=>b.style.setProperty('--'+k+'39','#'+colors[c][2+j]))
  document.querySelector('#tearSheet .lotus-emblem').innerHTML=icon(s)
+ document.querySelector("#tearSheet .lotus-emblem").classList.toggle("sen42",s===0)
  const d=currentDate
  $('preview39').innerHTML=icon(s)+'<div>'+d.getFullYear()+' · '+d.toLocaleDateString(t('vi-VN','en-US'),{month:'long'})+'<b>'+d.getDate()+'</b>'+d.toLocaleDateString(t('vi-VN','en-US'),{weekday:'long'})+'</div>'+icon(s)
  root.querySelectorAll('[data-c],[data-s]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.c!==undefined?+el.dataset.c===c:+el.dataset.s===s)))
