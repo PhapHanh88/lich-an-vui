@@ -1742,7 +1742,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       if(lun)add(lun.vi,lun.en,['9-1','23-3','7-7','9-9'].includes(k)?'tieu':['3-3','23-12'].includes(k)?'viet':'rite');
       if(!l.leap)for(const row of customs[k]||[])add(...row);
       const via=viaFor(l);
-      if(via)add(via[0],via[1],'via');
+      if(via){
+        const same=out.find(row=>row.vi===via[0]);
+        if(same){same.also=same.group;same.group='via'}
+        else add(via[0],via[1],'via')
+      }
       const solar=SOLAR_HOLIDAYS[d+'-'+m];
       if(solar)add(solar.vi,solar.en,'other');
       const us=(vi,en)=>add(vi,en,'us');
@@ -2029,11 +2033,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
     function clean29(x){
       if(!x||typeof x.name!=='string'||!['solar','lunar'].includes(x.type))return null;
-      const name=x.name.trim(),day=Number(x.day),month=Number(x.month),type=x.type;
+      const name=x.name.trim().replace(/\s+/g,' '),day=Number(x.day),month=Number(x.month),type=x.type;
       if(!name||name.length>50||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(day)||day<1||day>(type==='lunar'?30:new Date(2024,month,0).getDate()))return null;
       return {name,day,month,type};
     }
-    function same29(a,b){return a.day==b.day&&a.month==b.month&&a.type===b.type&&a.name.trim().normalize().toLowerCase()===b.name.trim().normalize().toLowerCase()}
+    function same29(a,b){return a.day==b.day&&a.month==b.month&&a.type===b.type&&a.name.trim().normalize().toLowerCase().replace(/\s+/g,' ')===b.name.trim().normalize().toLowerCase().replace(/\s+/g,' ')}
     function names29On(){return document.getElementById('names29').checked}
     function familyLabel29(lang){return lang==='en'?'Family date':'Ngày gia đình'}
     function plan29(now,en){
@@ -2081,7 +2085,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const arr=[],family=options.includes('family')?loadAnnivs():[];
       for(let d=new Date(start);d<end;d.setDate(d.getDate()+1)){
         const l=convertSolar2Lunar(d.getDate(),d.getMonth()+1,d.getFullYear());
-        const items=uniqueDates(specialDates(d,l).filter(a=>includeGroup(a.group,options))),names=items.map(a=>a[lang]);
+        const items=uniqueDates(specialDates(d,l).filter(a=>includeGroup(a.group,options)||(a.also&&includeGroup(a.also,options)))),names=items.map(a=>a[lang]);
         const named=l.leap?null:l.day===1&&l.month===1?LUNAR_HOLIDAYS['1-1'][lang]:l.day===15&&l.month===4?VIA['15-4'][Number(lang==='en')]:null;
         if(options.includes('fast')&&[1,15].includes(l.day)&&!names.includes(named))names.push(lang==='vi'?(l.day===1?'Mùng 1':'Rằm')+' tháng '+l.month+(l.leap?' nhuận':''):'Lunar '+l.month+'/'+l.day+(l.leap?' (leap)':''));
         for(const a of family)if(annivMatches(a,d,l))names.push(hideNames?familyLabel29(lang):a.name);
@@ -2099,7 +2103,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V38//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V38.1//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -2123,7 +2127,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V38 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V38.1 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -2799,6 +2803,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
           renderAnnivModal();
           if (gone) showToast(en ? `Deleted: ${gone.name}` : `Đã xóa: ${gone.name}`, en ? "Undo" : "Hoàn tác", () => {
             const back = loadAnnivs();
+            if(back.some(a=>same29(a,gone)))return;
             back.splice(Math.min(at, back.length), 0, gone);
         if(!saveAnnivs(back))return;
             renderAll();
@@ -3317,10 +3322,11 @@ function holiday(t){
    }
   }
   const keys=[...list.keys()];
-  if(m===12&&d===31&&t.getHours()>=18)keys.unshift('Tết Dương lịch');
+  if(m===12&&d===31&&t.getHours()>=18&&!keys.includes('Tết Dương lịch'))keys.unshift('Tết Dương lịch');
   if(!keys.length)return;
   if(keys.includes(VIA['15-7'][0]))keys.sort((a,b)=>Number(b===VIA['15-7'][0])-Number(a===VIA['15-7'][0]));
-  return [style38(keys[0]),keys,keys.map(k=>k===LUNAR_HOLIDAYS['30-12'].vi&&t.getHours()<18?'scatter':style38(k))]
+  const styles=keys.map(k=>k===LUNAR_HOLIDAYS['30-12'].vi&&t.getHours()<18?'scatter':style38(k));
+  return [styles[0],keys,styles]
  }
  if(m===1&&d===1||m===12&&d===31&&t.getHours()>=18)return 'western';
  const start=wat?({})[y]:khSongkranDay(y);
@@ -3715,7 +3721,8 @@ function mount(){
  if(av){
   const s=add('select','');s.setAttribute('aria-label',tr('Lịch cho hiệu ứng','Calendar for effects'));
   for(const [v,label] of [['both',tr('Âm lịch Hoa và Việt','Chinese and Vietnamese')],['vn',tr('Âm lịch Việt','Vietnamese lunar')],['cn',tr('Âm lịch Hoa','Chinese lunar')]])s.add(new Option(label,v));
-  s.value=mode;s.onchange=()=>{mode=s.value;save('mode',mode);stop()}
+  s.value=mode;s.onchange=()=>{mode=s.value;save('mode',mode);stop();schedule()};
+  add('small',tr('Tùy chọn này chỉ đổi hiệu ứng. Ngày trên lịch và lời nhắc theo âm lịch Việt.','This setting only changes effects. Dates and reminders use the Vietnamese lunar calendar.')).style.display='block'
  }
  if(motion.matches)add('p',tr('Thiết bị đang giảm chuyển động.','Reduced motion is on.','បានកាត់បន្ថយចលនា។'));
  else{
@@ -3741,7 +3748,7 @@ function mount(){
    }
    for(const [key,e] of dates){
     const b=document.createElement('button');b.type='button';b.style.cssText='display:block;color:#69221b;background:none;border:0;border-bottom:1px solid #cfb27b;width:100%;min-height:48px;font:inherit;padding:6px 0';
-    b.innerHTML=art38.rows([e]);b.onclick=()=>play([style38(key),key.startsWith('Thanh Minh')?[]:[key]]);gallery.append(b)
+    b.innerHTML=art38.rows([e]);b.disabled=motion.matches;b.onclick=()=>play([style38(key),key.startsWith('Thanh Minh')?[]:[key]]);gallery.append(b)
    }
   }
  }
@@ -3753,7 +3760,9 @@ function mount(){
 function check(){
  mount();if(locked()||document.hidden||motion.matches){stop();return}
  if(!on)return;
- const t=now(),event=holiday(t),k=t.toDateString()+'-'+(Array.isArray(event)?event[0]:event);
+ const t=now(),event=holiday(t);
+ if(!event)return;
+ const k=t.toDateString()+'-'+event[2].join(',');
  if(seen===k||!event)return;
  try{if(sessionStorage.getItem(app+'.festSeen')===k){seen=k;return}sessionStorage.setItem(app+'.festSeen',k)}catch{}
  seen=k;play(event)

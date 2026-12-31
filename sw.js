@@ -1,4 +1,4 @@
-const CACHE_NAME='lich-an-vui-v38';
+const CACHE_NAME='lich-an-vui-v38-1';
 const urls=['./','./index.html','./proverbs.js','./manifest.json','./icon.jpeg','./icon-192.jpeg','./icon-maskable.jpeg'];
 const assets=new Set(urls.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',event=>{
