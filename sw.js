@@ -1,5 +1,5 @@
-const CACHE_NAME='lich-an-vui-v38-1';
-const urls=['./','./index.html','./proverbs.js','./manifest.json','./icon.jpeg','./icon-192.jpeg','./icon-maskable.jpeg'];
+const CACHE_NAME='lich-an-vui-v39-1';
+const urls=['./','./index.html','./personal.js','./personal.css','./proverbs.js','./manifest.json','./icon.jpeg','./icon-192.jpeg','./icon-maskable.jpeg'];
 const assets=new Set(urls.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})))));

@@ -980,7 +980,7 @@ body.dark-mode :is(#rows32 b,.day32 b){color:var(--gold-light)}
 :is(#viaList,#tradList) button>.mark38{float:left;margin:2px 10px 4px 0;width:42px!important;height:42px!important}
 :is(#viaList,#tradList) button{display:flow-root;text-align:left}
 #monthHolList .upcoming-item>span:first-child{min-width:0}
-</style></head>
+</style><link rel="stylesheet" href="personal.css"></head>
 <body>
   <div id="petal-container" aria-hidden="true"></div>
   <div id="offlineBar" role="status">Đang ngoại tuyến — lịch vẫn dùng được bình thường</div>
@@ -1060,6 +1060,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       </div>
 
       <div class="short32"><button type="button" id="find32">Tìm ngày lễ</button><button type="button" id="rem32">Nhắc trước</button></div>
+      <section id="life39"></section>
       <!-- Khung MÙNG 1 & RẰM · NGÀY ĂN CHAY KẾ TIẾP -->
       <section class="card">
         <div class="fasting-title" id="fastingTitle">Mùng 1 &amp; Rằm · Ngày ăn chay kế tiếp</div>
@@ -2103,7 +2104,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V38.1//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V39.1//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -2127,7 +2128,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V38.1 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V39.1 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -3776,5 +3777,6 @@ if(ts)new MutationObserver(schedule).observe(document.body,{attributes:true,attr
 setInterval(check,15000);schedule();
 })();
 </script>
+<script src="personal.js"></script>
 </body>
 </html>

@@ -1,0 +1,117 @@
+(()=>{
+'use strict'
+const $=id=>document.getElementById(id),root=$('life39'),t=(vi,en)=>prefs.lang==='en'?en:vi
+const colors=[
+ ['An Vui','An Vui','92152a','681020','fffdf6','f5e2dc'],
+ ['Đào xuân','Peach','a54032','732220','fff3ec','f4d9cc'],
+ ['Biển xanh','Ocean','205d94','163753','f2f8ff','d2e4f8'],
+ ['Trăng tím','Violet','65468d','382956','faf5ff','e6dbf4'],
+ ['Mực tàu','Ink','3a414d','171c29','faf8ef','e4dfd3'],
+ ['Nắng thu','Amber','8d5117','532f12','fff9e5','f6e2b7']]
+const names=[['Sen','Lotus'],['Mai','Apricot'],['Trúc','Bamboo'],['Sơn thủy','Peaks'],['Trăng','Moon'],['Én','Swallow']]
+const shapes=[
+ '<path d="M24 35Q9 24 24 6Q39 24 24 35ZM24 36Q5 35 5 15Q21 18 24 36Q43 35 43 15Q27 18 24 36ZM3 29Q9 46 24 38Q39 46 45 29"/>',
+ Array.from({length:5},(_,j)=>'<path transform="rotate('+j*72+' 24 24)" d="M24 21C4 8 24 1 24 8C24 1 44 8 24 21Z"/>').join('')+'<circle cx="24" cy="24" r="4"/>',
+ '<path d="M15 44L21 8M16 34L20 35M18 21L22 22M20 15Q28 3 41 6Q31 14 20 15ZM18 24Q32 19 40 39Q25 32 18 24ZM18 27Q6 23 6 12Q15 15 18 27Z"/>',
+ '<path d="M3 33L18 10L33 33M25 21L31 14L45 33H3M12 20L18 24L22 17M10 38H38M16 42H32"/><circle cx="38" cy="8" r="4"/>',
+ '<path d="M30 6A18 18 0 1 0 42 29A15 15 0 0 1 30 6ZM36 10L38 16L44 18L38 20L36 26L34 20L28 18L34 16Z"/>',
+ '<path d="M3 9Q18 12 24 22Q31 11 45 9Q34 17 31 28L40 41L24 32L8 41L17 28Q14 17 3 9Z"/>']
+const svg=path=>'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>'
+const icon=i=>svg(shapes[i])
+const get=(key,f)=>{try{return JSON.parse(localStorage.getItem('av39.'+key))??f}catch{return f}}
+function put(k,v){
+ try{localStorage.setItem('av39.'+k,JSON.stringify(v));$('err39').textContent='';return true}
+ catch{$('err39').textContent=t('Không lưu được. Kiểm tra dung lượng và quyền lưu trên thiết bị.','Could not save. Check device storage and permissions.');return false}
+}
+let [c,s]=get('design',[0,0]),now=nowTz(),year=now.getFullYear(),month=now.getMonth()
+function paint(){
+ const b=document.body
+ b.classList.toggle('ink39',c!==0)
+ ;['ink','deep','paper','wash'].forEach((k,j)=>b.style.setProperty('--'+k+'39','#'+colors[c][2+j]))
+ document.querySelector('#tearSheet .lotus-emblem').innerHTML=icon(s)
+ const d=currentDate
+ $('preview39').innerHTML=icon(s)+'<div>'+d.getFullYear()+' · '+d.toLocaleDateString(t('vi-VN','en-US'),{month:'long'})+'<b>'+d.getDate()+'</b>'+d.toLocaleDateString(t('vi-VN','en-US'),{weekday:'long'})+'</div>'+icon(s)
+ root.querySelectorAll('[data-c],[data-s]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.c!==undefined?+el.dataset.c===c:+el.dataset.s===s)))
+}
+function board(){
+ const id='year'+year,data=get(id,{goals:[],habit:'',checks:[]}),g=data.goals
+ const save=()=>{if(!put(id,data))board()}
+ const nav=(k,v)=>'<div class="line39 nav39"><button data-step="-1" data-unit="'+k+'" aria-label="'+t('Trước','Previous')+'">‹</button><b>'+v+'</b><button data-step="1" data-unit="'+k+'" aria-label="'+t('Sau','Next')+'">›</button></div>'
+ const form=(key,label,btn)=>'<form class="line39" id="'+key+'"><input maxlength="80" required aria-label="'+label+'" placeholder="'+label+'"><button class="fill39">'+btn+'</button></form>'
+ const done=g.filter(x=>x.done).length
+ const dt=new Date(year,month,1),start=(dt.getDay()+6)%7,last=new Date(year,month+1,0).getDate(),k=month+'-',days=data.checks.filter(x=>x.startsWith(k)).length
+ const photoLabel=t('Đổi ảnh','Change image'),placeholder=t('Thêm mục tiêu','Add a goal')
+ $('board39').innerHTML=nav('y',t('Ước nguyện ','Vision board ')+year)+'<div class="photos39"></div><input type="file" accept="image/*" hidden id="file39"><small>'+t('Chạm vào tranh để chọn ảnh. Ảnh và ghi chú chỉ lưu trong trình duyệt này.','Tap an illustration to choose a photo. Photos and notes stay in this browser.')+'</small><h3>'+t('Mục tiêu','Goals')+' · '+done+'/'+g.length+'</h3><progress aria-label="'+t('Tiến độ','Progress')+'" value="'+done+'" max="'+(g.length||1)+'"></progress><div id="goals39"></div>'+form('add39',placeholder,t('Thêm','Add'))+
+ '<h3>'+t('Thói quen trong năm','Habit of the year')+'</h3>'+form('habit39',t('Ví dụ, đi bộ 15 phút','Try a 15-minute walk'),t('Lưu','Save'))+'<div id="tracking39">'+nav('m',dt.toLocaleDateString(t('vi-VN','en-US'),{month:'long',year:'numeric'}))+'<div class="days39"></div><small id="count39"></small></div>'
+ $('board39').querySelectorAll('[data-step]').forEach(b=>{
+ const step=+b.dataset.step,isY=b.dataset.unit==='y'
+ const next=new Date(year+(isY?step:0),month+(isY?0:step),1)
+ /* Mũi tên tháng dừng ở đầu và cuối năm, vì mỗi năm là một bảng riêng */
+ b.disabled=next.getFullYear()<1900||next.getFullYear()>2199||(!isY&&next.getFullYear()!==year)
+ b.onclick=()=>{year=next.getFullYear();month=next.getMonth();board()}
+ })
+ const file=$('file39')
+ for(let j=0;j<4;j++){
+ const btn=document.createElement('button'),key=id+'.photo'+j,pic=get(key,'')
+ btn.setAttribute('aria-label',photoLabel+' '+(j+1))
+ btn.style.background='linear-gradient(160deg,'+['#c16f55,#7e2432','#5598ad,#1c4573','#aa83b8,#523871','#e5a349,#8e4521'][j]+')'
+ btn.innerHTML=icon([0,3,4,5][j])+'<span>+</span>'
+ if(pic){const im=new Image();im.alt='';im.src=pic;btn.firstChild.replaceWith(im);btn.lastChild.textContent='×';btn.setAttribute('aria-label',t('Gỡ ảnh','Remove photo')+' '+(j+1))}
+ btn.onclick=()=>{
+ if(pic){if(confirm(t('Gỡ ảnh này khỏi bảng?','Remove this photo?'))){localStorage.removeItem('av39.'+key);board()}return}
+ file.onchange=async()=>{
+ const f=file.files[0];if(!f)return
+ const url=URL.createObjectURL(f)
+ try{const im=new Image();im.src=url;await im.decode()
+ const cv=document.createElement('canvas');cv.width=300;cv.height=400
+ const ratio=Math.max(300/im.width,400/im.height),w=im.width*ratio,h=im.height*ratio
+ cv.getContext('2d').drawImage(im,(300-w)/2,(400-h)/2,w,h)
+ if(put(key,cv.toDataURL('image/jpeg',.8))&&file.isConnected)board()
+ }catch{$('err39').textContent=t('Không đọc được ảnh này.','Unable to load this photo.')}finally{URL.revokeObjectURL(url);file.value=''}
+ };file.click()
+ }
+ root.querySelector('.photos39').append(btn)
+ }
+ g.forEach((item,j)=>{
+ const row=document.createElement('div');row.className='goal39'
+ row.innerHTML='<label><input type="checkbox"><span></span></label><button aria-label="'+t('Xóa mục tiêu','Delete goal')+'">×</button>'
+ row.querySelector('span').textContent=item.text
+ const check=row.querySelector('input');check.checked=item.done
+ check.onchange=()=>{item.done=check.checked;save();board();$('goals39').querySelectorAll('input')[j]?.focus({preventScroll:true})}
+ row.querySelector('button').onclick=()=>{if(confirm(t('Xóa mục tiêu này?','Delete this goal?'))){g.splice(j,1);save();board()}}
+ $('goals39').append(row)
+ })
+ $('add39').onsubmit=e=>{e.preventDefault();const text=e.target.querySelector('input').value.trim();if(!text||g.some(x=>x.text.toLowerCase()===text.toLowerCase()))return;g.push({text,done:false});save();board()}
+ $('habit39').querySelector('input').value=data.habit
+ $('habit39').onsubmit=e=>{e.preventDefault();const val=e.target.querySelector('input').value.trim();if(!val||val===data.habit)return
+ if(data.checks.length&&!confirm(t('Đổi thói quen sẽ xóa các ngày đã đánh dấu trong năm này. Tiếp tục?','Changing this habit clears this year’s check-ins. Continue?'))){e.target.querySelector('input').value=data.habit;return}
+ data.habit=val;data.checks=[];save();board()}
+ $('tracking39').hidden=!data.habit
+ const grid=root.querySelector('.days39')
+ grid.innerHTML=t('T2 T3 T4 T5 T6 T7 CN','Mo Tu We Th Fr Sa Su').split(' ').map(a=>'<small>'+a+'</small>').join('')
+ const today=nowTz()
+ for(let day=1;day<=last;day++){
+ const b=document.createElement('button'),v=k+day,d=new Date(year,month,day)
+ b.textContent=day;b.disabled=d>today
+ b.setAttribute('aria-pressed',String(data.checks.includes(v)))
+ if(day===1)b.style.gridColumnStart=start+1
+ if(today.toDateString()===d.toDateString())b.setAttribute('aria-current','date')
+ b.onclick=()=>{data.checks=data.checks.includes(v)?data.checks.filter(x=>x!==v):data.checks.concat(v);save();board();root.querySelectorAll('.days39 button')[day-1]?.focus({preventScroll:true})}
+ grid.append(b)
+ }
+ $('count39').textContent=t('Chạm ngày đã làm','Tap completed days')+' · '+days+'/'+last+t(' ngày',' days')+' · '+data.habit
+}
+function init(){
+ const opened=[...root.querySelectorAll('details')].map(x=>x.open)
+ root.innerHTML='<details><summary>'+svg('<circle cx="24" cy="24" r="17"/><path d="M24 7V41M7 24H41M12 12L36 36M12 36L36 12"/><circle cx="24" cy="24" r="8"/>')+t('Màu sắc và họa tiết','Colors and motifs')+'</summary><div class="panel39"><div class="preview39" id="preview39"></div><h3>'+t('Màu tờ lịch','Calendar colors')+'</h3><div class="grid39">'+colors.map(([a,b,p,q,r],j)=>'<button data-c="'+j+'"><span class="sw39" style="background:linear-gradient(120deg,#'+q+',#'+p+' 60%,#'+r+' 61%)"></span>'+t(a,b)+'</button>').join('')+'</div><h3>'+t('Họa tiết','Motifs')+'</h3><div class="grid39">'+names.map((x,j)=>'<button data-s="'+j+'">'+icon(j)+t(...x)+'</button>').join('')+'</div></div></details><details><summary>'+icon(3)+t('Ước nguyện và thói quen','Vision board and habits')+'</summary><div class="panel39" id="board39"></div></details><div role="alert" id="err39"></div>'
+ root.querySelectorAll('details').forEach((x,i)=>x.open=!!opened[i])
+ root.querySelectorAll('[data-c],[data-s]').forEach(b=>b.onclick=()=>{c=+(b.dataset.c??c);s=+(b.dataset.s??s);paint();put('design',[c,s])})
+ paint();board()
+}
+init()
+new MutationObserver(()=>{if(root.lang!==prefs.lang){root.lang=prefs.lang;init()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+new MutationObserver(paint).observe($('bigDay'),{childList:true})
+let last=now.toDateString()
+function refresh(){const d=nowTz();if(d.toDateString()!==last){if(year===now.getFullYear()&&month===now.getMonth()){year=d.getFullYear();month=d.getMonth()}last=d.toDateString();now=d;board()}}
+document.addEventListener('visibilitychange',refresh);$('tzSelect').addEventListener('change',refresh);setInterval(refresh,30000)
+})()
