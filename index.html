@@ -1022,6 +1022,24 @@ td.selected .heart40{color:#fff}
             </div>
 
             <div class="big-date-wrap">
+              <div class="lake43" aria-hidden="true">
+                <div class="orb43"></div>
+                <svg viewBox="0 0 360 180" preserveAspectRatio="none">
+                  <g class="far43" opacity=".48" fill="currentColor">
+                    <path d="M-16 64L8 54 14 56 41 32 48 37 65 69 75 71 97 102 140 133H-16ZM376 29L354 49 349 47 319 77 301 59 283 81 279 80 231 133H376Z"/>
+                  </g>
+                  <g class="near43" fill="currentColor">
+                    <path opacity=".65" d="M-16 46L6 65 21 69 32 84 38 81 62 105 110 134H-16ZM376 45L347 64 336 84 331 82 312 104 251 134H376Z"/>
+                    <path d="M-16 92Q5 98 26 117T92 135H-16ZM376 74Q352 103 335 109T277 135H376Z"/>
+                    <path d="M18 115V106H14Q20 105 24 100H21Q25 99 28 94L29 86 30 94Q33 99 37 100H34Q38 105 44 106H40V121H37V107H32V119H26V107H21V117Z"/>
+                  </g>
+                  <g class="birds43" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round">
+                    <path d="M65 32q7 0 10 6 1-6 9-8 M84 22q5 0 7 4 2-5 6-5 M262 46q6-1 9 4 1-5 8-6"/>
+                  </g>
+                  <g class="stars43" fill="#fff5bc"><path d="M49 15l1 5 4 1-4 1-1 5-1-5-4-1 4-1ZM266 36l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/><circle cx="81" cy="47" r="1.7"/><circle cx="342" cy="20" r="1.4"/><circle cx="20" cy="32" r="1.2"/></g>
+                  <g class="wave43" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M0 136H88M272 136H360M12 144H66M284 144H349M24 152H46M307 152H339M300 159H320"/></g>
+                </svg>
+              </div>
               <div class="big-day-number" id="bigDay">25</div>
               <div class="big-weekday" id="weekdayWrap">
                 <span class="diamond">◆</span>
@@ -1203,7 +1221,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       </div>
 
       <div class="opt-group">
-        <span class="opt-label" id="optDepthLabel">Chuyển động 3D</span>
+        <span class="opt-label" id="optDepthLabel">Chuyển động 4D</span>
         <div class="seg-row two">
           <button class="seg-btn" data-depth="on" type="button">Bật</button>
           <button class="seg-btn" data-depth="off" type="button">Tắt</button>
@@ -1676,14 +1694,14 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       via('19-6',path('M13 11Q34 3 39 18M20 9L10 19M29 11L22 22M36 13L32 23',n,g,3)+path('M14 38Q25 25 11 17Q19 14 27 19Q31 25 28 29L37 37Z',w)+path('M19 32L32 29',n,u,3));
       via('13-7',rays(10,a)+path('M9 20L17 13H31L39 20L24 38Z',b)+path('M9 20H39M18 21L24 37L30 21',n,w,1.4));
       via('15-7',leaf+path('M9 15Q11 3 24 9Q37 2 40 16Q37 29 24 30Q11 29 9 15Z','#f25679')+path('M10 14Q25 12 29 28Q38 23 39 13Q28 14 20 24Z','#ba1847')+path('M15 13C16 4 34 5 33 14S18 20 21 13Q24 10 28 14',p));
-      via('30-7',path('M24 20V42',n,t,4)+dot(24,15,10,a)+dot(24,15,6,w)+[14,34].map(x=>oval(x,22,4,6,q)).join('')+dot(24,6,3,r));
+      via('30-7',path('M24 20V43',n,t,4)+dot(24,15,10,a)+dot(24,15,6,w)+[14,34].map(x=>oval(x,22,4,6,q)).join('')+dot(24,6,3,r));
       via('19-9',path('M19 7H29L40 16L35 33L30 29V40H14V29L9 33L5 16Z',a)+path('M18 8L26 20M29 8L15 30V40H20V31L33 12Z',o));
       via('30-9',jar(u)+path('M24 36Q22 20 33 23Q34 34 24 36M24 36Q11 33 17 25Q25 25 24 36',l));
       via('15-10',path('M21 40Q12 19 26 6M24 40Q23 25 37 13',n,g,3)+[0,1,2,3].map(i=>oval(17+i*i,25-5*i,5,3,a)+oval(32,31-5*i,5,3,q)).join(''));
       via('17-11',dot(24,20,14,o)+dot(24,20,9,q)+path('M6 31H42M11 36H37M18 41H30',n,r,3));
       via('8-12',path('M24 42Q22 35 12 29C-3 19 13 3 24 12C35 3 51 19 36 29Q26 35 24 42Z',g)+path('M24 37V8M14 18L24 24L34 18M17 27L24 31L31 27',n,q,2));
       lun('1-1',box(11,5,26,38,r,4)+path('M12 12Q24 23 36 12',n,q,2)+dot(24,24,8,a)+box(21,21,6,6,r,0));
-      lun('2-1',blossom(5,q));lun('3-1',path('M9 14L28 6L40 14V34L22 42L9 35Z',g)+path('M9 14L22 21L40 14M22 21V42M16 10L32 17V38M15 38V18L33 9',n,q,2));
+      lun('2-1',blossom(5,q));lun('3-1',path('M9 14L28 6L40 14V34L22 42L9 35Z',g)+path('M9 14L22 21L40 14M22 21V43M16 10L32 17V38M15 38V18L33 9',n,q,2));
       lun('4-1',path('M9 36Q9 22 21 20T32 8Q44 12 37 19L30 25L32 35Z',o)+path('M11 26Q4 15 12 10Q27 10 23 19Z',r)+dot(32,14,2,w));
       lun('9-1',path('M6 14L15 21L24 6L33 21L42 14L36 36H12Z',a)+box(11,32,26,6,r)+dot(24,23,4,g));
       lun('3-3',oval(24,28,19,11,u)+[14,24,34].map((x,i)=>dot(x,i===1?17:24,7,w)+dot(x,i===1?15:22,2,t)).join(''));
@@ -1699,7 +1717,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       trad('7-1',[-2,-1,0,1,2].map(j=>turn(22*j,oval(24,16,5,10,j%2?l:g),24,25)).join('')+bowl(u));
       trad('7-1',path('M16 42V6M16 8Q35 4 39 14M31 12V26',n,t,3)+path('M17 13H31L25 18L31 23H17Z',r)+dot(32,27,5,a),1);
       trad('10-1',path('M5 17Q24 32 43 17L35 36H13Z',a)+oval(24,20,11,8,q)+path('M18 28H30',n,o,2));
-      trad('15-1',oval(24,22,17,14,r)+oval(24,22,9,14,o)+oval(24,22,4,14,a)+box(16,5,16,5,t)+box(16,34,16,4,t)+path('M21 38V42M24 38V44M27 38V42',n,r,2));
+      trad('15-1',oval(24,22,17,14,r)+oval(24,22,9,14,o)+oval(24,22,4,14,a)+box(16,5,16,5,t)+box(16,34,16,4,t)+path('M21 38V43M24 38V44M27 38V43',n,r,2));
       trad('2-2',path('M4 36L16 14L27 27L34 19L44 36Z',g)+dot(29,11,6,a)+path('M8 37H40M14 41H34',n,t,3));
       trad('10-3',gate);
       trad('24-6',path('M10 41L30 10',n,t,4)+path('M21 19L30 6Q32 13 40 9Q40 26 25 29Z',g)+path('M15 19L26 26M18 23L9 29',n,r,3));
@@ -2134,7 +2152,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V42//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V43//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -2158,7 +2176,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V42 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V43 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -2316,7 +2334,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.querySelector('.seg-btn[data-scale="1.4"]').textContent=en?'Largest 140%':'Chữ to 140%';
       document.getElementById("back33").ariaLabel=en?"Previous day":"Ngày trước";
       document.getElementById("next33").ariaLabel=en?"Next day":"Ngày sau";
-      document.getElementById("optDepthLabel").textContent = en ? "3D motion" : "Chuyển động 3D";
+      document.getElementById("optDepthLabel").textContent = en ? "4D motion" : "Chuyển động 4D";
       document.querySelector('.seg-btn[data-depth="on"]').textContent = en ? "On" : "Bật";
       document.querySelector('.seg-btn[data-depth="off"]').textContent = en ? "Off" : "Tắt";
       document.getElementById("optPetalLabel").textContent = en ? "Falling Lotus Effect" : "Hiệu ứng hoa sen rơi";
@@ -2411,6 +2429,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         hourCycle: prefs.clock === "12" ? "h12" : "h23"
       });
       const hour24 = Number(now.toLocaleString("en-US", { timeZone: tz, hour: "2-digit", hourCycle: "h23" }));
+      document.body.dataset.sky = hour24<5||hour24>=20?"night":hour24<8?"dawn":hour24<17?"day":"dusk";
       const en = prefs.lang === "en";
       const chiIdx = Math.floor(((hour24 + 1) % 24) / 2);
       const chiHour = en ? CHI_EN[chiIdx] : CHI[chiIdx];
@@ -3142,7 +3161,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     function rest33(){
       origin33=null;cancelAnimationFrame(raf33);
       tearArea.classList.remove('track33');
-      for(const key of ['--yaw33','--pitch33','--shine33'])tearArea.style.removeProperty(key);
+      for(const key of ['--yaw33','--pitch33','--shine33','--dx43'])tearArea.style.removeProperty(key);
     }
     function tilt33(e){
       if(!moving33()||!e.isPrimary||e.target.closest("button"))return;
@@ -3155,6 +3174,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
         tearArea.classList.add('track33');
         tearArea.style.setProperty('--yaw33',(x-.5)*5+'deg');
+        tearArea.style.setProperty("--dx43",Math.max(-1,Math.min(1,x*2-1)));
         tearArea.style.setProperty('--pitch33',(.5-y)*3+'deg');
         tearArea.style.setProperty('--shine33',x*100+'%');
       });

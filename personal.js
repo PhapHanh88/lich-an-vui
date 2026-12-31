@@ -116,3 +116,18 @@ let last=now.toDateString()
 function refresh(){const d=nowTz();if(d.toDateString()!==last){if(year===now.getFullYear()&&month===now.getMonth()){year=d.getFullYear();month=d.getMonth()}last=d.toDateString();now=d;board()}}
 document.addEventListener('visibilitychange',refresh);$('tzSelect').addEventListener('change',refresh);setInterval(refresh,30000)
 })()
+
+;(()=>{
+ const area=document.getElementById('tearArea'),lake=area.querySelector('.lake43')
+ area.addEventListener('pointerdown',e=>{
+   if(!moving33()||!e.isPrimary||e.target.closest('button')||!lake.animate)return
+   const box=lake.getBoundingClientRect(),right=e.clientX>box.left+box.width/2
+   for(let i=0;i<2;i++){
+     const ring=document.createElement('i')
+     ring.style.cssText='position:absolute;top:80%;width:26%;height:10%;border-radius:100%;border:2px solid currentColor;opacity:0;'+(right?'right':'left')+':1%'
+     lake.append(ring)
+     const a=ring.animate([{opacity:.95,transform:'scale(.08)'},{opacity:0,transform:'scale(1.35)'}],{duration:860,delay:i*145,easing:'ease-out'})
+     a.onfinish=a.oncancel=()=>ring.remove()
+   }
+ },{passive:true})
+})()
