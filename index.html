@@ -2085,7 +2085,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
       const rows=events(new Date(y,m,d),new Date(y,m,d+31),selected(),prefs.lang);
       /* Mùng 1, Rằm và ngày gia đình đã có khung riêng, không liệt kê lại ở đây */
-      const next=events(new Date(y,m,d+1),new Date(y,m,d+31),selected().filter(g=>g!=='fast'&&g!=='family'),prefs.lang);
+      /* Lễ Mỹ và ngày kỷ niệm luôn hiện ở đây; ô chọn phía trên chỉ quyết định việc nhắc và tệp lịch */
+      const next=events(new Date(y,m,d+1),new Date(y,m,d+31),[...new Set([...selected().filter(g=>g!=='fast'&&g!=='family'),'us','other'])],prefs.lang);
       const label=r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name;
       const items=rows.length?rows:[{date:now,name:en?'Today':'Hôm nay'}];
       const opts=items.map(r=>'<option value="'+dateKey(r.date)+'">'+esc(label(r))+'</option>').join('');
@@ -2152,7 +2153,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V43//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V44//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -2176,7 +2177,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V43 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V44 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -2374,7 +2375,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById("lunarMonthText").textContent = en
         ? `Month ${lunar.month}${lunar.leap ? " (Leap)" : ""}`
         : `Tháng ${lunar.month}${lunar.leap ? " (Nhuận)" : ""}`;
-      document.getElementById("lunarMonthType").textContent = lunar.len === 30 ? (en ? "Full" : "Đủ") : (en ? "Short" : "Thiếu");
+      document.getElementById("lunarMonthType").textContent = lunar.len === 30 ? (en ? "30 days" : "Đủ") : (en ? "29 days" : "Thiếu");
 
       document.getElementById("canChiDetails").innerHTML = en
         ? `Day ${getCanChiDay(lunar.jd)} • Month ${getCanChiMonth(lunar.month, lunar.year)}<br /><strong id="liveClock"></strong><div class="hoang-dao-hours"><strong>Auspicious Hours:</strong> ${getHoangDaoHours(lunar.jd)}</div>`
@@ -2674,7 +2675,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     id32('pin40').onclick=()=>{
       const k=dateKey(currentDate), has=pinned(currentDate);
       openTool(currentDate.toLocaleDateString(t40('vi-VN','en-US'),{dateStyle:'full'}),
-        '<form id="form40"><label>'+t40('Ghi chú riêng (tùy chọn)','Private note (optional)')+'<textarea rows="3" maxlength="180" id="note40"></textarea></label><p>'+t40('Chỉ lưu ngày này trên máy đang dùng. Ghi chú không đi kèm tệp lịch hay bản sao lưu ngày giỗ.','Saved once on this device. Notes are excluded from calendar exports and family backups.')+'</p><button class="day32">'+t40('Lưu ngày','Save date')+'</button></form>'+(has?'<button class="day32" id="remove40">'+t40('Bỏ dấu và xóa ghi chú','Remove date and note')+'</button>':''));
+        '<form id="form40"><label>'+t40('Ghi chú riêng (tùy chọn)','Private note (optional)')+'<textarea rows="3" maxlength="180" id="note40"></textarea></label><p>'+t40('Chỉ lưu ngày này trên máy đang dùng. Ghi chú không đi kèm tệp lịch, nhưng có trong tệp sao lưu.','Saved once on this device. Notes are excluded from calendar exports but included in backups.')+'</p><button class="day32">'+t40('Lưu ngày','Save date')+'</button></form>'+(has?'<button class="day32" id="remove40">'+t40('Bỏ dấu và xóa ghi chú','Remove date and note')+'</button>':''));
       id32('note40').value=pins[k]||'';
       id32('form40').onsubmit=e=>{e.preventDefault();write40(k,id32('note40').value.trim())};
       if(has)id32('remove40').onclick=()=>{if(confirm(t40('Xóa ngày đã lưu và ghi chú?','Remove this date and note?')))write40(k,null)}
@@ -2890,7 +2891,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         </div>
         <div id="annivMsg" role="alert" style="color:#b81d33;font-weight:700;text-align:center;"></div>
         <button class="pill-btn" id="btnAddAnniv" type="button" style="width:100%;">${en ? "+ Save Reminder" : "+ Lưu ngày nhắc"}</button>
-        <div class="tool-result">${rows}</div><p>${en?'Backup files contain names in plain text. Keep them private. Calendar exports hide names unless enabled under Reminders.':'Tệp sao lưu có tên riêng, chưa mã hóa. Hãy giữ kín. Tệp lịch ẩn tên trừ khi bật trong mục Nhắc ngày lễ.'}</p>
+        <div class="tool-result">${rows}</div><p>${en?'Backups include family dates, saved dates and notes, goals, habits and photos, in plain text. Keep them private. Restoring keeps what is already here and adds what is missing. Calendar exports hide names unless enabled under Reminders.':'Tệp sao lưu gồm ngày giỗ, ngày đã đánh dấu và ghi chú, mục tiêu, thói quen, ảnh ước nguyện. Tệp chưa mã hóa, hãy giữ kín. Khi phục hồi, dữ liệu đang có được giữ nguyên, chỉ thêm phần còn thiếu. Tệp lịch ẩn tên trừ khi bật trong mục Nhắc ngày lễ.'}</p>
         <div style="display:flex;gap:8px;margin-top:10px;">
           <button class="mini-btn" id="btnExportAnniv" type="button" style="flex:1;">⬇️ ${en ? "Back up" : "Sao lưu"}</button>
           <label class="mini-btn" for="annivImportInput" style="flex:1;display:flex;align-items:center;justify-content:center;">⬆️ ${en ? "Restore" : "Phục hồi"}</label>
@@ -2947,8 +2948,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         };
       });
       document.getElementById("btnExportAnniv").onclick = () => {
-        const data = JSON.stringify({version:29,dates:loadAnnivs(),prep:Object.fromEntries(Object.keys(localStorage).filter(k=>/^lav_prep_\d{8}$/.test(k)).map(k=>[k,Number(localStorage.getItem(k))]))}, null, 2);
-        const file = new File([data], "lich-an-vui-ngay-gio.json", { type: "application/json" });
+        const data = JSON.stringify({version:29,dates:loadAnnivs(),prep:Object.fromEntries(Object.keys(localStorage).filter(k=>/^lav_prep_\d{8}$/.test(k)).map(k=>[k,Number(localStorage.getItem(k))])),pins:readPins(),vision:window.vision44?.dump()||{}}, null, 2);
+        const file = new File([data], "lich-an-vui-sao-luu.json", { type: "application/json" });
         const url = URL.createObjectURL(file);
         const a = document.createElement("a");
         a.href = url;
@@ -2969,18 +2970,27 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
             const clean=list.map(clean29).filter(Boolean),merged=loadAnnivs(),before=merged.length;
             clean.forEach(x=>{if(!merged.some(v=>same29(v,x)))merged.push(x)});
             const prep=Object.entries(parsed?.prep||{}).filter(([k,v])=>/^lav_prep_\d{8}$/.test(k)&&Number.isInteger(v)&&v>=0&&v<=63&&localStorage.getItem(k)===null);
-            const info=en?'New dates / invalid / new checklists':'Ngày mới / không hợp lệ / danh sách lễ vật mới';
-            if(!confirm(info+' · '+[merged.length-before,list.length-clean.length,prep.length].join(' / ')+'\n'+(en?'Keep existing data and add new entries?':'Giữ dữ liệu cũ và thêm mục mới?')))return;
+            const had=readPins(),newPins=Object.entries(parsed?.pins&&typeof parsed.pins==='object'?parsed.pins:{}).filter(([k,v])=>/^\d{8}$/.test(k)&&dateKey(date40(k))===k&&valid32(date40(k))&&typeof v==='string'&&!Object.prototype.hasOwnProperty.call(had,k)).map(([k,v])=>[k,v.slice(0,180)]);
+            const vision=window.vision44?.plan(parsed?.vision)||[];
+            const info=[[merged.length-before,'ngày giỗ, sinh nhật','family dates'],[prep.length,'danh sách lễ vật','checklists'],[newPins.length,'ngày đã đánh dấu','saved dates'],[vision.length,'mục ước nguyện, thói quen, ảnh','goal, habit or photo entries'],[list.length-clean.length,'mục không hợp lệ, bỏ qua','invalid entries, skipped']].filter(x=>x[0]).map(x=>'• '+x[0]+' '+x[en?2:1]).join('\n');
+            if(!info)return showToast(en?'Nothing new in this file.':'Tệp này không có gì mới.');
+            if(!confirm((en?'New in this file:':'Phần mới trong tệp:')+'\n'+info+'\n'+(en?'Keep existing data and add new entries?':'Giữ dữ liệu cũ và thêm mục mới?')))return;
             if(!saveAnnivs(merged))return;
-            for(const [k,v] of prep)localStorage.setItem(k,String(v));
+            let full=false;
+            try{
+              for(const [k,v] of prep)localStorage.setItem(k,String(v));
+              if(newPins.length)localStorage.setItem('lav_pins40',JSON.stringify({...had,...Object.fromEntries(newPins)}));
+            }catch{full=true}
+            pins=readPins();
+            if(window.vision44&&!window.vision44.restore(vision))full=true;
             renderAll();
             renderAnnivModal();
-            showToast(en ? "Restore finished." : "Đã phục hồi xong.");
+            showToast(full?(en?"Storage is full. Some entries were not restored.":"Máy hết chỗ lưu. Một số mục chưa phục hồi được."):(en ? "Restore finished." : "Đã phục hồi xong."));
           } catch {
             showToast(en ? "That file could not be read." : "Không đọc được tệp này.");
           }
         };
-        reader.readAsText(file);
+        reader.readAsText(file);ev.target.value="";
       };
     }
     document.getElementById("toolAnniv").addEventListener("click", renderAnnivModal);

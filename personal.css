@@ -108,3 +108,5 @@ border-color:var(--deep39);margin-bottom:10px}
 @keyframes ripple43{to{transform:translate(6px,2px);opacity:.4}}
 @keyframes star43{to{opacity:.48}}
 }
+/* V44 • Tên bảng lịch không chạm hai nút vàng khi màn hình nhỏ và cỡ chữ lớn. */
+@media(max-width:480px){#tearMotto{font-size:min(1em,calc((100vw - 150px)/9.6));white-space:nowrap}html[lang="en"] #tearMotto{font-size:min(1em,calc((100vw - 150px)/14))}}

@@ -42,7 +42,7 @@ function board(){
  const done=g.filter(x=>x.done).length
  const dt=new Date(year,month,1),start=(dt.getDay()+6)%7,last=new Date(year,month+1,0).getDate(),k=month+'-',days=data.checks.filter(x=>x.startsWith(k)).length
  const photoLabel=t('Đổi ảnh','Change image'),placeholder=t('Thêm mục tiêu','Add a goal')
- $('board39').innerHTML=nav('y',t('Ước nguyện ','Vision board ')+year)+'<div class="photos39"></div><input type="file" accept="image/*" hidden id="file39"><small>'+t('Chạm vào tranh để chọn ảnh. Ảnh và ghi chú chỉ lưu trong trình duyệt này.','Tap an illustration to choose a photo. Photos and notes stay in this browser.')+'</small><h3>'+t('Mục tiêu','Goals')+' · '+done+'/'+g.length+'</h3><progress aria-label="'+t('Tiến độ','Progress')+'" value="'+done+'" max="'+(g.length||1)+'"></progress><div id="goals39"></div>'+form('add39',placeholder,t('Thêm','Add'))+
+ $('board39').innerHTML=nav('y',t('Ước nguyện ','Vision board ')+year)+'<div class="photos39"></div><input type="file" accept="image/*" hidden id="file39"><small>'+t('Chạm vào tranh để chọn ảnh. Ảnh và ghi chú chỉ lưu trong trình duyệt này. Để giữ bản dự phòng, bấm Sao lưu trong mục Ngày Giỗ & Sinh nhật.','Tap an illustration to choose a photo. Photos and notes stay in this browser. To keep a copy, use Back up under Family Reminders.')+'</small><h3>'+t('Mục tiêu','Goals')+' · '+done+'/'+g.length+'</h3><progress aria-label="'+t('Tiến độ','Progress')+'" value="'+done+'" max="'+(g.length||1)+'"></progress><div id="goals39"></div>'+form('add39',placeholder,t('Thêm','Add'))+
  '<h3>'+t('Thói quen trong năm','Habit of the year')+'</h3>'+form('habit39',t('Ví dụ, đi bộ 15 phút','Try a 15-minute walk'),t('Lưu','Save'))+'<div id="tracking39">'+nav('m',dt.toLocaleDateString(t('vi-VN','en-US'),{month:'long',year:'numeric'}))+'<div class="days39"></div><small id="count39"></small></div>'
  $('board39').querySelectorAll('[data-step]').forEach(b=>{
  const step=+b.dataset.step,isY=b.dataset.unit==='y'
@@ -110,6 +110,57 @@ function init(){
  paint();board()
 }
 init()
+/* V44: sao lưu và phục hồi màu sắc, mục tiêu, thói quen, ảnh. Chỉ thêm phần còn thiếu, không ghi đè. */
+const key44=/^(?:design|year(?:19|20|21)\d\d(?:\.photo[0-3])?)$/
+function cleanYear44(v){
+ if(!v||typeof v!=='object')return null
+ const goals=[]
+ for(const x of Array.isArray(v.goals)?v.goals:[]){
+  const text=typeof x?.text==='string'?x.text.trim().slice(0,80):''
+  if(text&&!goals.some(a=>a.text.toLowerCase()===text.toLowerCase()))goals.push({text,done:x.done===true})
+ }
+ const habit=typeof v.habit==='string'?v.habit.trim().slice(0,80):''
+ const checks=habit&&Array.isArray(v.checks)?[...new Set(v.checks.filter(x=>typeof x==='string'&&/^(?:\d|1[01])-(?:[1-9]|[12]\d|3[01])$/.test(x)))]:[]
+ return {goals,habit,checks}
+}
+window.vision44={
+ dump(){
+  const out={}
+  for(const k of Object.keys(localStorage)){
+   const name=k.startsWith('av39.')?k.slice(5):''
+   if(key44.test(name)){const v=get(name,null);if(v!==null)out[name]=v}
+  }
+  return out
+ },
+ plan(src){
+  const list=[]
+  if(!src||typeof src!=='object')return list
+  for(const [k,v] of Object.entries(src)){
+   if(!key44.test(k))continue
+   const old=get(k,null)
+   if(k==='design'){
+    if(!old&&Array.isArray(v)&&v.length===2&&v.every(n=>Number.isInteger(n)&&n>=0&&n<6))list.push([k,v])
+   }else if(k.includes('.photo')){
+    if(!old&&typeof v==='string'&&v.length<600000&&/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v))list.push([k,v])
+   }else{
+    const add=cleanYear44(v),cur=cleanYear44(old)||{goals:[],habit:'',checks:[]}
+    if(!add)continue
+    const before=JSON.stringify(cur)
+    for(const g of add.goals)if(!cur.goals.some(a=>a.text.toLowerCase()===g.text.toLowerCase()))cur.goals.push(g)
+    if(add.habit&&(!cur.habit||cur.habit===add.habit)){cur.habit=add.habit;cur.checks=[...new Set([...cur.checks,...add.checks])]}
+    if(JSON.stringify(cur)!==before)list.push([k,cur])
+   }
+  }
+  /* Ảnh nặng nhất, để sau cùng */
+  return list.sort((a,b)=>a[0].includes('.photo')-b[0].includes('.photo'))
+ },
+ restore(list){
+  let ok=true
+  for(const [k,v] of list)if(!put(k,v)){ok=false;break}
+  ;[c,s]=get('design',[0,0]);paint();board()
+  return ok
+ }
+}
 new MutationObserver(()=>{if(root.lang!==prefs.lang){root.lang=prefs.lang;init()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
 new MutationObserver(paint).observe($('bigDay'),{childList:true})
 let last=now.toDateString()
