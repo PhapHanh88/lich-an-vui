@@ -971,7 +971,16 @@ body.dark-mode :is(#rows32 b,.day32 b){color:var(--gold-light)}
 .depth33 :is(.pill-btn,.speak-btn,.short32 button,.mini-btn):active{transform:perspective(400px) rotateX(-5deg) translateY(3px);box-shadow:inset 0 2px 4px #54192855}
 }
 </style>
-</head>
+<style>
+.mark38{box-sizing:border-box!important;display:inline-block!important;width:34px!important;height:34px!important;flex:none!important;vertical-align:middle;filter:drop-shadow(0 1px 1px #631f1426)}
+.rite38{display:flex;align-items:center;gap:8px;line-height:1.35;text-align:left;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.rite38+.rite38{margin-top:4px}
+#holidayBadge.visible{display:grid;justify-items:center;padding:5px 10px;max-width:100%;box-sizing:border-box}
+#holidayBadge .mark38{width:32px!important;height:32px!important}
+:is(#viaList,#tradList) button>.mark38{float:left;margin:2px 10px 4px 0;width:42px!important;height:42px!important}
+:is(#viaList,#tradList) button{display:flow-root;text-align:left}
+#monthHolList .upcoming-item>span:first-child{min-width:0}
+</style></head>
 <body>
   <div id="petal-container" aria-hidden="true"></div>
   <div id="offlineBar" role="status">Đang ngoại tuyến — lịch vẫn dùng được bình thường</div>
@@ -1413,8 +1422,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     "Mahasthamaprapta Bodhisattva"
   ],
   "15-7": [
-    "Đại lễ Vu Lan",
-    "Vu Lan"
+    "Đại lễ Vu Lan báo hiếu",
+    "Vu Lan · Gratitude to parents"
   ],
   "30-7": [
     "Vía Địa Tạng Bồ Tát",
@@ -1613,6 +1622,108 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       '15-10':[['Lễ Hạ Nguyên','Lower Yuan Festival','rite']],
       '24-12':[['Tiễn chư thần (tục Tiều, tùy nhà)','Sending off the deities (Teochew family custom)','tieu']]
     };
+    // Original calendar artwork. Every path is local and all labels are escaped.
+    const art38=(()=>{
+      const r='#d82d38',p='#ff87a1',a='#ffb11e',g='#19805c',l='#89c847',u='#3178b9',b='#57318c',w='#fff9e2',o='#ef6629',t='#97542a',s='#743221',n='none',q='#ffe369';
+      const path=(d,f=n,k=s,z=1.5)=>'<path d="'+d+'" fill="'+f+'" stroke="'+k+'" stroke-width="'+z+'"/>',
+      oval=(x,y,X,Y,f,k=s)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+X+'" ry="'+Y+'" fill="'+f+'" stroke="'+k+'"/>',
+      dot=(x,y,d,f,k)=>oval(x,y,d,d,f,k),
+      box=(x,y,X,Y,f,R=2)=>'<rect x="'+x+'" y="'+y+'" width="'+X+'" height="'+Y+'" rx="'+R+'" fill="'+f+'"/>',
+      turn=(angle,design,x=24,y=24)=>'<g transform="rotate('+angle+' '+x+' '+y+')">'+design+'</g>',
+      ring=(count,fn)=>Array.from({length:count},(_,i)=>turn(i*360/count,fn(i))).join(''),
+      rays=(count,f)=>ring(count,()=>path('M24 6V14',n,f,3)),
+      blossom=(count,f)=>ring(count,()=>oval(24,15,6,9,f))+dot(24,24,6,a),
+      star=(f)=>path('M24 5L29 18L43 19L32 28L35 42L24 34L13 42L16 28L5 19L19 18Z',f),
+      leaf=path('M24 42V26Q13 24 9 31Q14 39 24 37Q38 37 39 27Q29 24 24 32',g),
+      wave=path('M6 36Q11 32 17 36T28 36T41 36',n,u,3),
+      heart=path('M24 39C-11 18 15 0 24 16C33 0 59 18 24 39Z',r),
+      flame=path('M24 5C25 13 36 15 28 22C17 26 14 16 24 5Z',o)+oval(24,18,2,4,q,n),
+      moon=path('M29 6A18 18 0 1 0 41 31Q14 37 29 6Z',q),
+      lotus=(f)=>[-62,-32,0,32,62].map(j=>turn(j,path('M24 35Q10 23 24 6Q38 23 24 35Z',f),24,35)).join('')+oval(24,36,12,3,a),
+      incense=path('M15 23L12 10M24 23V6M33 23L36 10',n,r,2.6)+path('M10 21H38Q38 34 30 36L32 40H16L18 36Q10 33 10 21Z',a)+box(8,20,32,5,t)+dot(24,30,4,r),
+      candle=flame+box(18,23,12,16,w)+box(12,37,24,4,a)+path('M19 24L22 30L25 24',q),
+      rocket=rays(12,r)+turn(15,rays(12,a))+dot(24,24,7,o)+dot(24,24,3,q,n),
+      gate=path('M12 21V38H36V21',r)+path('M5 22Q18 16 24 7Q30 16 43 22L39 25H9Z',a)+box(19,27,10,11,w)+box(8,38,32,3,t),
+      bowl=(f)=>path('M6 23H42Q38 40 24 40Q10 40 6 23Z',f)+path('M9 28H39',n,w,2),
+      jar=(f)=>path('M17 9H31L28 18C28 21 39 22 36 34Q34 41 24 41Q14 41 12 34C9 22 20 21 20 18Z',f)+box(16,9,16,5,a),
+      ribbon=path('M20 40L9 36L29 9H39Z',r)+path('M29 40L39 36L20 9Q22 5 29 9L34 16Q39 6 24 6Q9 6 14 16Z',r),
+      fireworks=path('M10 35L17 14L34 31Z',a)+path('M15 21L27 33M12 28L18 34',n,r,3)+path('M22 16Q20 11 26 7M31 21Q35 14 40 19',n,u,3)+dot(37,10,3,r)+dot(38,29,2,g);
+      const art=new Map();
+      const put=(key,value)=>art.set(key,value);
+      const via=(key,v)=>put(VIA[key][0],v),lun=(key,v)=>put(LUNAR_HOLIDAYS[key].vi,v),trad=(key,v,i=0)=>put(customs[key][i][0],v),solar=(key,v)=>put(SOLAR_HOLIDAYS[key].vi,v);
+      via('1-1',path('M19 13L14 6L24 9L34 6L29 15C53 34 35 41 24 41S-5 34 19 13Z',o)+box(17,12,14,5,a)+dot(24,28,7,q)+box(22,26,4,4,r,0));
+      via('15-1',dot(24,21,15,q)+path('M8 35Q4 28 14 28Q22 15 30 28Q43 25 41 35Z',w));
+      via('8-2',path('M6 37L18 12L26 20L33 8L43 37Z',g)+path('M22 39Q37 30 23 27T31 18',n,q,4));
+      via('15-2',moon+path('M32 11L35 18L42 20L35 22L32 29L30 22L23 20L30 18Z',w));
+      via('19-2',path('M24 5Q41 24 36 33C30 46 9 41 11 28Q12 22 24 5Z',u)+path('M16 28Q16 35 23 36',n,w,3));
+      via('21-2',oval(12,22,8,12,u)+oval(36,22,8,12,u)+path('M13 30Q7 7 24 7T34 29L29 32Q30 42 20 40L17 36H23L20 30Z','#afcce3')+dot(18,21,2,s)+dot(29,21,2,s)+path('M24 10L28 15L24 19L20 15Z',a));
+      via('16-3',ring(8,i=>path('M24 24L18 15L24 5L30 15Z',i%2?l:g))+dot(24,24,7,q));
+      via('4-4',path('M7 41L18 28M10 24L24 38',n,t,5)+path('M15 27L31 9L42 6L39 17L21 33Z',q)+path('M18 30L37 11',n,o,2));
+      via('8-4',path('M9 14Q27 0 39 17L35 24Q29 11 14 20Z',a)+path('M15 11L30 5L39 12L22 17Z',w)+path('M19 18L12 27M24 19L21 26',n,u,3)+bowl(p));
+      via('15-4',lotus(p));
+      via('19-6',path('M13 11Q34 3 39 18M20 9L10 19M29 11L22 22M36 13L32 23',n,g,3)+path('M14 38Q25 25 11 17Q19 14 27 19Q31 25 28 29L37 37Z',w)+path('M19 32L32 29',n,u,3));
+      via('13-7',rays(10,a)+path('M9 20L17 13H31L39 20L24 38Z',b)+path('M9 20H39M18 21L24 37L30 21',n,w,1.4));
+      via('15-7',leaf+path('M9 15Q11 3 24 9Q37 2 40 16Q37 29 24 30Q11 29 9 15Z','#f25679')+path('M10 14Q25 12 29 28Q38 23 39 13Q28 14 20 24Z','#ba1847')+path('M15 13C16 4 34 5 33 14S18 20 21 13Q24 10 28 14',p));
+      via('30-7',path('M24 20V42',n,t,4)+dot(24,15,10,a)+dot(24,15,6,w)+[14,34].map(x=>oval(x,22,4,6,q)).join('')+dot(24,6,3,r));
+      via('19-9',path('M19 7H29L40 16L35 33L30 29V40H14V29L9 33L5 16Z',a)+path('M18 8L26 20M29 8L15 30V40H20V31L33 12Z',o));
+      via('30-9',jar(u)+path('M24 36Q22 20 33 23Q34 34 24 36M24 36Q11 33 17 25Q25 25 24 36',l));
+      via('15-10',path('M21 40Q12 19 26 6M24 40Q23 25 37 13',n,g,3)+[0,1,2,3].map(i=>oval(17+i*i,25-5*i,5,3,a)+oval(32,31-5*i,5,3,q)).join(''));
+      via('17-11',dot(24,20,14,o)+dot(24,20,9,q)+path('M6 31H42M11 36H37M18 41H30',n,r,3));
+      via('8-12',path('M24 42Q22 35 12 29C-3 19 13 3 24 12C35 3 51 19 36 29Q26 35 24 42Z',g)+path('M24 37V8M14 18L24 24L34 18M17 27L24 31L31 27',n,q,2));
+      lun('1-1',box(11,5,26,38,r,4)+path('M12 12Q24 23 36 12',n,q,2)+dot(24,24,8,a)+box(21,21,6,6,r,0));
+      lun('2-1',blossom(5,q));lun('3-1',path('M9 14L28 6L40 14V34L22 42L9 35Z',g)+path('M9 14L22 21L40 14M22 21V42M16 10L32 17V38M15 38V18L33 9',n,q,2));
+      lun('4-1',path('M9 36Q9 22 21 20T32 8Q44 12 37 19L30 25L32 35Z',o)+path('M11 26Q4 15 12 10Q27 10 23 19Z',r)+dot(32,14,2,w));
+      lun('9-1',path('M6 14L15 21L24 6L33 21L42 14L36 36H12Z',a)+box(11,32,26,6,r)+dot(24,23,4,g));
+      lun('3-3',oval(24,28,19,11,u)+[14,24,34].map((x,i)=>dot(x,i===1?17:24,7,w)+dot(x,i===1?15:22,2,t)).join(''));
+      lun('23-3',path('M23 6V31H8Z',p)+path('M27 8V28H41Z',a)+path('M5 30H43L34 39H14Z',r)+wave);
+      lun('5-5',path('M7 30L18 8L33 13L42 34L21 41Z',g)+path('M7 30L33 13L21 41Z',l)+path('M12 21L38 26M22 12L27 38',n,q,2.5));
+      lun('7-7',path('M5 35Q24 3 43 35M7 40Q24 12 41 40',n,b,3)+dot(11,14,5,p)+dot(36,12,5,a));
+      lun('15-8',star(a)+path('M12 19L36 19L17 35L24 11L31 35Z',r)+path('M15 40L13 44M33 40L35 44',n,r,2));
+      lun('9-9',ring(12,i=>oval(24,13,3.2,8,i%2?q:a))+dot(24,24,6,o));
+      lun('23-12',path('M31 24L42 13V35Z',o)+oval(20,24,15,11,r)+dot(12,22,2,w)+path('M20 13Q29 5 33 14L25 16M20 27L31 23L26 31Z',a));
+      lun('30-12',box(8,9,12,28,r)+box(26,13,12,28,r)+path('M9 15H19M9 31H19M27 19H37M27 35H37M14 9Q25 1 32 13',n,a,3));
+      trad('3-1',path('M6 35L18 15L24 21L31 12L43 35Z',g)+path('M24 9V39M14 29L24 22L34 29',n,a,3));
+      trad('4-1',path('M9 32Q15 25 15 17Q24 4 33 17Q33 25 39 32Z',a)+box(7,31,34,5,r)+dot(24,38,4,t)+dot(24,9,4,a));
+      trad('7-1',[-2,-1,0,1,2].map(j=>turn(22*j,oval(24,16,5,10,j%2?l:g),24,25)).join('')+bowl(u));
+      trad('7-1',path('M16 42V6M16 8Q35 4 39 14M31 12V26',n,t,3)+path('M17 13H31L25 18L31 23H17Z',r)+dot(32,27,5,a),1);
+      trad('10-1',path('M5 17Q24 32 43 17L35 36H13Z',a)+oval(24,20,11,8,q)+path('M18 28H30',n,o,2));
+      trad('15-1',oval(24,22,17,14,r)+oval(24,22,9,14,o)+oval(24,22,4,14,a)+box(16,5,16,5,t)+box(16,34,16,4,t)+path('M21 38V42M24 38V44M27 38V42',n,r,2));
+      trad('2-2',path('M4 36L16 14L27 27L34 19L44 36Z',g)+dot(29,11,6,a)+path('M8 37H40M14 41H34',n,t,3));
+      trad('10-3',gate);
+      trad('24-6',path('M10 41L30 10',n,t,4)+path('M21 19L30 6Q32 13 40 9Q40 26 25 29Z',g)+path('M15 19L26 26M18 23L9 29',n,r,3));
+      trad('7-7',path('M24 37Q7 33 8 23Q16 21 24 27Q32 21 40 23Q41 33 24 37',g)+path('M24 30L13 12L22 16L25 6L30 16L36 12L30 30Z',p));
+      trad('15-7',incense);trad('24-12',path('M7 21L41 7L29 40L23 28Z',w)+path('M23 28L41 7L18 25V36Z',a));
+      put('Thanh Minh · Tảo mộ',candle);
+      put('Đông Chí · Cúng chè trôi nước',oval(24,23,17,9,a)+dot(16,20,6,p)+dot(25,16,6,w)+dot(32,22,6,l)+bowl(r));
+      solar('14-2',heart);solar('8-3',leaf+path('M11 8L19 15L24 6L30 15L37 8Q39 28 24 28Q9 28 11 8Z',p));
+      solar('22-4',dot(24,24,18,u)+path('M12 11L24 8L22 20L13 21L18 28L25 29L21 39L10 30ZM40 19L31 13L28 23L36 30Z',l,g));
+      solar('1-5',path('M8 15Q22 1 36 14L41 20L32 27L26 20L13 41L6 35L20 16Z',t)+path('M8 15Q22 1 36 14L41 20L32 27L26 20L20 16Z',u));
+      solar('1-6',path('M12 24L24 41L35 20',n,t,2)+oval(13,18,9,12,r)+oval(34,17,9,11,u)+oval(24,22,8,11,a));
+      solar('1-12',ribbon);solar('24-12',box(8,19,32,21,r)+box(5,15,38,8,g)+box(21,14,6,26,a)+path('M24 15C-5 13 15-6 24 15C34-6 52 13 24 15',q));
+      put('Tết Dương lịch',rocket);
+      put('Ngày Juneteenth',ring(10,()=>path('M19 13L24 4L29 13Z',r))+dot(24,24,14,u)+'<g transform="translate(10 10) scale(.58)">'+star(w)+'</g>');
+      put('Quốc khánh Mỹ',path('M8 42V7H40V29H8',w)+path('M10 10H39M10 18H39M10 26H39',n,r,4)+box(8,7,16,14,u)+dot(16,14,3,w,n));
+      put('Lễ Cựu chiến binh',path('M9 6H21L25 18L30 6H41L30 27H18Z',u)+dot(24,30,12,a)+dot(24,30,6,q));
+      put('Lễ Giáng sinh',box(21,32,6,10,t)+path('M24 5L11 21H16L6 35H42L32 21H37Z',g)+dot(24,9,4,a)+dot(17,28,3,r)+dot(29,24,3,q));
+      put('Ngày Martin Luther King Jr.',path('M7 28Q19 27 16 7L28 19Q36 9 43 20L38 22Q31 38 6 40L14 33Z',w)+dot(34,18,1,s)+path('M37 23L41 31',n,g,3));
+      put('Sinh nhật Washington',path('M16 40L19 13L24 5L29 13L32 40Z',w)+path('M24 6V40H32L29 13Z',a)+box(12,39,24,4,t));
+      put('Lễ Chiến sĩ trận vong',blossom(4,r)+dot(24,24,5,s));
+      put('Lễ Lao động Mỹ',path('M7 30Q7 10 24 10Q41 10 41 30Z',a)+box(20,8,8,19,q)+box(4,29,40,7,o));
+      put('Ngày Columbus',dot(24,24,18,w)+path('M34 9L28 27L14 39L19 20Z',r)+path('M19 20L28 27L14 39Z',u)+dot(24,24,3,a));
+      put('Lễ Tạ Ơn',path('M24 19Q22 9 31 6',n,g,4)+oval(14,27,9,12,a)+oval(34,27,9,12,a)+oval(24,27,9,14,o));
+      put('Ngày của Mẹ',path('M13 17L24 43L36 17Z',a)+dot(13,16,7,p)+dot(34,16,7,r)+dot(24,11,8,'#ff537e')+box(17,27,14,5,r));
+      put('Ngày của Cha',path('M16 6H32L29 15L34 35L24 43L14 35L19 15Z',u)+path('M19 15H29M17 27L30 20M17 35L31 28',n,q,3));
+      put('Mùng 1',dot(24,24,17,b)+path('M31 10Q15 19 31 37Q6 26 31 10',w));
+      put('Rằm',dot(24,24,17,q)+dot(30,16,4,a,n)+dot(18,27,6,a,n));
+      put('family',path('M5 23L24 6L43 23L38 24V40H10V24Z',t)+box(19,22,10,18,q));
+      const key=v=>v.replace(/ \(29, tháng thiếu\)$/,'').replace(/^Nghỉ bù Mỹ · /,'');
+      function icon(v){
+       const name=key(v),drawing=art.get(name)||art.get('family');
+       return '<svg class="mark38" viewBox="0 0 48 48" aria-hidden="true" focusable="false" stroke="#743221" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">'+dot(24,24,23,'#fff7df','#d3a24c')+drawing+(v.startsWith('Nghỉ bù Mỹ · ')?dot(37,36,9,w)+path('M37 31V36L41 38',n,u,2.5):'')+'</svg>';
+      }
+      function rows(items){return items.map(x=>'<span class="rite38">'+icon(x.family?'family':x.vi)+'<span>'+esc(x.family?x[prefs.lang].replace(/^🕯️ /,''):x[prefs.lang])+'</span></span>').join('')}
+      return {art,icon,rows,key};
+    })();
     const isTrad=g=>['rite','tieu','viet'].includes(g);
     function includeGroup(group,options){
       return options.includes(group)||(group==='rite'&&options.some(g=>g==='tieu'||g==='viet'));
@@ -1660,8 +1771,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     }
     function getHoliday(dateObj,lunar,publicOnly=false){
       const items=uniqueDates(specialDates(dateObj,lunar));
-      if(!publicOnly)for(const a of loadAnnivs())if(annivMatches(a,dateObj,lunar))items.push({vi:'🕯️ '+a.name,en:'🕯️ '+a.name});
-      return items.length?{vi:items.map(a=>a.vi).join(' • '),en:items.map(a=>a.en).join(' • ')}:null;
+      if(!publicOnly)for(const a of loadAnnivs())if(annivMatches(a,dateObj,lunar))items.push({vi:'🕯️ '+a.name,en:'🕯️ '+a.name,family:true});
+      return items.length?{items,vi:items.map(a=>a.vi).join(' • '),en:items.map(a=>a.en).join(' • ')}:null;
     }
     function isLotusRedDay(dateObj, lunar) {
       const dow = dateObj.getDay();
@@ -1935,7 +2046,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const items=rows.length?rows:[{date:now,name:en?'Today':'Hôm nay'}];
       const opts=items.map(r=>'<option value="'+dateKey(r.date)+'">'+esc(label(r))+'</option>').join('');
       host.innerHTML='<h3>'+(en?'Upcoming events · 30 days':'Ngày lễ sắp tới · 30 ngày')+'</h3>'+
-       (next.length?next.map((r,i)=>'<button class="day32" type="button" data-day32="'+i+'"><b>'+esc(r.date.toLocaleDateString(en?'en-US':'vi-VN',{weekday:'short',day:'numeric',month:'short'}))+'</b>'+esc(r.name)+'</button>').join(''):'<p>'+(en?'No upcoming events.':'Chưa có ngày lễ sắp tới.')+'</p>')+
+       (next.length?next.map((r,i)=>'<button class="day32" type="button" data-day32="'+i+'"><b>'+esc(r.date.toLocaleDateString(en?'en-US':'vi-VN',{weekday:'short',day:'numeric',month:'short'}))+'</b>'+(r.items.length?art38.rows(r.items):esc(r.name))+'</button>').join(''):'<p>'+(en?'No upcoming events.':'Chưa có ngày lễ sắp tới.')+'</p>')+
        '<details><summary>'+(en?'Prepare offerings':'Cần chuẩn bị lễ vật')+'</summary><label>'+(en?'Date':'Chọn ngày')+'<select>'+opts+'</select></label><p id="occasion29"></p><div id="tasks29"></div><small>'+(en?'Suggestions only. Saved by date on this device.':'Gợi ý tùy nếp nhà. Dấu chọn lưu theo ngày trên máy này.')+'</small></details>';
       host.querySelectorAll('[data-day32]').forEach(b=>b.onclick=()=>openDate32(next[+b.dataset.day32].date));
       const sel=host.querySelector('select');host.querySelector('details').open=!!wasOpen;
@@ -1970,11 +2081,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const arr=[],family=options.includes('family')?loadAnnivs():[];
       for(let d=new Date(start);d<end;d.setDate(d.getDate()+1)){
         const l=convertSolar2Lunar(d.getDate(),d.getMonth()+1,d.getFullYear());
-        const names=uniqueDates(specialDates(d,l).filter(a=>includeGroup(a.group,options))).map(a=>a[lang]);
+        const items=uniqueDates(specialDates(d,l).filter(a=>includeGroup(a.group,options))),names=items.map(a=>a[lang]);
         const named=l.leap?null:l.day===1&&l.month===1?LUNAR_HOLIDAYS['1-1'][lang]:l.day===15&&l.month===4?VIA['15-4'][Number(lang==='en')]:null;
         if(options.includes('fast')&&[1,15].includes(l.day)&&!names.includes(named))names.push(lang==='vi'?(l.day===1?'Mùng 1':'Rằm')+' tháng '+l.month+(l.leap?' nhuận':''):'Lunar '+l.month+'/'+l.day+(l.leap?' (leap)':''));
         for(const a of family)if(annivMatches(a,d,l))names.push(hideNames?familyLabel29(lang):a.name);
-        if(names.length)arr.push({date:new Date(d),name:[...new Set(names)].join(' · ')});
+        if(names.length)arr.push({date:new Date(d),items,name:[...new Set(names)].join(' · ')});
       }
       return arr;
     }
@@ -1988,7 +2099,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V36//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V38//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -2012,7 +2123,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V36 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V38 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -2057,7 +2168,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         const l=convertSolar2Lunar(d.getDate(),d.getMonth()+1,y),v=viaFor(l);
         if(!v)continue;
         const day=new Date(d),btn=document.createElement('button');btn.type='button';
-        btn.innerHTML='<b>'+v[+en]+'</b><small>'+(en?'Lunar ':'Âm ')+l.day+'/'+l.month+' · '+(en?'Solar ':'Dương ')+d.getDate()+'/'+(d.getMonth()+1)+'/'+y+'</small>';
+        btn.innerHTML=art38.icon(v[0])+'<b>'+v[+en]+'</b><small>'+(en?'Lunar ':'Âm ')+l.day+'/'+l.month+' · '+(en?'Solar ':'Dương ')+d.getDate()+'/'+(d.getMonth()+1)+'/'+y+'</small>';
         btn.onclick=()=>{goToDate(day);window.scrollTo(0,0)};
         box.append(btn);
       }
@@ -2074,7 +2185,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         const l=convertSolar2Lunar(d.getDate(),d.getMonth()+1,y);
         for(const item of specialDates(d,l).filter((a,i,all)=>isTrad(a.group)&&!all.some(b=>b.group==='via'&&b.vi===a.vi))){
           const day=new Date(d),btn=document.createElement('button');btn.type='button';
-          btn.innerHTML='<b>'+item[prefs.lang]+'</b><small>'+labels[item.group]+' · '+(en?'Lunar ':'Âm ')+l.day+'/'+l.month+(l.leap?(en?' leap':' nhuận'):'')+' · '+(en?'Solar ':'Dương ')+d.getDate()+'/'+(d.getMonth()+1)+'</small>';
+          btn.innerHTML=art38.icon(item.vi)+'<b>'+item[prefs.lang]+'</b><small>'+labels[item.group]+' · '+(en?'Lunar ':'Âm ')+l.day+'/'+l.month+(l.leap?(en?' leap':' nhuận'):'')+' · '+(en?'Solar ':'Dương ')+d.getDate()+'/'+(d.getMonth()+1)+'</small>';
           btn.onclick=()=>{goToDate(day);window.scrollTo(0,0)};box.append(btn);
         }
       }
@@ -2169,7 +2280,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
 
       const hBadge = document.getElementById("holidayBadge");
       if (holidayObj) {
-        hBadge.textContent = `🪷 ${en ? holidayObj.en : holidayObj.vi}`;
+        hBadge.innerHTML = art38.rows(holidayObj.items);
         hBadge.classList.add("visible");
       } else {
         hBadge.textContent = "";
@@ -2283,7 +2394,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const wdText = wd.split(" ").map(w => w[0] + w.slice(1).toLowerCase()).join(" ");
       document.getElementById("calDay").innerHTML = `<b>${wdText}, ${en ? `${MONTHS_EN[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`}</b>
         ${en ? `Lunar: day ${l.day}, month ${l.month}${l.leap ? " (Leap)" : ""} • ${getCanChiDay(l.jd)}` : `Âm lịch: ${l.day}/${l.month}${l.leap ? " nhuận" : ""} • Ngày ${getCanChiDay(l.jd)}`} • <span style="white-space:nowrap">${isHoangDao(l) ? (en ? "Auspicious" : "Hoàng đạo") : (en ? "Inauspicious" : "Hắc đạo")}</span>
-        ${h ? `<div class="cd-hol">${esc(en ? h.en : h.vi)}</div>` : ""}
+        ${h ? `<div class="cd-hol">${art38.rows(h.items)}</div>` : ""}
         <div><button class="pill-btn" type="button" id="btnCalTop">${en ? "See calendar page ↑" : "Xem tờ lịch ↑"}</button></div>`;
       document.getElementById("btnCalTop").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -2298,7 +2409,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById("monthHolTitle").textContent = en ? `Holidays in ${MONTHS_EN[viewMonth]}` : `Ngày lễ trong tháng ${viewMonth + 1}`;
       const box = document.getElementById("monthHolList");
       box.innerHTML = out.length ? out.map(({ d, l, h }) => `<button type="button" class="upcoming-item" data-day="${d.getDate()}">
-          <span><span class="upcoming-name" style="display:block;">${esc(en ? h.en : h.vi)}</span><span class="upcoming-sub">${en ? `Lunar ${l.day}/${l.month}` : `Âm lịch ${l.day}/${l.month}`}${l.leap ? (en ? " (Leap)" : " nhuận") : ""}</span></span>
+          <span><span class="upcoming-name" style="display:block;">${art38.rows(h.items)}</span><span class="upcoming-sub">${en ? `Lunar ${l.day}/${l.month}` : `Âm lịch ${l.day}/${l.month}`}${l.leap ? (en ? " (Leap)" : " nhuận") : ""}</span></span>
           <span class="upcoming-when">${shortDate(d)}</span></button>`).join("")
         : `<div class="upcoming-empty">${en ? "No holidays this month." : "Tháng này không có ngày lễ."}</div>`;
       box.querySelectorAll("[data-day]").forEach(b => { b.onclick = () => { goToDate(new Date(viewYear, viewMonth, Number(b.dataset.day))); document.getElementById("calDay").scrollIntoView({ behavior: "smooth", block: "center" }); }; });
@@ -2485,7 +2596,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         rows.replaceChildren();
         for(const r of hits){
           const b=document.createElement('button');b.type='button';
-          b.innerHTML='<b>'+esc(r.title)+'</b>'+esc(r.name)+'<small>'+esc(r.lunar)+'</small>';
+          b.innerHTML='<b>'+esc(r.title)+'</b>'+art38.rows(r.items)+'<small>'+esc(r.lunar)+'</small>';
           b.onclick=()=>{closeToolModal();openDate32(r.date)};rows.append(b)
         }
         toolBody.closest('.modal').scrollTop=0;
@@ -2499,11 +2610,11 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
           const l=convertSolar2Lunar(d.getDate(),d.getMonth()+1,d.getFullYear());
           const items=uniqueDates(specialDates(d,l));
           if([1,15].includes(l.day)&&!(l.day===1&&l.month===1&&!l.leap))items.push(l.day===1?{vi:'Mùng 1',en:'New moon'}:{vi:'Rằm',en:'Full moon'});
-          for(const a of family)if(annivMatches(a,d,l))items.push({vi:a.name,en:a.name});
+          for(const a of family)if(annivMatches(a,d,l))items.push({vi:a.name,en:a.name,family:true});
           if(!items.length)continue;
           const title=en?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):WD_VI[d.getDay()]+' · '+shortDate(d)+'/'+d.getFullYear();
           const lunar=t('Âm lịch ','Lunar ')+l.day+'/'+l.month+(l.leap?t(' nhuận',' (leap)'):'');
-          data.push({date:new Date(d),title,lunar,name:items.map(a=>a[prefs.lang]).join(' · '),key:' '+norm(items.map(a=>a.vi+' '+a.en).join(' '))})
+          data.push({date:new Date(d),title,lunar,items,name:items.map(a=>a[prefs.lang]).join(' · '),key:' '+norm(items.map(a=>a.vi+' '+a.en).join(' '))})
         }
         draw()
       }
@@ -3172,5 +3283,489 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       });
     }
   </script>
+<script>
+;(()=>{
+'use strict';
+const app='av',av=app==='av',wat=app==='wat',ts=app==='ts';
+const $=s=>document.querySelector(s),store=k=>{try{return localStorage.getItem(app+'.fest.'+k)}catch{}},save=(k,v)=>{try{localStorage.setItem(app+'.fest.'+k,v)}catch{}};
+const motion=matchMedia('(prefers-reduced-motion: reduce)'),now=()=>av?nowTz():new Date();
+const lang=()=>av?prefs.lang:ts?(localStorage.getItem('hora.ui')||document.documentElement.lang):document.documentElement.lang;
+const tr=(vi,en,km)=>({vi,en,km}[lang()]||vi);
+let on=store('auto')!=='off',mode=store('mode')||'both',seen='',frame=0,canvas,ui,locale,wait;
+const locked=()=>ts&&!document.body.classList.contains('unsealed');
+function style38(k){
+  const a=Object.keys(LUNAR_HOLIDAYS).find(j=>LUNAR_HOLIDAYS[j].vi===k);
+  if(['1-1','2-1','3-1','30-12'].includes(a)||k==='Tết Dương lịch')return 'sky';
+  if(k.startsWith('Thanh Minh'))return 'flame';
+  if(a==='23-12')return 'carp';
+  if(a==='15-8')return 'star';
+  if(a==='7-7')return 'bridge';
+  if(k===customs['15-1'][0][0])return 'lamp';
+  if(Object.values(VIA).some(v=>v[0]===k))return 'lotus';
+  return [...art38.art.keys()].indexOf(k)%2?'scatter':'rise'
+}
+function holiday(t){
+ const y=t.getFullYear(),m=t.getMonth()+1,d=t.getDate();
+ if(av){
+  const list=new Map();
+  for(const z of mode==='cn'?[8]:mode==='vn'?[7]:[7,8]){
+   const l=convertSolar2Lunar(d,m,y,z);
+   for(const e of specialDates(t,l)){
+    if(e.vi.startsWith('Nghỉ bù'))continue;
+    const key=art38.key(e.vi);
+    if(!list.has(key))list.set(key,{e,l})
+   }
+  }
+  const keys=[...list.keys()];
+  if(m===12&&d===31&&t.getHours()>=18)keys.unshift('Tết Dương lịch');
+  if(!keys.length)return;
+  if(keys.includes(VIA['15-7'][0]))keys.sort((a,b)=>Number(b===VIA['15-7'][0])-Number(a===VIA['15-7'][0]));
+  return [style38(keys[0]),keys,keys.map(k=>k===LUNAR_HOLIDAYS['30-12'].vi&&t.getHours()<18?'scatter':style38(k))]
+ }
+ if(m===1&&d===1||m===12&&d===31&&t.getHours()>=18)return 'western';
+ const start=wat?({})[y]:khSongkranDay(y);
+ if(m===4&&d>=start&&d<start+3)return ['sky','sky2','sky3'][d-start];
+ if(ts){
+   const holy=khDate(t);
+   const other=({107:'vg',308:'wd',501:'lab',514:'kb',618:'qm',924:'con',1015:'kf',1029:'cor',1109:'ind',1229:'pc'})[m*100+d];
+   if(holy&&other)return [holy,[],[holy,other]];
+   return holy||other
+ }
+ if(wat&&y===2027){
+  const key=m*100+d;
+  if([109,110].includes(key))return 'memorial';
+  if(key===606)return 'relic';
+  if(key===524)return 'harvest';
+  if(key===801)return 'jubilee';
+  if(key===704)return 'elder';
+  if(key===417)return 'wash';
+  if(key===418)return 'farewell';
+  if([508,509].includes(key))return 'blessing';
+  if([912,916,923,929,1003].includes(key))return 'ben';
+  if([1106,1107].includes(key))return 'robe';
+  if([306,307].includes(key))return 'merit';
+  if(key===221)return 'stars';
+  if(key===718)return 'wheel';
+  if(key===719)return 'rain';
+  if(key===1015)return 'exit';
+
+  if(key===930)return 'flame';
+  if(key===520)return 'lotus';
+  if([1112,1113,1114].includes(key))return 'water';
+  return;
+ }
+ return khDate(t)
+}
+function khDate(t){
+ const y=t.getFullYear(),m=t.getMonth()+1,d=t.getDate();
+ const l=wat?getAccurateLunarFromSolar(t):birth30(t),a=l.khMonth,b=l.day;
+ if(a===6&&b===19)return 'harvest';
+ if(a===11&&b===1)return 'flame';
+ if(a===10&&b>=28){
+  const u=new Date(y,m-1,d+1);
+  const v=new Date(y,m-1,d+2);
+  if([u,v].some(dt=>(wat?getAccurateLunarFromSolar(dt):birth30(dt)).khMonth===11))return 'flame';
+ }
+ if(a===12&&b>=14&&b<=16)return 'water';
+ if(a===8&&(b===15||b===16)){
+  const v=new Date(y,m-1,d+30);
+  if((wat?getAccurateLunarFromSolar(v):birth30(v)).khMonth!==8)return b===15?'wheel':'rain'
+ }
+ if(b===15)return ({3:'stars',6:'lotus',11:'exit'})[a];
+}
+function stop(){cancelAnimationFrame(frame);canvas?.remove();canvas=null}
+function play(event){
+ const [first,allKeys,sequence]=Array.isArray(event)?event:[event,[]];
+ let kind=first,keys=allKeys;
+ const scenes=sequence||[first];
+ stop();if(!kind||motion.matches||locked()||document.hidden)return;
+ canvas=document.createElement('canvas');canvas.id='festivalArt';canvas.dataset.kind=kind;canvas.dataset.scenes=scenes.join(',');canvas.setAttribute('aria-hidden','true');
+ canvas.style.cssText='position:fixed!important;inset:0!important;pointer-events:none!important;width:100%!important;height:100%!important;z-index:2147483646!important;background:transparent!important';
+ document.body.append(canvas);
+ const c=canvas.getContext('2d');if(!c){stop();return}
+ const w=innerWidth,h=innerHeight,r=Math.min(2,devicePixelRatio||1),size=Math.min(w,h,580);
+ canvas.width=w*r;canvas.height=h*r;c.scale(r,r);
+ const tau=2*Math.PI,rand=Math.random,pi=Math.PI;
+ function oval(x,y,a,b,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,0,0,tau);c.fill()}
+ function trail(x,y,u,v,color,width){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=width;c.strokeStyle=color;c.stroke()}
+ function glow(x,y,s,color){
+  const g=c.createRadialGradient(x,y,0,x,y,s);g.addColorStop(0,'#fffbd4');g.addColorStop(.23,color);g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(x-s,y-s,2*s,2*s)
+ }
+ const bursts=[.24,.75,.43,.81,.2,.56].map((pos,j)=>({
+  x:w*pos,y:h*[.34,.23,.45,.39,.26,.31][j],t:j*.82,
+  particles:Array.from({length:176},(_,i)=>{
+   const z=2*rand()-1,a=ts?i%12*tau/12+j*.18+(rand()-.5)*.083:i*2.39996,v=Math.sqrt(1-z*z)*(.22+.78*Math.pow(rand(),.41)),s=size*.235*(wat?(.5+.5*Math.pow(Math.cos(4*a),2))*(.75+.25*v):v);
+   return [Math.cos(a)*s,Math.sin(a)*s,z,1.15+rand()*.75,ts?(i%3?'#5145c9':'#dc8e13'):wat?(i%3?'#df8214':'#af1e43'):i%4===0?'#ffad15':['#df183b','#ed5314','#ed2549','#9a43db','#099e9a','#df1534'][j]]
+  })
+ }));
+ function sky(t){
+  for(const b of bursts){
+   const u=t-b.t-.77;if(u<-.77||u>1.9)continue;
+   const {x,y}=b;
+   if(u<0){
+    for(let i=0;i<21;i++){
+     const k=(-u+i*.007)/.77,xx=x+(w/2-x)*k*.64,yy=y+(h-y)*k**1.65;
+     c.globalAlpha=(1-i/21)**2;oval(xx,yy,2,3,i%2?'#ff9a19':'#cc2433');
+     if(!i)glow(xx,yy,10,'#ff6c12')
+    }continue
+   }
+   if(u<.33){c.globalAlpha=1-u/.33;glow(x,y,14+u*115,'#ffa312')}
+   for(const [dx,dy,z,life,color] of b.particles){
+    if(u>=life)continue;
+    const project=a=>(1-Math.exp(-3.25*a))/(1-.19*z*a),f=project(u),p=Math.max(0,u-.072),v=project(p);
+    const xx=x+dx*f,yy=y+dy*f+size*.092*u*u;
+    c.globalAlpha=Math.min(1,(life-u)*1.45)*(.82+.17*Math.sin(u*19+dx));
+    trail(x+dx*v,y+dy*v+size*.092*p*p,xx,yy,color,1.6+z*.65);
+    oval(xx,yy,1.6+z*.52,1.6+z*.52,u<.22?'#fff3ad':color)
+   }
+  }
+ }
+ function ornament(kind,t,i){
+  const q=t-i*.29;if(q<0)return;
+  const side=i%2,water=kind==='water',flame=kind==='flame';
+  const x=(side?.9:.1)*w+Math.sin(i*3+q*.93)*size*.045;
+  const y=h*(1.06-q*(water||flame?.105:.147))-(i%3)*23;
+  c.save();c.translate(x,y);c.scale(size/410,size/410);c.globalAlpha=Math.min(.95,q*.95,Math.max(0,(7-t)*.8));
+  c.rotate(.08*Math.sin(i+q*1.5));
+  if(kind==='lamp'){
+   trail(0,0,0,38,'#c08323',2);
+   for(let j=-2;j<=2;j++)trail(0,32,j*2,45,'#d8381a',1.5);
+   oval(0,0,21,24,'#a31b17');oval(0,0,18,24,'#ff4929');oval(0,0,10,24,'#ff9025');
+   glow(0,0,21,'#ffbc35');for(const j of [-1,1]){oval(0,j*23,11,3,'#8d3115');oval(0,j*21,12,2,'#ffd16a')}
+  }else if(flame||water){
+   glow(0,-10,34,'#ffb83f');oval(0,-10,6,11+2*Math.sin(q*6),'#ff9512');oval(0,-7,3,7,'#fff9ca');
+   oval(0,2,19,6,'#ad511b');oval(0,0,19,3,'#ffcd54');
+   if(water)for(let j=1;j<=4;j++){c.globalAlpha*=.78;oval(Math.sin(q*4+j)*3,6*j+4,24-j*3,1.5,j%2?'#168b96':'#ffba34')}
+  }else{
+   for(let j=-3;j<=3;j++){c.save();c.rotate(j*.46);const g=c.createLinearGradient(0,0,0,-35);g.addColorStop(0,'#cf316a');g.addColorStop(.58,'#ffabc1');g.addColorStop(1,'#fff2db');c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-16,-12,0,-35);c.quadraticCurveTo(16,-12,0,0);c.fill();c.strokeStyle='#c6427477';c.lineWidth=.8;c.stroke();c.restore()}
+   oval(0,-4,10,4,'#ffb52b');glow(0,-6,9,'#ffce4e')
+  }c.restore()
+ }
+ const ink='#ba6523',gold='#ffc549',blue='#2767ae',jade='#108473',rose='#e74e75';
+ const fade=(v)=>Math.max(0,Math.min(1,v*2,(7-v)*1.6));
+ function around(x,y,scale,angle,opacity,fn){
+  if(opacity<=0)return;c.save();c.globalAlpha=opacity;c.translate(x,y);c.rotate(angle);c.scale(scale,scale);fn();c.restore()
+ }
+ function arc(x,y,a,b,col,weight=1.4){
+   c.strokeStyle=col;c.lineWidth=weight;c.beginPath();c.ellipse(x,y,a,b,0,0,tau);c.stroke()
+ }
+ function petal(len,width,fill){
+  const g=c.createLinearGradient(0,0,0,-len);g.addColorStop(0,fill);g.addColorStop(.86,'#fff5c9');
+  c.fillStyle=g;c.lineWidth=1.25;c.strokeStyle=fill;
+  c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-width,-len*.22,-width,-len*.62,0,-len);
+  c.bezierCurveTo(width,-len*.62,width,-len*.22,0,0);c.fill();c.stroke()
+ }
+ function sparkle(x,y,d,col){
+  c.fillStyle=col;c.beginPath();c.moveTo(x-d,y);for(let j=0;j<4;j++){let v=j*pi/2;c.quadraticCurveTo(x,y,x+d*Math.sin(v),y-d*Math.cos(v))}c.fill()
+ }
+ function blossom(t,col){
+   for(let j=-3;j<=3;j++){c.save();c.rotate(j*(.10+.38*Math.min(1,t*.67)));petal(34-Math.abs(j)*2,11,col);c.restore()}
+   oval(0,0,12,4,gold);glow(0,-4,10,gold)
+ }
+ function lamp(t,water){
+   if(water)for(let j=0;j<3;j++)arc(0,9+j*7,18+10*j+Math.sin(t*3+j)*4,3,j%2?'#40baca':jade);
+   glow(0,-12,31,'#ffa823');
+   c.save();c.rotate(.09*Math.sin(5*t));petal(24+3*Math.sin(7*t),8,'#f07619');c.restore();
+   oval(0,-8,3,6,'#fff8be');
+   if(water){for(let j=-2;j<=2;j++){c.save();c.translate(0,7);c.rotate(j*.59);petal(17,6,rose);c.restore()}}
+   else {oval(0,0,19,5,ink);oval(0,-2,17,3,gold)}
+ }
+ function wheel(t,count,col,style){
+   arc(0,0,31,31,col,2);arc(0,0,27,27,gold);arc(0,0,9,9,ink,2);
+   for(let j=0;j<count;j++){
+    c.save();c.rotate(tau*j/count);
+    if(style==='lotus')petal(28,7,col);
+    else if(style==='rain'){oval(0,-19,2.5,7,col)}
+    else trail(0,-9,0,-29,col,2.2);
+    sparkle(0,-33,4.5+1.5*Math.sin(t*3+j),j%2?gold:col);c.restore()
+   }glow(0,0,11,gold)
+ }
+ function ritual(t){
+  const colors={relic:'#ef9b25',jubilee:'#b94238',elder:'#258460',blessing:'#627d9f',ben:'#946037',harvest:'#b27625',sand:'#dca337',wash:'#247cba',farewell:'#aa5697'};
+  const color=colors[kind];
+  if(!color)return false;
+  for(let j=0;j<2;j++){
+   const x=j?w-.144*size:size*.144,sg=j?-1:1,scale=size/430;
+   if(kind==='jubilee'||kind==='sand'){
+    around(x,h*(.68-j*.3),scale,0,fade(t),()=>{
+     for(let i=0;i<5;i++){
+      const f=Math.min(1,Math.max(0,(t-i*.45)*2)),a=34-5*i;
+      if(!f)continue;c.save();c.translate(0,30-i*11-30*(1-f));
+      c.beginPath();c.moveTo(-a,0);c.lineTo(0,-16);c.lineTo(a,0);c.closePath();c.fillStyle=i%2?gold:color;c.fill();trail(-a,0,a,0,ink,2);c.restore()
+     }
+     if(t>2)glow(0,-34,9+3*Math.sin(t*4),gold)
+    });continue
+   }
+   for(let i=0;i<4;i++){
+    const v=(t/7+i/4)%1,p=Math.sin(pi*v),y=h*(.89-.76*v);
+    around(x+sg*20*Math.sin(2*pi*v+j),kind==='wash'?h-y:y,scale,0,fade(t)*p,()=>{
+     if(kind==='relic'){arc(0,0,27,27,gold);glow(0,0,24,color);for(let k=0;k<8;k++){c.rotate(pi/4);oval(0,21+4*Math.cos(3*t),4,4,'#fff5d4');arc(0,21+4*Math.cos(3*t),4,4,ink)}}
+     if(kind==='elder'){c.rotate(sg*.3*Math.sin(t));trail(0,25,0,-25,color,2);for(let k=0;k<5;k++){c.save();c.translate(0,k*9-12);c.rotate(k%2?.94:-.94);petal(19,7,color);c.restore()}}
+     if(kind==='blessing'){for(let k=0;k<3;k++){arc(0,k*9,15+10*Math.sin(t+k),4,gold)}blossom(v*4,color)}
+     if(kind==='ben'){oval(0,6,23,10,ink);for(let k=-2;k<=2;k++){const yy=-6-15*Math.abs(Math.sin(k+t*1.7));oval(7*k,yy,6,8,'#fff6d1');arc(7*k,yy,6,8,color)}oval(0,4,22,5,gold)}
+     if(kind==='harvest'){c.rotate(.35*Math.sin(2*t));trail(0,23,0,-28,jade,2);for(let k=0;k<8;k++)oval((k%2?1:-1)*5,k*5-24,4,6,gold)}
+     if(kind==='wash'){for(let k=0;k<3;k++)arc(0,k*10,8+k*6,6,color);glow(0,0,9,'#49cdff')}
+     if(kind==='farewell'){c.rotate(v*tau);for(let k=0;k<5;k++){c.rotate(tau/5);c.save();c.translate(0,-p*19);petal(17,6,color);c.restore()}}
+    })
+   }
+  }return true
+ }
+ function civic(t){
+  const figures={vg:[3,1,ink],wd:[5,2,rose],lab:[6,1,blue],kb:[9,4,gold],qm:[7,3,rose],con:[4,1,jade],kf:[8,3,ink],cor:[10,3,gold],ind:[7,2,blue],pc:[6,2,jade],harvest:[5,1,ink]};
+  if(!figures[kind])return false;
+  const [n,skip,col]=figures[kind];
+  for(let j=0;j<2;j++)around(j?w-size*.15:size*.15,h*(.67-.33*j)+26*Math.sin(t*n/6),size/440,(j?1:-1)*t*skip*.29,fade(t),()=>{
+   for(let k=0;k<n;k++){
+    const a=tau*k/n,b=tau*(k+skip)/n,r=33+6*Math.cos(2*t);
+    trail(r*Math.cos(a),r*Math.sin(a),r*Math.cos(b),r*Math.sin(b),col,2.4);
+    sparkle(r*Math.cos(a),r*Math.sin(a),8,gold)
+   }glow(0,0,12,col)
+  });return true
+ }
+ function night(t){
+  if(civic(t))return;
+  const col=({water:blue,lotus:rose,stars:'#8049b1',rain:jade,wheel:ink,exit:'#bc6415',flame:ink})[kind]||gold;
+  for(let s=0;s<2;s++){
+   const f=s?1:-1,x=s?w-size*.145:size*.145,y=h*(s?.64:.32)+15*Math.sin(t*1.3+s);
+   const radius=size/440;
+   if(kind==='flame'){
+    for(let j=0;j<5;j++){
+     const v=(t+j*1.12)%5.6;
+     around(x+Math.sin(j+v)*19,h*(.91-v*.135),radius*.72,0,fade(t)*Math.sin(pi*v/5.6),()=>{arc(0,0,20,20,gold);lamp(t+j,false);sparkle(0,-29,6,ink)})
+    }continue
+   }
+   if(kind==='water'){
+    for(let j=0;j<4;j++){
+     const v=(t+j*1.5)%6;
+     around(x+Math.sin(v*1.7)*16,h*(.92-v*.14),radius,0,fade(t)*Math.sin(pi*v/6),()=>{arc(0,0,28,9,blue);arc(0,0,20,20,gold);sparkle(0,0,16,jade);glow(0,0,10,gold);oval(25*Math.cos(v*4),8*Math.sin(v*4),4,4,blue)})
+    }continue
+   }
+   if(kind==='rain'){
+    for(let j=0;j<14;j++){const v=(j*.177+t*.4)%1;around(x+Math.sin(j*11)*36,v*h,radius,.13,fade(t)*.86,()=>{trail(0,0,0,-18,'#5eb6b9',1.6);sparkle(0,0,6,jade)})}
+   }
+   const k=kind==='stars'?12:kind==='exit'?16:8;
+   around(x,y,radius*Math.min(1,t*1.7)*(1+.09*Math.sin(2*t)),f*t*(kind==='wheel'?1.2:.47),fade(t)*.95,()=>wheel(t,k,col,kind));
+   for(let j=0;j<k;j++){
+    const v=t*f*.8+j*tau/k,orb=radius*(53+8*Math.cos(v*3));
+    around(x+Math.cos(v)*orb*.82,y+Math.sin(v)*orb*(kind==='stars'?1.7:1),radius,v,fade(t),()=>sparkle(0,0,5+2*Math.sin(v*4),j%2?ink:col))
+   }
+  }
+ }
+ function temple(t){
+  if(ritual(t))return;
+  if(kind==='water'){
+   for(let j=0;j<6;j++){const u=(t*.09+j/6)%1;
+    around(w*u,h*(.73+.085*(j%3))+5*Math.sin(t*2+j),size/480,.09*Math.sin(t+j),fade(t)*Math.min(1,u*10,(1-u)*10),()=>lamp(t+j,true))
+   }return
+  }
+  if(kind==='robe'){
+   for(let j=0;j<2;j++){
+    c.save();c.globalAlpha=fade(t)*.9;
+    for(let k=0;k<4;k++){
+     c.beginPath();for(let y=0;y<h;y+=4){
+      const x=size*(.062+.034*Math.sin(t*2-y*.021)+.013*Math.sin(t*2.1+y*.026))+[0,0,8,-8][k];c.lineTo(j?w-x:x,y)
+     }
+     c.strokeStyle=['#bd4716','#ef8826','#ffca55','#ffe58a'][k];c.lineWidth=[23,16,2,2][k];c.stroke()
+    }c.restore()
+   }
+  }
+  for(let i=0;i<8;i++){
+   const side=i%2,v=(t+i*.84)%7,x=(side?w-size*.11:size*.11)+size*.035*Math.sin(v*1.4+i),y=h*(.95-v*.12);
+   const alpha=Math.sin(v*pi/7)*fade(t);
+   around(x,kind==='rain'?h-y:y,size/465,.1*Math.sin(i+t),alpha,()=>{
+    if(kind==='flame'||kind==='memorial'){lamp(t+i,false);if(kind==='memorial')for(let j=-1;j<=1;j++){c.save();c.translate(0,14);c.rotate(j*.95);petal(15,7,'#b99952');c.restore()}}
+    else if(kind==='wheel'){c.rotate(.5*t);wheel(t,8,ink,'wheel')}
+    else if(kind==='stars'){for(let j=-2;j<=2;j++){c.save();c.rotate(j*.43);trail(0,0,0,-31,ink,1.4);glow(0,-31,6,gold);c.restore()}lamp(t,false)}
+    else if(kind==='rain'){c.rotate(pi);petal(25,9,'#238ca4');glow(0,-8,6,'#6ad0ff')}
+    else if(kind==='merit'){for(let j=0;j<7;j++){c.rotate(tau/7);petal(22,8,'#9987c6')}glow(0,0,9,gold)}
+    else if(kind==='exit'){c.rotate(t*.35);for(let j=0;j<12;j++){c.rotate(tau/12);sparkle(0,-23,6,gold)}glow(0,0,18,'#ed8328')}
+    else blossom(v,kind==='robe'?ink:kind==='bless'?jade:rose)
+   })
+  }
+ }
+ const images=[];let pict=images;
+ if(av)for(const key of keys){
+  const im=new Image();
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art38.icon(key).replace('<svg ','<svg width="120" height="120" xmlns="http://www.w3.org/2000/svg" '));
+  images.push(im)
+ }
+ // One route per motif. Offset from either edge, height, rotation and scale.
+ function route(key,v,i){
+  const a=v*pi,b=2*a,f=Math.sin(a),S=Math.sin,C=Math.cos,X=S(b),Y=C(b),P=i%2?-1:1,F=1-v;
+  const n=[...art38.art.keys()].indexOf(key);
+  switch(n){
+   case 0:return [12*X,F-.06*Math.abs(S(4*a)),.22*X,1+.15*C(4*a)]
+   case 1:return [32*X,.5+.32*Y,0,1+.32*X]
+   case 2:return [70*v-30,.9-.8*v+.017*S(6*a),-.2*P,1-.3*v]
+   case 3:return [28*Y,.36+.15*X+.25*F,.28*X,1.1]
+   case 4:return [6*S(3*b),v*v,0,.7+v*.55]
+   case 5:return [18*S(a*3),.85-.64*v+.022*S(a*8),.07*C(8*a),1]
+   case 6:return [38*X*Y,F,.75*b,1]
+   case 7:return [55*F-24,1-Math.sqrt(v),-.8*F,1]
+   case 8:return [20*S(4*a),v,.4*Y,.7+.5*f]
+   case 9:return [22*X,.88-.7*f,0,.4+.95*f]
+   case 10:return [30*X*F,v+.04*S(3*b),.27*X,1.08]
+   case 11:return [14*S(b*3),.12+.75*F*F,b*.5,1-.18*Y]
+   case 12:return [27*S(3*a),.92-.8*v,.23*S(b),.66+.51*f]
+   case 13:return [0,.86-.7*v,.17*X,1+.1*S(b*6)]
+   case 14:return [32*S(b)*f,F,.17*S(b*2),.9]
+   case 15:return [37*Y,.54+.18*S(b*2),.09*X,1+.2*X]
+   case 16:return [16*S(3*a),.85-.72*v,.48*C(3*a),.62+.6*v]
+   case 17:return [54*X,.88-.57*f,0,.68+.68*f]
+   case 18:return [36*S(b*2)*F,v,.4*S(3*b),1]
+   case 19:return [21*S(3*a),v,.35*S(3*a),1.1]
+   case 20:return [33*C(b*2),.1+.76*v,b*.92,1]
+   case 21:return [55*X-10,.88-.45*Math.abs(X),P*.6*X,1]
+   case 22:return [24*X,.85-.64*v-.08*Math.abs(S(3*a)),.18*Y,1]
+   case 23:return [40*f-12,.84-.61*v,0,.7+.5*Math.abs(X)]
+   case 24:return [18*Y,.8-.55*Math.abs(S(3*a)),.25*S(3*a),1]
+   case 25:return [12*X,.7+.06*S(3*b),.24*X,1+.23*Y]
+   case 26:return [26*S(b*2),.78-.58*v+.04*Y,.22*Y,1.1]
+   case 27:return [v*w,.29+.46*(i%2)-.15*f,.28*Y,1]
+   case 28:return [16*S(3*a),F,.55*b*P,1+.14*X]
+   case 29:return [42*X,.45+.27*S(2*b),b*P,1.08]
+   case 30:return [33*S(3*a),F+.07*X,-.75+.54*C(3*a),1.12]
+   case 31:return [18*S(b*4)*F,F,.19*S(5*b),.54+.75*f]
+   case 32:return [68*v-23,F*F,.1*Y,.9]
+   case 33:return [10*Y,F,.5*S(4*a),1]
+   case 34:return [26*X,.74-.48*v+.022*S(6*a),.14*X,.62+.55*v]
+   case 35:return [15*X,.11+.8*v,.5*f*P,1]
+   case 36:return [24*S(6*a),v*v,.25*S(5*a),1.14]
+   case 37:return [28*S(2*a),F,-.24*X,.95+.2*f]
+   case 38:return [24*Y,.87-.36*f,0,.5+.8*f]
+   case 39:return [36*X*F,.8-.55*v,0,1.23]
+   case 40:return [26*X,.86-.8*v,.95*X,1]
+   case 41:return [25*C(3*a),.81-.49*f-.06*Y,.23*X,1.15]
+   case 42:return [6*S(b*3),.86-.65*v,0,.6+.55*f]
+   case 43:return [v*size*.46-24,F*F,.38*F,.62+v*.6]
+   case 44:return [0,F,0,1]
+   case 45:return [17*X,.69+.12*Y,.12*S(4*a),.8+.4*f]
+   case 46:return [32*S(b)**3,.56-.02*(13*Y-5*C(2*b)-2*C(3*b)-C(4*b)),0,1+.13*S(6*b)]
+   case 47:return [14*S(4*a),.94-.82*v,.25*C(4*a),.8+.32*f]
+   case 48:return [38*X,.5+.32*Y,b*.4,1.13]
+   case 49:return [20*Y,.7-.44*Math.abs(X),.78*Y,1]
+   case 50:return [35*S(b+i),1-v*v,.2*S(b+i),1]
+   case 51:return [25*S(b*2),.5-.34*X,.22*Y,1.05]
+   case 52:return [27*C(4*a),.12+.73*v*v,.36*X,1]
+   case 53:return [38*X,F,b*P,.82+.53*f]
+   case 54:return [48*Y*f,.5-.34*X,b,.75+.42*f]
+   case 55:return [17*S(4*a)+5*S(7*a),.9-.76*v,.11*S(6*a),1.12]
+   case 56:return [21*X,.24+.48*f,.3*X,.73+.45*f]
+   case 57:return [29*C(2*b),v,b*.09,.52+.75*v]
+   case 58:return [68*f-26,F-.045*S(4*b),-.34*Y,1]
+   case 59:return [12*X,.9-.66*v*v,0,.58+.58*v]
+   case 60:return [34*X,.13+.7*v,P*S(b),.88+.29*Y]
+   case 61:return [35*Y,.84-.51*Math.abs(S(3*a)),.18*C(3*a),1.1]
+   case 62:return [38*S(3*a),.5+.24*Y,b*2,1]
+   case 63:return [46*X,.87-.36*Math.abs(X),-.5*Y,1]
+   case 64:return [25*S(b)*f,.88-.64*v,.23*Y,.68+.64*f]
+   case 65:return [10*C(5*a),.16+.66*v,.28*S(5*a),1.09]
+   default:return [15*X,F,0,1]
+  }
+ }
+ function folk(t){
+  if(kind==='flame'||kind==='lotus'||kind==='lamp'){
+   for(let i=0;i<(pict.length?4:9);i++)ornament(kind,t,i)
+  }
+  if(!pict.length)return;
+  const key=keys[0],im=pict[0];if(!im.naturalWidth)return;
+  const count=['bridge','star'].includes(kind)?4:6;
+  for(let i=0;i<count;i++){
+   const v=(t*.155+i/count)%1,[offset,yy,angle,scale]=route(key,v,i);
+   const x=kind==='bridge'?offset:i%2?w-size*.126-offset:size*.126+offset,y=h*yy;
+   const a=fade(t)*Math.sin(pi*v);
+   around(x,y,size/480*scale,angle,a,()=>{
+    if(kind==='star'||kind==='carp'||kind==='bridge')for(let j=1;j<4;j++)sparkle(6*Math.sin(j+t),20+j*8,5-j,gold);
+    c.drawImage(im,-22,-22,44,44)
+   })
+  }
+ }
+ const start=performance.now();
+ function draw(ms){
+  const elapsed=(ms-start)/1000;
+  if(elapsed>=7||locked()||document.hidden||motion.matches){stop();return}
+  const index=Math.min(scenes.length-1,Math.floor(elapsed*scenes.length/7));
+  const local=elapsed-7*index/scenes.length,t=local*Math.min(1.3,scenes.length);
+  kind=scenes[index];keys=allKeys.slice(index,index+1);pict=images.slice(index,index+1);
+  const fire=['sky','sky2','sky3','western'].includes(kind);
+  c.clearRect(0,0,w,h);c.save();
+  canvas.style.opacity=String(Math.min(1,local*5,(7/scenes.length-local)*4));
+  if(fire){
+   if(kind==='western'){c.translate(w,0);c.scale(-1,1);sky(t*1.06);for(let i=0;i<14;i++)sparkle(w*(i+.5)/14,h*(.07+.065*Math.sin(i+t*2)),6,gold)}
+   else if(kind==='sky2'){c.translate(0,h*.16);c.scale(1,.84);sky(t*1.08);for(let i=0;i<6;i++)ornament('lotus',t,i)}
+   else if(kind==='sky3'){sky(t*.86);for(let i=0;i<16;i++)around((i+.5)*w/16,h*((i*.31+t*.28)%1),.6,pi,fade(t),()=>petal(21,7,jade))}
+   else sky(t)
+  }
+  if(av)folk(t);else if(!fire){if(ts)night(t);else temple(t)}
+  c.restore()
+  frame=requestAnimationFrame(draw)
+ }frame=requestAnimationFrame(draw)
+}
+function mount(){
+ const slot=$(av?'#optTitle':wat?'#ux-sheet .p > h4':'#v50-title');
+ if(!slot||ui?.isConnected&&locale===lang())return;
+ ui?.remove();locale=lang();ui=document.createElement('details');ui.id='festivalMenu';
+ ui.style.cssText='background:#fff7e5;color:#65311d;border:1px solid #d6af62;border-radius:15px;margin:12px 0;padding:10px 14px;font-size:16px;text-align:left';
+ slot.after(ui);
+ function add(tag,text){const e=document.createElement(tag);e.textContent=text;ui.append(e);return e}
+ add('summary',tr('✦ Hiệu ứng ngày lễ','✦ Holiday effects','✦ បែបផែនថ្ងៃបុណ្យ')).style.cssText='cursor:pointer;color:#72351d;font-weight:bold;line-height:2';
+ const toggle=add('button','');
+ function paint(){toggle.textContent=on?tr('Tự động · Bật','Auto · On','ស្វ័យប្រវត្តិ · បើក'):tr('Tự động · Tắt','Auto · Off','ស្វ័យប្រវត្តិ · បិទ');toggle.setAttribute('aria-pressed',on)}
+ paint();toggle.onclick=()=>{on=!on;save('auto',on?'on':'off');paint();if(!on)stop()};
+ if(av){
+  const s=add('select','');s.setAttribute('aria-label',tr('Lịch cho hiệu ứng','Calendar for effects'));
+  for(const [v,label] of [['both',tr('Âm lịch Hoa và Việt','Chinese and Vietnamese')],['vn',tr('Âm lịch Việt','Vietnamese lunar')],['cn',tr('Âm lịch Hoa','Chinese lunar')]])s.add(new Option(label,v));
+  s.value=mode;s.onchange=()=>{mode=s.value;save('mode',mode);stop()}
+ }
+ if(motion.matches)add('p',tr('Thiết bị đang giảm chuyển động.','Reduced motion is on.','បានកាត់បន្ថយចលនា។'));
+ else{
+  add('div',tr('Xem thử · 7 giây','Preview · 7 seconds','សាកល្បង · ៧ វិនាទី')).style.marginTop='8px';
+  const samples=av?[['sky',tr('Tết','Tết'),LUNAR_HOLIDAYS['1-1'].vi],['lotus','Vu Lan',VIA['15-7'][0]],['star',tr('Trung Thu','Mid-Autumn'),LUNAR_HOLIDAYS['15-8'].vi],['flame',tr('Thanh Minh','Qingming')]]:[
+  ['sky',tr('Tết Khmer','Khmer New Year','ចូលឆ្នាំខ្មែរ')],['stars','Māgha Pūjā'],['lotus','Vesak'],['wheel','Āsāḷha Pūjā'],['rain',tr('Nhập Hạ','Vassa','ចូលវស្សា')],['exit',tr('Mãn Hạ','End of Vassa','ចេញវស្សា')],['water',tr('Lễ nước','Water Festival','បុណ្យអុំទូក')],['flame','Pchum Ben']];
+  if(wat)samples.push(['robe','Kaṭhina'],['memorial',tr('Tưởng niệm','Remembrance','រំលឹកគុណ')],['merit',tr('Dâng hoa','Flowers','ផ្កា')],['elder',tr('Cao niên','Elders','ចាស់ទុំ')],['blessing',tr('Chúc thọ trụ trì','Abbot’s birthday','ព្រះចៅអធិការ')],['relic',tr('Xá lợi','Relics','ព្រះសារីរិកធាតុ')],['jubilee',tr('Kỷ niệm chùa','Anniversary','ខួបវត្ត')],['ben','Kan Ben'],['wash',tr('Tắm Phật','Water blessing','ស្រង់ព្រះ')],['farewell',tr('Kết Tết','Closing','ឆ្លងបុណ្យ')]);
+  if(!av)samples.push(['harvest',tr('Hạ điền','Ploughing','ច្រត់ព្រះនង្គ័ល')],['western',tr('Tết Dương','New Year','ឆ្នាំសកល')],['sky2',tr('Tết · 2','Day 2','ថ្ងៃទី២')],['sky3',tr('Tết · 3','Day 3','ថ្ងៃទី៣')]);
+  if(ts)for(const [code,vi,en,km] of [['vg','Chiến thắng','Victory','ជ័យជម្នះ'],['wd','Phụ nữ','Women','នារី'],['lab','Lao động','Labour','ពលកម្ម'],['kb','Quốc vương','King','ព្រះមហាក្សត្រ'],['qm','Hoàng thái hậu','Queen Mother','ព្រះមហាក្សត្រី'],['con','Hiến pháp','Constitution','រដ្ឋធម្មនុញ្ញ'],['kf','Tưởng niệm','Remembrance','រំលឹកគុណ'],['cor','Đăng quang','Coronation','គ្រងរាជ្យ'],['ind','Độc lập','Independence','ឯករាជ្យ'],['pc','Hòa bình','Peace','សន្តិភាព']])samples.push([code,tr(vi,en,km)]);
+  for(const [id,title,key] of [...samples,['',tr('Dừng','Stop','ឈប់')]]){
+   const b=add('button',title);b.onclick=()=>play(key?[id,[key]]:id)
+  }
+ }
+ if(av){
+  const gallery=add('details',''),head=document.createElement('summary');
+  head.textContent=tr('Bộ biểu tượng ngày lễ','Holiday icon collection');head.style.cssText='cursor:pointer;font-weight:bold;line-height:2';gallery.append(head);
+  gallery.ontoggle=()=>{
+   if(!gallery.open||gallery.children.length>1)return;
+   const dates=new Map(),year=now().getFullYear();
+   for(let day=new Date(year,0,1);day.getFullYear()===year;day.setDate(day.getDate()+1)){
+    const l=convertSolar2Lunar(day.getDate(),day.getMonth()+1,year);
+    for(const e of specialDates(day,l))if(!e.vi.startsWith('Nghỉ bù'))dates.set(art38.key(e.vi),e)
+   }
+   for(const [key,e] of dates){
+    const b=document.createElement('button');b.type='button';b.style.cssText='display:block;color:#69221b;background:none;border:0;border-bottom:1px solid #cfb27b;width:100%;min-height:48px;font:inherit;padding:6px 0';
+    b.innerHTML=art38.rows([e]);b.onclick=()=>play([style38(key),key.startsWith('Thanh Minh')?[]:[key]]);gallery.append(b)
+   }
+  }
+ }
+ for(const b of ui.querySelectorAll('button,select')){
+  if(b.tagName==='BUTTON')b.type='button';
+  b.style.cssText='display:inline-block!important;width:auto!important;max-width:100%;height:auto;min-height:44px;margin:3px 4px 3px 0;padding:7px 11px;border-radius:12px;border:1px solid #be9148;background:white;color:#742a1b;font:inherit;white-space:normal'
+ }
+}
+function check(){
+ mount();if(locked()||document.hidden||motion.matches){stop();return}
+ if(!on)return;
+ const t=now(),event=holiday(t),k=t.toDateString()+'-'+(Array.isArray(event)?event[0]:event);
+ if(seen===k||!event)return;
+ try{if(sessionStorage.getItem(app+'.festSeen')===k){seen=k;return}sessionStorage.setItem(app+'.festSeen',k)}catch{}
+ seen=k;play(event)
+}
+function schedule(){clearTimeout(wait);wait=setTimeout(check,240)}
+document.addEventListener('visibilitychange',check);window.addEventListener('pageshow',schedule);
+window.addEventListener('pagehide',stop);window.addEventListener('orientationchange',stop);
+document.addEventListener('click',schedule,true);
+motion.addEventListener('change',()=>{locale=null;check()});
+if(ts)new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});
+setInterval(check,15000);schedule();
+})();
+</script>
 </body>
 </html>
