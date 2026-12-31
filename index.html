@@ -24,6 +24,7 @@
   <meta property="og:image:alt" content="Logo Lịch An Vui" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/jpeg" href="icon-192.jpeg" />
   <link rel="apple-touch-icon" href="icon-192.jpeg" />
   <style>
     :root {
@@ -1062,6 +1063,7 @@ td.selected .heart40{color:#fff}
               </div>
             </div>
 
+            <div id="tet47" hidden></div>
             <div class="canchi-info" id="canChiDetails">
               Ngày Quý Dậu • Tháng Canh Tý<br />
               <strong id="liveClock">…</strong>
@@ -1718,7 +1720,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       trad('7-1',[-2,-1,0,1,2].map(j=>turn(22*j,oval(24,16,5,10,j%2?l:g),24,25)).join('')+bowl(u));
       trad('7-1',path('M16 42V6M16 8Q35 4 39 14M31 12V26',n,t,3)+path('M17 13H31L25 18L31 23H17Z',r)+dot(32,27,5,a),1);
       trad('10-1',path('M5 17Q24 32 43 17L35 36H13Z',a)+oval(24,20,11,8,q)+path('M18 28H30',n,o,2));
-      trad('15-1',oval(24,22,17,14,r)+oval(24,22,9,14,o)+oval(24,22,4,14,a)+box(16,5,16,5,t)+box(16,34,16,4,t)+path('M21 38V43M24 38V46M27 38V43',n,r,2));
+      trad('15-1',oval(24,22,17,14,r)+oval(24,22,9,14,o)+oval(24,22,4,14,a)+box(16,5,16,5,t)+box(16,34,16,4,t)+path('M21 38V43M24 38V48M27 38V43',n,r,2));
       trad('2-2',path('M4 36L16 14L27 27L34 19L44 36Z',g)+dot(29,11,6,a)+path('M8 37H40M14 41H34',n,t,3));
       trad('10-3',gate);
       trad('24-6',path('M10 41L30 10',n,t,4)+path('M21 19L30 6Q32 13 40 9Q40 26 25 29Z',g)+path('M15 19L26 26M18 23L9 29',n,r,3));
@@ -1992,8 +1994,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       if (!same.length) return null;
       const wantFemale = prefs.voice !== "male";
       const hint = wantFemale
-        ? /female|woman|nữ|ngọc|lan|linh|mai|thảo|hương/i
-        : /male|man|nam|hùng|minh|dũng|tuấn/i;
+        ? /\b(?:female|woman|zira|samantha|jenny|aria|linh|lan|mai)\b|hoaimy|nữ|ngọc|thảo|hương/i
+        : /\b(?:male|man|nam|david|mark|guy|alex|daniel|fred|aaron)\b|namminh|hùng|minh|dũng|tuấn/i;
       return same.find(v => hint.test(v.name)) || same.find(v => v.localService) || same[0];
     }
 
@@ -2154,7 +2156,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V46//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V49//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -2178,7 +2180,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V46 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V49 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -2277,6 +2279,25 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       ctx.strokeStyle='#ffda67';ctx.lineWidth=5;ctx.stroke();
       ctx.restore();
       document.getElementById("coin45").getContext("2d").drawImage(banner45,352,10,496,380,0,0,496,380);
+    }
+    const tetDates47=new Map();
+    function zodiacNote47(year,lunar,en){
+      const note=document.getElementById('tet47');
+      note.hidden=true;
+      if(lunar.year!==year-1)return;
+      if(!tetDates47.has(year)){
+        for(let n=1;n<=60;n++){
+          const date=new Date(year,0,n);
+          const l=convertSolar2Lunar(date.getDate(),date.getMonth()+1,year,7);
+          if(l.year===year && l.day===1 && l.month===1 && !l.leap){tetDates47.set(year,date);break}
+        }
+      }
+      const date=tetDates47.get(year);
+      if(!date)return;
+      const pad=x=>String(x).padStart(2,'0');
+      const k=(year+8)%12;
+      note.textContent=en?'Year of the '+CHI_EN[k]+' starts '+date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Tết '+getCanChiYear(year)+' · '+pad(date.getDate())+'/'+pad(date.getMonth()+1)+'/'+year+' · Năm '+['Chuột','Trâu','Hổ','Mèo','Rồng','Rắn','Ngựa','Dê','Khỉ','Gà','Chó','Heo'][k];
+      note.hidden=false;
     }
     function renderAll() {
       const saved=pinned(currentDate),eng=prefs.lang==='en';
@@ -2404,6 +2425,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       }
 
       paint45(lunar.year);
+      zodiacNote47(yy,lunar,en);
       document.getElementById("lunarYearCanChi").textContent = getCanChiYear(lunar.year);
       document.getElementById("lunarDay").textContent = lunar.day;
       document.getElementById("lunarMonthText").textContent = en
@@ -3038,7 +3060,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       const custom46=document.body.classList.contains('blessing45');
       const full45=document.body.classList.contains('festive45');
       const chosen46=custom46?document.getElementById('design46'):banner45;
-      if(full45 && (custom46?!chosen46.naturalWidth:!art45.every(img=>img.naturalWidth))){
+      if(full45 && (custom46?(!chosen46.complete||!chosen46.naturalWidth):!art45.every(img=>img.naturalWidth))){
         showToast(en?'Image loading. Please try again.':'Đang tải hình, vui lòng thử lại.');return;
       }
       canvas.width = 720; canvas.height = full45?1200:960;
@@ -3053,7 +3075,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       ctx.strokeStyle = "#b85d63"; ctx.lineWidth = 4; ctx.strokeRect(36, 100, 648, 824);
       ctx.fillStyle = "#fff3da"; ctx.textAlign = "center";
       ctx.font = `bold ${en ? 25 : 30}px Georgia, serif`;
-      ctx.fillText(en ? "AN VUI CALENDAR • "+document.getElementById("tearMotto").textContent : "LỊCH AN VUI • VẠN SỰ NHƯ Ý", 360, 58,680);
+      ctx.fillText(en ? ['AN VUI CALENDAR',document.getElementById('tearMotto').textContent].filter(Boolean).join(' • ') : (document.body.classList.contains('ship48')?'LỊCH AN VUI':'LỊCH AN VUI • VẠN SỰ NHƯ Ý'), 360, 58,680);
       ctx.fillStyle = "#7d1122"; ctx.font = "bold 34px Georgia, serif";
       ctx.fillText(en ? `${MONTHS_EN[mm - 1]} ${yy}` : `Tháng ${mm} năm ${yy}`, 360, 160);
       ctx.fillStyle = full45 ? "#ce0816" : redDay ? "#b81d33" : "#1b7a3d"; ctx.font = "900 230px Georgia, serif";

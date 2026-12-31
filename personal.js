@@ -27,15 +27,17 @@ function put(k,v){
  catch{$('err39').textContent=t('Không lưu được. Kiểm tra dung lượng và quyền lưu trên thiết bị.','Could not save. Check device storage and permissions.');return false}
 }
 let [c,s]=get('design',[6,0]),now=nowTz(),year=now.getFullYear(),month=now.getMonth()
+const artwork47=src=>src==='ship.webp'?src:t(src,'en-'+src)
 window.caption46=()=>{
  const label=t('Đổi mẫu','Designs')
- $('tearMotto').textContent=t('VẠN SỰ NHƯ Ý',c>=7?colors[c][1]:'PEACE & PROSPERITY')
+ document.body.classList.toggle('ship48',c===12)
+ $('tearMotto').textContent=c===12?'':t('VẠN SỰ NHƯ Ý',c>=7?colors[c][1]:'PEACE & PROSPERITY')
  $('choose46').querySelector('.chooseLabel46').textContent=label+' ▾'
  $('choose46').setAttribute('aria-label',label+' · '+t(...colors[c]))
 }
 function gallery46(){
  return '<div class="gallery46">'+colors.slice(7).map(([vi,en,,,,,src],i)=>
- '<button type="button" data-c="'+(7+i)+'" aria-pressed="'+(c===7+i)+'"><img alt="" src="'+src+'"><span>'+t(vi,en)+'</span></button>').join('')+
+ '<button type="button" data-c="'+(7+i)+'" aria-pressed="'+(c===7+i)+'"><img alt="'+(i===5?t(vi,en):'')+'" src="'+artwork47(src)+'">'+(i===5?'':'<span>'+t(vi,en)+'</span>')+'</button>').join('')+
  '<button type="button" data-c="6" aria-pressed="'+(c===6)+'">'+t('Con giáp 4D theo năm âm lịch','4D lunar zodiac')+'</button></div>'
 }
 $('choose46').onclick=()=>{
@@ -51,7 +53,8 @@ function paint(){
  if(c>=7){
    const img=$('design46')
    img.alt=t(...colors[c])
-   if(img.getAttribute('src')!==colors[c][6])img.src=colors[c][6]
+   const src=artwork47(colors[c][6])
+   if(img.getAttribute('src')!==src)img.src=src
  }
  b.classList.toggle('ink39',c!==0)
  ;['ink','deep','paper','wash'].forEach((k,j)=>b.style.setProperty('--'+k+'39','#'+colors[c][2+j]))

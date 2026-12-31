@@ -175,3 +175,6 @@ body .gallery46 button[aria-pressed=true],#life39 .gallery46 button[aria-pressed
 .blessing45.depth33 .phuc45:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 41%,#fff7b646 49%,transparent 56%);animation:flash45 7s ease infinite}
 }
 body .tear-header{gap:8px} #tearMotto{min-width:0;overflow-wrap:anywhere}
+#tet47{display:none}
+.festive45:not(.blessing45) #tet47:not([hidden]){display:block;text-align:center;font-size:calc(14px * var(--font-scale,1));line-height:1.4;color:#006050;background:#fff3cc;padding:4px 2px;font-weight:700;border-bottom:1px solid #d4a342}
+.ship48 #tearMotto{display:none}.gallery46 button[data-c="12"]{display:flex;align-items:center;justify-content:center}
