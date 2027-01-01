@@ -81,6 +81,7 @@ border-color:var(--deep39);margin-bottom:10px}
 .lake43{position:absolute;inset:0 -10px auto;height:calc(min(170px,42vw) * var(--font-scale) + 12px);overflow:hidden;pointer-events:none;z-index:-1;
  --sky:#ffe7bd;--sun:#ffb643;color:#cc7438;
  background:linear-gradient(transparent,var(--sky) 39%,transparent 75%,var(--sky) 76%,transparent 95%);
+ -webkit-mask-image:linear-gradient(90deg,#000 4%,#000a 18%,transparent 36% 64%,#000a 82%,#000 96%);
  mask-image:linear-gradient(90deg,#000 4%,#000a 18%,transparent 36% 64%,#000a 82%,#000 96%)}
 [data-sky=dawn] .lake43{--sky:#ffd8c7;--sun:#ff8551;color:#b26069}
 [data-sky=dusk] .lake43{--sky:#ffc0a3;--sun:#ff7138;color:#9d4563}
