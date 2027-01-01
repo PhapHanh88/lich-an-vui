@@ -179,3 +179,24 @@ body .tear-header{gap:8px} #tearMotto{min-width:0;overflow-wrap:anywhere}
 #tet47{display:none}
 .festive45:not(.blessing45) #tet47:not([hidden]){display:block;text-align:center;font-size:calc(14px * var(--font-scale,1));line-height:1.4;color:#006050;background:#fff3cc;padding:4px 2px;font-weight:700;border-bottom:1px solid #d4a342}
 .ship48 #tearMotto{display:none}.gallery46 button[data-c="12"]{display:flex;align-items:center;justify-content:center}
+main.container{display:block;max-width:610px;padding-bottom:calc(106px + env(safe-area-inset-bottom))}
+main.container>[hidden]{display:none!important}
+main.container>div>:first-child{margin-top:0}
+#dock51{position:fixed;bottom:0;left:0;right:0;z-index:39;display:grid;grid-template-columns:repeat(4,minmax(0,150px));justify-content:center;padding:6px 5px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--gold);background:var(--card-bg);box-shadow:0 -4px 18px #47160516}
+#dock51 button{background:none;color:var(--text);border:none;display:grid;justify-items:center;align-content:center;gap:4px;min-height:60px;border-radius:15px;font:700 min(4.1vw,calc(15px * var(--font-scale)))/1.3 system-ui;cursor:pointer;padding:3px 0}
+#dock51 svg{width:24px;height:24px}
+#dock51 button[aria-current=page]{background:var(--deep39,#821025);color:#fff7dc}
+#toastHost{bottom:calc(88px + env(safe-area-inset-bottom))}
+html{scroll-padding-block:76px 90px}
+#pane513 .tool-btn{font-size:calc(15px * var(--font-scale));min-height:100px;justify-content:center;gap:10px;overflow-wrap:anywhere}
+#pane512 summary{cursor:pointer;min-height:44px;padding-block:10px}
+@media(max-width:485px){#pane513 .tools-grid{grid-template-columns:1fr 1fr}}
+@media print{#dock51{display:none}}
+#dock51{background:#fffcf5}
+.dark-mode #dock51{background:#271f1e}
+#festivalArt{filter:opacity(.45);clip-path:inset(64px 0 calc(74px + env(safe-area-inset-bottom)))}
+@media(max-width:480px){
+ #pane511 .cal-lunar.first{font-size:min(3.2vw,calc(12px * var(--font-scale)));right:1px}
+ #pane511 td:has(.cal-lunar.first) .star{bottom:23px;left:auto;right:1px;font-size:9px}
+ #pane511 .cal-solar{font-size:min(5.6vw,calc(22px * var(--font-scale)))}
+}

@@ -173,7 +173,7 @@ function init(){
  const opened=[...root.querySelectorAll('details')].map(x=>x.open)
  root.innerHTML='<details><summary>'+svg('<circle cx="24" cy="24" r="17"/><path d="M24 7V41M7 24H41M12 12L36 36M12 36L36 12"/><circle cx="24" cy="24" r="8"/>')+t('Màu sắc và họa tiết','Colors and motifs')+'</summary><div class="panel39">'+gallery46()+'<div class="preview39" id="preview39"></div><h3>'+t('Màu tờ lịch','Calendar colors')+'</h3><div class="grid39">'+colors.slice(0,6).map(([a,b,p,q,r],j)=>'<button type="button" data-c="'+j+'"><span class="sw39" style="background:linear-gradient(120deg,#'+q+',#'+p+' 60%,#'+r+' 61%)"></span>'+t(a,b)+'</button>').join('')+'</div><h3>'+t('Họa tiết','Motifs')+'</h3><div class="grid39">'+names.map((x,j)=>'<button type="button" data-s="'+j+'">'+icon(j)+t(...x)+'</button>').join('')+'</div></div></details><details><summary>'+icon(3)+t('Ước nguyện và thói quen','Vision board and habits')+'</summary><div class="panel39" id="board39"></div></details><div role="alert" id="err39"></div>'
  root.querySelectorAll('details').forEach((x,i)=>x.open=!!opened[i])
- root.querySelectorAll('[data-c],[data-s]').forEach(b=>b.onclick=()=>{c=+(b.dataset.c??c);s=+(b.dataset.s??s);paint();put('design',[c,s]);if(c>=6&&b.dataset.c)$('tearArea')?.scrollIntoView({block:'center'})})
+ root.querySelectorAll('[data-c],[data-s]').forEach(b=>b.onclick=()=>{c=+(b.dataset.c??c);s=+(b.dataset.s??s);paint();put('design',[c,s]);if(b.dataset.c)window.show51?.(0)})
  paint();board()
 }
 init()

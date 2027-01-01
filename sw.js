@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-an-vui-v50-full';
+const CACHE_NAME = 'lich-an-vui-v51-full';
 const urls = [
   './',
   './index.html',

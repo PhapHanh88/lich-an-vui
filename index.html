@@ -2156,7 +2156,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const c of line){const bytes=enc.encode(c).length;if(len+bytes>75){out+='\r\n ';len=1}out+=c;len+=bytes}
         return out;
       }
-      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V50//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//An Vui//V51//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch An Vui'];
       for(const {date,name} of rows){
         const key=dateKey(date),id=Array.from(name).reduce((n,c)=>Math.imul(n,31)+c.codePointAt(0)|0,0);
         lines.push('BEGIN:VEVENT','UID:'+key+'-'+(id>>>0)+'@lich-an-vui','DTSTAMP:'+stamp,'DTSTART:'+key+'T090000','DTEND:'+key+'T091500','TRANSP:TRANSPARENT','SUMMARY:'+quote(name),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+days+'D','DESCRIPTION:'+quote(name),'END:VALARM','END:VEVENT');
@@ -2180,7 +2180,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById('exportBell').textContent=en?'Save to calendar (.ics)':'Tải lịch có chuông (.ics)';
       document.getElementById('helpBell').textContent=en?'Alerts here require the app to be open. For alerts while closed, import the .ics file into your calendar and enable its alerts. Events use 9 AM in your calendar’s local time. Replace the old import after changes.':'Ứng dụng chỉ nhắc khi mở. Muốn có chuông lúc đóng, hãy nhập tệp .ics vào lịch điện thoại và bật thông báo của lịch. Sự kiện đặt lúc 9 giờ sáng theo giờ của lịch điện thoại. Khi đổi thiết lập, thay lịch đã nhập để tránh trùng.';
       document.getElementById('nameText29').textContent=en?'Include family names in exported calendars (may sync to other devices)':'Ghi tên riêng vào tệp lịch (có thể đồng bộ sang máy khác)';
-      document.getElementById('tz29').textContent='V50 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
+      document.getElementById('tz29').textContent='V51 · '+getCityLabel(getActiveTz())+(en?' · Vietnamese lunar calendar (UTC+7)':' · Âm lịch Việt Nam (UTC+7)');
       plan29(now,en);
       const rows=events(new Date(y,m,d),new Date(y,m,d+lead+1),selected(),prefs.lang);
       const msg=rows.map(r=>r.date.getDate()+'/'+(r.date.getMonth()+1)+' · '+r.name).join('\n');
@@ -2226,7 +2226,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         if(!v)continue;
         const day=new Date(d),btn=document.createElement('button');btn.type='button';
         btn.innerHTML=art38.icon(v[0])+'<b>'+v[+en]+'</b><small>'+(en?'Lunar ':'Âm ')+l.day+'/'+l.month+' · '+(en?'Solar ':'Dương ')+d.getDate()+'/'+(d.getMonth()+1)+'/'+y+'</small>';
-        btn.onclick=()=>{goToDate(day);window.scrollTo(0,0)};
+        btn.onclick=()=>{goToDate(day);show51(0)};
         box.append(btn);
       }
     }
@@ -2243,7 +2243,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
         for(const item of specialDates(d,l).filter((a,i,all)=>isTrad(a.group)&&!all.some(b=>b.group==='via'&&b.vi===a.vi))){
           const day=new Date(d),btn=document.createElement('button');btn.type='button';
           btn.innerHTML=art38.icon(item.vi)+'<b>'+item[prefs.lang]+'</b><small>'+labels[item.group]+' · '+(en?'Lunar ':'Âm ')+l.day+'/'+l.month+(l.leap?(en?' leap':' nhuận'):'')+' · '+(en?'Solar ':'Dương ')+d.getDate()+'/'+(d.getMonth()+1)+'</small>';
-          btn.onclick=()=>{goToDate(day);window.scrollTo(0,0)};box.append(btn);
+          btn.onclick=()=>{goToDate(day);show51(0)};box.append(btn);
         }
       }
     }
@@ -2359,7 +2359,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById("find32").textContent=en?'Find events':'Tìm ngày lễ';
       document.getElementById("rem32").textContent=en?'Reminders':'Nhắc trước';
       document.getElementById("btnToday").textContent = en ? "Today" : "Hôm nay";
-      document.getElementById("btnMore").textContent = en ? "More" : "Khác";
+      document.getElementById("btnMore").textContent = en ? "Settings" : "Cài đặt";
       if(window.caption46)window.caption46();else document.getElementById("tearMotto").textContent = en ? "PEACE & PROSPERITY" : "VẠN SỰ NHƯ Ý";
       document.getElementById("lunarLabel").textContent = en ? "Lunar" : "Âm lịch";
       if (activeSpeakKey !== "daily") {
@@ -2535,8 +2535,8 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       document.getElementById("calDay").innerHTML = `<b>${wdText}, ${en ? `${MONTHS_EN[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`}</b>
         ${en ? `Lunar: day ${l.day}, month ${l.month}${l.leap ? " (Leap)" : ""} • ${getCanChiDay(l.jd)}` : `Âm lịch: ${l.day}/${l.month}${l.leap ? " nhuận" : ""} • Ngày ${getCanChiDay(l.jd)}`} • <span style="white-space:nowrap">${isHoangDao(l) ? (en ? "Auspicious" : "Hoàng đạo") : (en ? "Inauspicious" : "Hắc đạo")}</span>
         ${h ? `<div class="cd-hol">${art38.rows(h.items)}</div>` : ""}
-        <div><button class="pill-btn" type="button" id="btnCalTop">${en ? "See calendar page ↑" : "Xem tờ lịch ↑"}</button></div>`;
-      document.getElementById("btnCalTop").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+        <div><button class="pill-btn" type="button" id="btnCalTop">${en ? "View day" : "Xem ngày này"}</button></div>`;
+      document.getElementById("btnCalTop").onclick = () => show51(0);
     }
 
     /* Ngày lễ và ngày nhắc của tháng đang xem */
@@ -2715,7 +2715,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
     }
     const id32=id=>document.getElementById(id)
     function openDate32(d){
-      stopSpeaking();goToDate(d);
+      stopSpeaking();goToDate(d);show51(0);
       requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}))
     }
     const t40=(vi,en)=>prefs.lang==='en'?en:vi;
@@ -2911,7 +2911,7 @@ Muốn con hay chữ thì yêu lấy thầy.</div>
       };
       toolBody.querySelectorAll("input").forEach(i => { i.oninput = show; i.onchange = show; });
       toolBody.querySelectorAll("[data-conv]").forEach(b => { b.onclick = () => { convMode = b.dataset.conv; renderConvert(); }; });
-      go.onclick = () => { if (!hit) return; goToDate(hit); closeToolModal(); setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 120); };
+      go.onclick = () => { if (!hit) return; goToDate(hit);show51(0); closeToolModal(); setTimeout(() => show51(0), 120); };
       show();
     }
     document.getElementById("toolConvert").addEventListener("click", renderConvert);
@@ -3976,5 +3976,35 @@ setInterval(check,15000);schedule();
 })();
 </script>
 <script src="personal.js"></script>
+<script>
+(()=>{
+ const by=id=>document.getElementById(id),main=document.querySelector('main.container')
+ const card=id=>by(id).closest('.card')
+ const names=[['Ngày','Day'],['Tháng','Month'],['Ngày lễ','Events'],['Tiện ích','Tools']]
+ const paths=['M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0','M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1','M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0M12 2v1','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z']
+ const groups=[[by('tearArea'),by('btnSpeak').parentElement,by('pins40')],[card('calBody')],[by('find32').parentElement,card('fastingTitle'),by('bell'),card('viaPanel'),card('tradPanel'),by('upcomingCard')],[card('toolConvert'),by('life39'),card('chartTitle')]]
+ const nav=document.createElement('nav');nav.id='dock51'
+ const panes=groups.map((items,i)=>{
+  const pane=document.createElement('div');pane.id='pane51'+i;pane.tabIndex=-1;pane.append(...items)
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-controls',pane.id)
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[i]+'"/></svg><span></span>'
+  b.onclick=()=>show(i);nav.append(b);return pane
+ })
+ main.replaceChildren(...panes);main.after(nav)
+ function labels(){
+  const en=prefs.lang==='en'
+  nav.setAttribute('aria-label',en?'Main menu':'Menu chính')
+  panes.forEach((p,i)=>{nav.children[i].lastChild.textContent=names[i][+en]})
+ }
+ function show(i){
+  panes.forEach((p,j)=>{p.hidden=i!==j;nav.children[j].setAttribute('aria-current',i===j?'page':'false')})
+  window.scrollTo({top:0,behavior:'instant'})
+ }
+ window.show51=show;labels();show(0)
+ new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ by('btnToday').addEventListener('click',()=>show(0))
+ by('rem32').addEventListener('click',()=>show(2),true)
+})()
+</script>
 </body>
 </html>
