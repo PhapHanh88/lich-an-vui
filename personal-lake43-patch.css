@@ -1,0 +1,5 @@
+/* Bổ sung tương thích Safari/iPhone cũ cho .lake43 */
+.lake43{
+  -webkit-mask-image:linear-gradient(90deg,#000 4%,#000a 18%,transparent 36% 64%,#000a 82%,#000 96%);
+  mask-image:linear-gradient(90deg,#000 4%,#000a 18%,transparent 36% 64%,#000a 82%,#000 96%);
+}
