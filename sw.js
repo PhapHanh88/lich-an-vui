@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-an-vui-v52-full';
+const CACHE_NAME = 'lich-an-vui-v53-full';
 const urls = [
   './',
   './index.html',
@@ -51,7 +51,7 @@ self.addEventListener('fetch', event => {
   u.hash = '';
   if (!assets.has(u.href)) return;
 
-  /* V52: mở ngay từ máy, kể cả khi mạng chậm. Bản mới chỉ thay khi bấm Cập nhật, nên các tệp luôn cùng một bản. */
+  /* V53: mở ngay từ máy, kể cả khi mạng chậm. Bản mới chỉ thay khi bấm Cập nhật, nên các tệp luôn cùng một bản. */
   event.respondWith(
     caches.match(u.href, { cacheName: CACHE_NAME })
       .then(hit => hit || fetch(r).then(res => {
