@@ -1,10 +1,8 @@
-const CACHE_NAME = 'lich-an-vui-v51-full';
+const CACHE_NAME = 'lich-an-vui-v52-full';
 const urls = [
   './',
   './index.html',
   './chia-se.jpg',
-  './personal.js',
-  './personal.css',
   './phuc.webp',
   './loc.webp',
   './tai.webp',
@@ -53,22 +51,7 @@ self.addEventListener('fetch', event => {
   u.hash = '';
   if (!assets.has(u.href)) return;
 
-  const isDoc = r.mode === 'navigate' || u.pathname.endsWith('.html');
-  if (isDoc) {
-    event.respondWith(
-      fetch(r)
-        .then(res => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put(u.href, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(u.href, { cacheName: CACHE_NAME }))
-    );
-    return;
-  }
-
+  /* V52: mở ngay từ máy, kể cả khi mạng chậm. Bản mới chỉ thay khi bấm Cập nhật, nên các tệp luôn cùng một bản. */
   event.respondWith(
     caches.match(u.href, { cacheName: CACHE_NAME })
       .then(hit => hit || fetch(r).then(res => {
